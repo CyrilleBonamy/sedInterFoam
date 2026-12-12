@@ -4,7 +4,31 @@
 - **Branche** : `develop` (commit `7bb9cbe` « target OpenFOAM v2606 »)
 - **Cible** : OpenFOAM ESI v2606 (`/opt/openfoam/2606plus`), CI sur `opencfd/openfoam-dev:2512`
 - **État validé** : compilation complète + tutorial `laminar/damBreak` jusqu'à `End` sous v2606
-- **Nature du document** : plan d'action, aucun code modifié
+- **Nature du document** : plan d'action + état d'avancement (§0 bis)
+
+---
+
+## 0 bis. État d'avancement
+
+| Lot | État | Validation |
+|-----|------|------------|
+| A (A1–A5) | **fait** | `Allwmake` rc=0 sous v2606 ; `laminar/damBreak` (Cvm=0) jusqu'à `End`, 0 `nan`/`inf`, 0 warning `not found` dans `setFields` ; `damBreak` avec `Cvm=0.5` stable sur 1 s simulée (rc=0, `gamma ∈ [-7e-9, 1]`, `max(Co)=0.92`) |
+| B, C, D | à faire | — |
+
+Décisions prises en Lot A :
+
+- A1 : option (a), `solver/pUf/` supprimé et switch `faceMomentum` retiré.
+- A2 : facteur de masse ajoutée aligné sur la phase solide (`Cvm*rhos*alphas/rhof`),
+  `DDtU.H` recalculé à chaque itération PIMPLE uniquement si `Cvm != 0`.
+- A3 : `alphafSmall` (défaut `1e-6`, surchargeable dans `transportProperties`) et champ
+  `alphafStab = max(alphaf, alphafSmall)` mis à jour dans `alphaEqn.H` / `gammaEqn.H`.
+- A4 : `FatalErrorInFunction` pour kinetic theory + granular rheology, `SUS < 0`,
+  `alphasSmall <= 0`, `alphafSmall <= 0`, `alphasMax >= 1`, `Cvm < 0`.
+- A5 : `application sedInterFoam;` dans les 5 `controlDict`, `alpha.water` retiré de
+  `tutorials/laminar/damBreak/system/setFieldsDict`.
+
+Reste ouvert et déjà tracé : **D7** (troncature `OFVERSION` à 3 caractères → `2606` devient `260`,
+donc la branche `#if OFVERSION >= 700` de `solver/pU/pEqn.H:225` n'est jamais prise).
 
 ---
 
