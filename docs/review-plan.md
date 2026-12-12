@@ -1,0 +1,227 @@
+# sedInterFoam — plan de remédiation issu de la review complète
+
+- **Dépôt** : `sedInterFoam`
+- **Branche** : `develop` (commit `7bb9cbe` « target OpenFOAM v2606 »)
+- **Cible** : OpenFOAM ESI v2606 (`/opt/openfoam/2606plus`), CI sur `opencfd/openfoam-dev:2512`
+- **État validé** : compilation complète + tutorial `laminar/damBreak` jusqu'à `End` sous v2606
+- **Nature du document** : plan d'action, aucun code modifié
+
+---
+
+## 0. Synthèse des priorités
+
+| Lot | Thème | Effort | Bloquant |
+|-----|-------|--------|----------|
+| A | Correctness du solveur | 0,5–1 j | oui |
+| B | Tests & CI | 0,5 j | oui |
+| C | Performance & robustesse numérique | 1–2 j | non |
+| D | Dette technique, build, doc | 2–3 j (progressif) | non |
+
+Ordre recommandé : **A → B → C → D**, avec un commit par tâche et CI verte à chaque étape.
+
+---
+
+## Lot A — Correctness
+
+### A1. Trancher sur `faceMomentum` / `pUf`
+
+- **Constat** : `solver/sedInterFoam.C:126-131` lit le switch, mais `solver/sedInterFoam.C:174-183`
+  exécute `pU/UEqns.H` + `pU/pEqn.H` dans les deux branches. `solver/pUf/` n'est référencé nulle part
+  (`grep -r pUf` → 0 hit).
+- **Décision à prendre** : (a) supprimer `solver/pUf/` et le switch (recommandé, moins de dette),
+  ou (b) brancher réellement la variante face-centered.
+- **Fichiers** : `solver/sedInterFoam.C`, `solver/pUf/` (suppression), `solver/createFields.H`.
+- **Acceptation** : plus de branche morte ; comportement identique au run de référence damBreak
+  (mêmes temps, mêmes ordres de grandeur).
+
+### A2. Masse ajoutée (`Cvm`)
+
+- **Constats** :
+  - `solver/pU/UEqns.H:113` : `(1 + Cvm*rhof*alphas/rhof)` = `1 + Cvm*alphas` → rapport de densité
+    perdu, alors que la phase solide (`solver/pU/UEqns.H:71`) a bien `Cvm*rhof*alphaf/rhos`.
+  - `DDtUs`/`DDtUf` calculés une seule fois à t=0 (`solver/createFields.H:732-746`) ;
+    `#include "DDtU.H"` commenté (`solver/sedInterFoam.C:186`).
+- **Action** : corriger le facteur (`Cvm*alphas*rhos/rhof`) **et** actualiser `DDtU.H` à chaque pas,
+  ou désactiver explicitement la masse ajoutée (`FatalError` si `Cvm != 0`) tant que ce n'est pas fiable.
+- **Acceptation** : cas de validation avec `Cvm = 0.5` stable sur ~10 s simulées, ou fonctionnalité
+  explicitement retirée/documentée.
+
+### A3. Divisions non protégées par `alphaf`
+
+- **Constats** : `solver/createFields.H:300`, `solver/alphaEqn.H:82-84`, `solver/pU/UEqns.H:107,116` ;
+  `stabilise()` n'apparaît **nulle part** dans le solveur ; `phiRs` est protégé, `phiRf` non.
+  - `createFields.H:300` : `(alphag*rhog + alphaw*rhow)/alphaf`
+  - `alphaEqn.H:82-84` : `muf`, `nuf`, `rhof`
+  - `pU/UEqns.H:107` : `phiRf` ; `pU/pEqn.H:49-58` : `oneOverAlphas`, `oneOverAlphaf`
+- **Action** : introduire un `alphafSmall` (ou réutiliser `alphasSmall`) et appliquer
+  `max(alphaf, alphafSmall)` / `stabilise(alphaf, alphafSmall)` de façon homogène.
+- **Acceptation** : cas damBreak avec `alphasMax=1` et cellule pleine → pas de `nan`/`inf` dans le log ;
+  `checkMesh`/run sans FPE.
+
+### A4. Combinaisons de modèles interdites
+
+- **Constats** : `solver/sedInterFoam.C:119-123` (kinetic theory + granular rheology) affiche un
+  avertissement et continue ; `SUS < 0` idem (`solver/sedInterFoam.C:112-116`).
+- **Action** : `FatalErrorInFunction` + message explicite ; validation `SUS ≥ 0`, `alphasSmall > 0`,
+  `alphasMax < 1`, `Cvm ≥ 0`.
+- **Acceptation** : un cas mal configuré s'arrête immédiatement avec un message clair.
+
+### A5. Incohérences des tutorials
+
+- **Constats** : `application sedFoam;` dans 5 `controlDict` (`tutorials/laminar/1DBedLoad`,
+  `tutorials/laminar/1DSedim`, `tutorials/laminar/damBreak` (+`controlDict_CI`),
+  `tutorials/RAS/1DSheetFlow`, `tutorials/RAS/Dohmen-Janssen2002`) ;
+  `tutorials/laminar/damBreak/system/setFieldsDict:20` initialise `alpha.water` (champ inexistant,
+  d'où le warning « Field alpha.water not found »).
+- **Action** : remplacer par `application sedInterFoam;` ; supprimer/renommer l'entrée `alpha.water`.
+- **Acceptation** : `setFields` sans warning ; `controlDict` cohérents sur les 7 cas.
+
+---
+
+## Lot B — Tests & CI
+
+### B1. `Allrun` réellement bloquants
+
+- **Constat** : les 4 `Allrun` finissent par `sedInterFoam > log &` et rendent la main → la CI ne teste
+  que `blockMesh`/`setFields`.
+- **Action** : passer à `#!/bin/bash` + `set -e`, `runApplication blockMesh`,
+  `runApplication setFields` (damBreak), **`runApplication sedInterFoam`** (bloquant, séquentiel),
+  et `runParallel` quand pertinent.
+- **Acceptation** : un crash solveur fait échouer le job CI (test négatif vérifié).
+
+### B2. Assertion de convergence dans le job test
+
+- **Action** : après le run, vérifier dans `log` la présence de `^End$`, l'absence de
+  `FOAM FATAL|Segmentation|sigFpe`, et la présence du répertoire `endTime`.
+- **Acceptation** : étape `run: ! grep -q ...` explicite dans `.github/workflows/build.yml`.
+
+### B3. Couverture des tutorials
+
+- **Constat** : 3 cas sans `Allrun` : `tutorials/LES/Sumer2011`,
+  `tutorials/RAS/Dohmen-Janssen2002`, `tutorials/RAS/Sumer2011`.
+- **Action** : fournir `Allrun`/`Allclean` pour ces cas (avec `controlDict_CI` court), ou documenter
+  explicitement qu'ils ne sont pas scriptables.
+- **Acceptation** : `ls tutorials/*/*/Allrun` couvre les 7 cas, ou la limitation est documentée.
+
+### B4. Correctifs du workflow
+
+- Submodule `foamStyleCheck` en **SSH** → passer `.gitmodules` en HTTPS
+  (`https://github.com/petebachant/foamStyleCheck.git`) pour que `actions/checkout` avec
+  `submodules: recursive` fonctionne.
+- Uniformiser `sudo apt-get` (job build) vs `apt-get` (job test).
+- `actions/checkout@v3` → `@v4` ; `actions/upload-artifact@v4.4.3` OK.
+- Épingler `fluidfoam` (version git du projet plutôt que PyPI).
+- **Acceptation** : run CI vert sur `develop` avec les 4 jobs.
+
+---
+
+## Lot C — Performance & robustesse
+
+### C1. `packingLimiter.H`
+
+- **Constat** : `mesh.cellCells()` reconstruit à chaque appel ; boucle jusqu'à 100 itérations par
+  correcteur alpha × itération PIMPLE ; double boucle voisins-de-voisins.
+- **Action** : pré-calculer la connectivité une fois (cache statique ou membre), borner/augmenter
+  la tolérance, vectoriser le calcul des volumes voisins.
+- **Acceptation** : coût du limiter < 5 % du temps CPU sur un cas 3D (avant/après).
+
+### C2. `UsUfLimiter.H`
+
+- **Constat** : `InitFreeze=1` et `=2` quasi identiques ; axe vertical déduit par comparaison de
+  `gravity` à `(0,1,0)`/`(0,0,1)`.
+- **Action** : factoriser, déduire l'axe par la composante max de `mag(g)`, gérer `g` incliné.
+
+### C3. Nettoyage des calculs morts
+
+- `oneOverAlphaf` (`solver/pU/pEqn.H:51`, jamais utilisé) ; `SfGradp` recalculé
+  (`solver/pU/pEqn.H:253`) ; `phiw`, `phig` (`solver/createFields.H`), `iter`
+  (`solver/calculateUfall.H:78`), `nAlphaSubCycles`, `scAlpha`
+  (`solver/readTwoPhaseEulerFoamControls.H`) ; `-Iaveraging` (`solver/Make/options`) → dossier absent.
+- **Acceptation** : compilation **sans warning** `-Wunused-variable` côté solveur.
+
+### C4. Lookups hors boucle temporelle
+
+- `solver/sedInterFoam.C:193,198` : `turbulenceProperties*.get<word>("simulationType")` à chaque pas →
+  mémoriser `Switch` une fois dans `solver/createTurbulence.H`.
+
+### C5. Duplication d'état
+
+- `rho` calculé dans `solver/pU/UEqns.H:46` et `solver/alphaEqn.H:84` ; `muf/nuf/rhof` recalculés à
+  chaque correcteur → centraliser (une fonction de mise à jour des propriétés mélange).
+
+---
+
+## Lot D — Dette technique, build, documentation
+
+### D1. Hygiène du dépôt
+
+- Ajouter un `.gitignore` OpenFOAM (`lnInclude/`, `Make/linux*`, `*.dep`, `*.o`, `postProcessing/`,
+  `log`, `[0-9]*/`).
+- Retirer les fichiers versionnés `tutorials/Py/__pycache__/*.pyc`.
+
+### D2. `TurbulenceModels/Allwmake`
+
+- `wallFunctions/Allwmake` absent du repo → message « Missing » à chaque build. Soit ajouter le
+  dossier (submodule), soit retirer le bloc.
+
+### D3. Documentation
+
+- `README.md` : procédure v2606 (env, `Allwmake`, waves2Foam), description de la structure de cas,
+  matrice des tutorials (cas / physique / statut CI), mention explicite que waves2Foam+GSL sont requis.
+- `solver/README` (change-log informel) → `docs/CHANGELOG.md`.
+- Mettre à jour l'en-tête de `solver/sedInterFoam.C` (Version 1.0 / 2023).
+
+### D4. Découpage de `createFields.H` (1 220 l.) et `createFavreAveraging.H` (874 l.)
+
+- Proposer `createPhaseFields.H` (phases + fractions), `createClosureFields.H`
+  (kinetic theory / rheology / drag), `createMixingFields.H` (`muf`, `nuf`, `rhof`, `rho`),
+  `createAveragingFields.H`.
+- Rendre l'averaging de Favre réellement optionnel (coût CPU).
+
+### D5. Rendre waves2Foam optionnel
+
+- Seul point de couplage caché : `#include "readWaveProperties.H"` (`solver/sedInterFoam.C:84`),
+  fourni par `$WAVES_SRC/waves2Foam/lnInclude`.
+- **Action** : conditionner l'include et le switch `waves` par une macro de compilation
+  (`-DWITH_WAVES2FOAM`), et rendre les `-I/-l` de `solver/Make/options` conditionnels.
+- **Acceptation** : compilation et run damBreak **sans** waves2Foam installé.
+
+### D6. Scripts Python
+
+- `tutorials/Py/runAlltutorials.py` : `os.chdir` cumulatif (échoue au 2ᵉ cas), `Popen` + `sleep(3)`
+  sans attente, `stdout=PIPE` non lu → utiliser `subprocess.run(..., check=True)` et
+  `cwd=` au lieu de `chdir`.
+- Étendre `caseList` aux 7 tutorials.
+
+### D7. Détection de version
+
+- `solver/Allwmake` tronque l'API à 3 caractères (`2606 → 260`), ce qui rend
+  `#if OFVERSION >= 700` (`solver/pU/pEqn.H:225`, `solver/pUf/pEqn.H:263`) structurellement faux.
+  Documenter ou remplacer par un test `#if OFPLUSBRANCH == 0` / `FOAM_API`.
+
+---
+
+## Séquencement et jalons
+
+| Jalon | Contenu | Critère de sortie |
+|-------|---------|-------------------|
+| M1 | A1–A5 | CI verte, damBreak identique au run de référence v2606 |
+| M2 | B1–B4 | CI verte sur `develop` **et** test négatif (crash détecté) |
+| M3 | C1–C5 | pas de régression perf, compilation sans warning |
+| M4 | D1–D7 | `.gitignore`, doc à jour, build sans waves2Foam possible |
+
+## Risques
+
+- **A1** : supprimer `pUf` est un choix produit (perte d'une fonctionnalité non fonctionnelle) →
+  à valider avec les auteurs du dépôt.
+- **A2** : la masse ajoutée touche la formulation physique → nécessitera une validation
+  bibliographique avant correction (ne pas corriger « au feeling »).
+- **B1** : des `Allrun` bloquants allongent la CI → adapter `endTime` dans `controlDict_CI`.
+- **D5** : conditionner waves2Foam modifie `Make/options` → risque de divergence avec la CI 2512
+  (à tester avec et sans macro).
+
+## Hors périmètre
+
+- Refonte physique des modèles de fermeture (kinetic theory, mu(I)).
+- Portage vers OpenFOAM.org.
+- Banc de validation quantitatif (comparaisons expérimentales) : chantier distinct.
