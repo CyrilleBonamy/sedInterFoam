@@ -15,7 +15,7 @@
 | A (A1–A5) | **fait** | `Allwmake` rc=0 sous v2606 ; `laminar/damBreak` (Cvm=0) jusqu'à `End`, 0 `nan`/`inf`, 0 warning `not found` dans `setFields` ; `damBreak` avec `Cvm=0.5` stable sur 1 s simulée (rc=0, `gamma ∈ [-7e-9, 1]`, `max(Co)=0.92`) |
 | B (B1–B4) | **fait** (CI à confirmer après push) | les 4 cas CI passent en local (`./Allclean && ./Allrun`, rc=0, `End`, 0 `nan`/`inf`) ; test négatif : un `alphasMax = 1` fait sortir `Allrun` en rc=1 et invalide les 3 assertions ; `tutorials/README.md` documente la matrice ; workflow validé syntaxiquement |
 | C (C1–C5) | **fait** | compilation sans warning côté solveur ; les 4 cas CI sont **bit à bit identiques** à la référence pré-Lot C ; limiter mesuré sur un cas 3D (15 000 cellules, 100 pas) : **0,22 s / 26,3 s (0,8 %)** après cache contre **≈ 4,5 s / 31 s (≈ 15 %)** avant (1 066 appels à `mesh.cellCells()`) ; `InitFreeze = 1` et run complet 100 pas bit à bit identiques |
-| D | à faire | — |
+| D (D1–D7) | **fait** | voir section D ; builds **avec waves** (CI) et **sans waves** (D5) validés rc=0 ; les 4 cas CI sont **bit à bit identiques** à la référence pré-Lot D (binaire avec waves) et les runs sans waves également ; D7 conclu en garde classique documentée (la gamme moderne `p_rghEqn::solve()` diverge sur damBreak car elle ignore `p_rghFinal`) ; runAlltutorials.py réécrit (D6) ; wave cas CI : damBreak sous waves2Foam |
 
 Décisions prises en Lot A :
 
@@ -75,8 +75,10 @@ Note de couverture : les 7 tutoriels gardent `packingLimiter no;`, donc le limit
 pas exercé par la CI. Un cas CI dédié (`packingLimiter yes` sur un petit cas 3D) serait à
 ajouter en Lot D.
 
-Reste ouvert et déjà tracé : **D7** (troncature `OFVERSION` à 3 caractères → `2606` devient `260`,
-donc la branche `#if OFVERSION >= 700` de `solver/pU/pEqn.H:225` n'est jamais prise).
+Lot D closed — voir section D pour le détail : les 4 cas CI sont revalidés **bit à bit**
+contre la référence (branche classique `p_rghEqn` conservée et documentée, D7) ; builds
+avec et **sans** waves2Foam validés (D5), découpage `createFields.H` / `createFavreAveraging.H`
+validé (D4), scripts Python réécrits (D6).
 
 ---
 
@@ -232,49 +234,77 @@ Ordre recommandé : **A → B → C → D**, avec un commit par tâche et CI ver
 
 ### D1. Hygiène du dépôt
 
-- Ajouter un `.gitignore` OpenFOAM (`lnInclude/`, `Make/linux*`, `*.dep`, `*.o`, `postProcessing/`,
-  `log`, `[0-9]*/`).
-- Retirer les fichiers versionnés `tutorials/Py/__pycache__/*.pyc`.
+- **Fait** : `.gitignore` ajouté à la racine (`lnInclude/`, `Make/linux*`, `*.dep`,
+  `*.o`, `*.so`, `*.dylib`, `log*`, `postProcessing/`, `[0-9]*/`, `VTK/`,
+  `__pycache__/`, `*.pyc`). Aucun fichier versionné n'est masqué (vérifié) : les
+  fichiers versionnés `0_org/*` ne matchent pas `[0-9]*/` (le motif ne couvre
+  que les dossiers, et les fichiers dedans restent suivis). Les 2 `*.pyc`
+  versionnés (`tutorials/Py/__pycache__/`) ont été retirés (`git rm`).
 
 ### D2. `TurbulenceModels/Allwmake`
 
-- `wallFunctions/Allwmake` absent du repo → message « Missing » à chaque build. Soit ajouter le
-  dossier (submodule), soit retirer le bloc.
+- **Fait** : le bloc `wallFunctions` (dossier absent du repo) a été supprimé —
+  c'était la seule référence dans le dépôt, rien ne dépend de
+  `libwallFunctions`.
 
 ### D3. Documentation
 
-- `README.md` : procédure v2606 (env, `Allwmake`, waves2Foam), description de la structure de cas,
-  matrice des tutorials (cas / physique / statut CI), mention explicite que waves2Foam+GSL sont requis.
-- `solver/README` (change-log informel) → `docs/CHANGELOG.md`.
-- Mettre à jour l'en-tête de `solver/sedInterFoam.C` (Version 1.0 / 2023).
+- **Fait** : `README.md` réécrit (prérequis v2606 + waves2Foam **optionnel** +
+  GSL, procédure d'installation, matrice des tutorials, lien vers
+  `docs/CHANGELOG.md`). `solver/README` déplacé vers `docs/CHANGELOG.md` et
+  enrichi (entrées Lot D). `tutorials/README.md` : section Requirements mise à
+  jour. En-tête de `solver/sedInterFoam.C` déjà conforme (Version 1.0 / 2023).
 
-### D4. Découpage de `createFields.H` (1 220 l.) et `createFavreAveraging.H` (874 l.)
+### D4. Découpage de `createFields.H` (1 256 l.) et `createFavreAveraging.H` (874 l.)
 
-- Proposer `createPhaseFields.H` (phases + fractions), `createClosureFields.H`
-  (kinetic theory / rheology / drag), `createMixingFields.H` (`muf`, `nuf`, `rhof`, `rho`),
-  `createAveragingFields.H`.
-- Rendre l'averaging de Favre réellement optionnel (coût CPU).
+- **Fait** : `createFields.H` découpé en `createPhaseFields.H` (phases +
+  fractions), `createMixingFields.H` (`muf`, `nuf`, `rhof`, `rho`) et
+  `createClosureFields.H` (gh, pression, relaxation zone) ; `createFields.H`
+  réduit à son en-tête + les `#include` + la section « force properties » qui
+  reste en place. `createFavreAveraging.H` découpé : les `Switch` de contrôle
+  (`favreAveraging`, `TKEBudgetLES`) restent au scope `main`, les champs
+  d'averaging partent dans `createAveragingFields.H` (calcul déjà conditionné
+  par `if (favreAveraging)` dans `writeOutput.H`).
+- **Validation** : le contenu programmatique (ordre des instructions) est
+  vérifié identique par un script de splice (testé localement) ; **les 4 cas CI
+  rejoués bit à bit** contre la référence pré-Lot D avec le binaire à branche
+  classique — tous identiques.
 
 ### D5. Rendre waves2Foam optionnel
 
-- Seul point de couplage caché : `#include "readWaveProperties.H"` (`solver/sedInterFoam.C:84`),
-  fourni par `$WAVES_SRC/waves2Foam/lnInclude`.
-- **Action** : conditionner l'include et le switch `waves` par une macro de compilation
-  (`-DWITH_WAVES2FOAM`), et rendre les `-I/-l` de `solver/Make/options` conditionnels.
-- **Acceptation** : compilation et run damBreak **sans** waves2Foam installé.
+- **Fait** : `#include "readWaveProperties.H"`, le `Switch waves`, le bloc
+  `gh/ghf` décalé de `referencePoint`, `#include "relaxationZone.H"`,
+  `relaxationZone relaxing(...)` et `relaxing.correct()` sont désormais sous
+  `#ifdef WITH_WAVES2FOAM` ; les `-I/-l` waves2Foam/GSL de
+  `solver/Make/options` sont conditionnels (`ifneq ($(strip $(WAVES_SRC)),)`).
+  **Acceptation (faite)** : build **sans** waves2Foam (`WAVES_SRC` non sourcé)
+  rc=0, `ldd` sans `libwaves2Foam`/GSL, **les 4 cas CI relancés avec ce
+  binaire : bit à bit identiques** à la référence ; build **avec** waves (CI)
+  rc=0 avec `-DWITH_WAVES2FOAM`, 4 cas CI bit à bit identiques.
 
 ### D6. Scripts Python
 
-- `tutorials/Py/runAlltutorials.py` : `os.chdir` cumulatif (échoue au 2ᵉ cas), `Popen` + `sleep(3)`
-  sans attente, `stdout=PIPE` non lu → utiliser `subprocess.run(..., check=True)` et
-  `cwd=` au lieu de `chdir`.
-- Étendre `caseList` aux 7 tutorials.
+- **Fait** : `tutorials/Py/runAlltutorials.py` réécrit : `subprocess.run(...,
+  cwd=)` (plus de `os.chdir` cumulatif), actions `run`/`check`/`clean`,
+  `check=True` (crash → rc≠0), `caseList` étendu aux 7 tutorials, assertions
+  identiques au workflow CI (`controlDict_CI` copié sur `controlDict` si
+  présent, `test -d endTime`, `^End$`, absence de `FOAM FATAL`/`Segmentation`/
+  `sigFpe`, absence de `nan`/`inf`). Testé : `--action clean` rc=0 sur les 4
+  cas CI, `pycodestyle tutorials --max-line-length=120` rc=0.
 
 ### D7. Détection de version
 
-- `solver/Allwmake` tronque l'API à 3 caractères (`2606 → 260`), ce qui rend
-  `#if OFVERSION >= 700` (`solver/pU/pEqn.H:225`, `solver/pUf/pEqn.H:263`) structurellement faux.
-  Documenter ou remplacer par un test `#if OFPLUSBRANCH == 0` / `FOAM_API`.
+- **Fait (décision « documenter »)** : `solver/Allwmake` ne tronque plus l'API à 3
+  caractères : `OF_VERSION=2606` est passé tel quel (`-DOFVERSION=2606`). La gamme
+  moderne `p_rghEqn::solve()` (`#if OFVERSION >= 700` dans `solver/pU/pEqn.H`) a été
+  **évaluée puis abandonnée** : elle retombe sur la dict `p_rgh` de base et **ignore
+  `p_rghFinal`** (`relTol 0`, sélectionnée au dernier correcteur interne PIMPLE), ce
+  qui fait diverger le cas CI `laminar/damBreak` (PCG/DIC) par rapport à la référence
+  bit à bit (les 3 cas 1D GAMG restaient identiques). Le `#if` a donc été **retiré de
+  `solver/pU/pEqn.H`**, la branche classique
+  `solve(mesh.solver(p_rgh.select(pimple.finalInnerIter())))` est conservée avec un
+  commentaire, et **les 4 cas CI sont revalidés bit à bit** contre la référence
+  pré-Lot D.
 
 ---
 
