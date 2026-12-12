@@ -2,6 +2,35 @@
 
 Revision history of the sedInterFoam solver and repository.
 
+## 2026 — Lot E: dynamic (moving-mesh) support
+
+- **Moving mesh support.** `createDynamicFvMesh.H` replaces `createMesh.H` and
+  `createDyMControls.H` replaces `createControl.H` (adding `correctPhi`,
+  `checkMeshCourantNo` and `moveMeshOuterCorrectors`, read from
+  `system/fvSolution`). Inside the PIMPLE loop the mesh is updated with
+  `mesh.controlledUpdate()` before the gamma equation; on a changing mesh the
+  gravity potential `gh`/`ghf` is recomputed as `gravity & mesh.C()`/`Cf()`,
+  with the waves2Foam `referencePoint` variant kept behind `-DWITH_WAVES2FOAM`
+  and the optional mesh-Courant check. The scope is **morphing only** (no
+  topology change, no AMI): the Euler ddt scheme keeps the fluxes ALE-consistent
+  through the volume change terms (`Vsc0()/Vsc()`), so no
+  `makeRelative`/`meshPhi` bookkeeping is required. `readTimeControls.H` was
+  removed from `readTwoPhaseEulerFoamControls.H` (the time controls are now
+  declared once by `createTimeControls.H`, pulled in by `createDyMControls.H`).
+- **Libraries.** `-ldynamicFvMesh -ldynamicMesh -lfvMotionSolvers` added to
+  `solver/Make/options`.
+- **New tutorial `laminar/sloshingTank`.** 2D tank (1 m × 0.4 m, 1000 cells)
+  sloshing under a rigid horizontal sway of the whole domain
+  (`dynamicMotionSolverFvMesh` + `solidBody` + `oscillatingLinearMotion`,
+  amplitude 0.01 m, ω = 2 rad/s), walls set to `movingWallVelocity`,
+  `correctPhi no` in `system/fvSolution`. Added to the CI test matrix (short
+  run via `system/controlDict_CI`, end time 0.1 s) and to
+  `tutorials/Py/runAlltutorials.py`.
+
+Validated under OpenFOAM v2606: builds with and without waves2Foam, the four
+static CI cases stay bit-for-bit identical to the Lot C/D reference, and the
+sloshingTank tutorial runs to `End` with both binaries.
+
 ## 2026 — Lot D: technical debt, build, documentation
 
 - **waves2Foam made optional at compile time.** The wave-generation and

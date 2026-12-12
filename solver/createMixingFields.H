@@ -73,4 +73,3 @@ volScalarField nuf
     ),
     muf/(rhof*alphafStab)
 );
-

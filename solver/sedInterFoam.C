@@ -41,6 +41,7 @@ Date
 \*---------------------------------------------------------------------------*/
 
 #include "fvCFD.H"
+#include "dynamicFvMesh.H"
 #include "singlePhaseTransportModel.H"
 #include "sedIncompressibleTurbulenceModel.H"
 #include "unitConversion.H"
@@ -79,8 +80,8 @@ int main(int argc, char *argv[])
  //   #include "postProcess.H"
     #include "setRootCase.H"
     #include "createTime.H"
-    #include "createMesh.H"
-    #include "createControl.H"
+    #include "createDynamicFvMesh.H"
+    #include "createDyMControls.H"
 
     #include "readGravity.H"
 #ifdef WITH_WAVES2FOAM
@@ -91,7 +92,6 @@ int main(int argc, char *argv[])
     #include "createFvOptions.H"
 
     #include "initContinuityErrs.H"
-    #include "createTimeControls.H"
     #include "CourantNo.H"
     #include "setInitialDeltaT.H"
     #include "createFavreAveraging.H"
@@ -170,6 +170,7 @@ int main(int argc, char *argv[])
 
     while (runTime.run())
     {
+        #include "readDyMControls.H"
         #include "readTwoPhaseEulerFoamControls.H"
         #include "CourantNos.H"
         #include "alphaCourantNo.H"
@@ -184,6 +185,30 @@ int main(int argc, char *argv[])
 //      Pressure-velocity PIMPLE corrector loop
         while (pimple.loop())
         {
+//          Do any mesh changes
+            if (pimple.firstIter() || moveMeshOuterCorrectors)
+            {
+                mesh.controlledUpdate();
+
+                if (mesh.changing())
+                {
+                    // Recalculate the gravity potential on the updated mesh
+                    gh = gravity & mesh.C();
+                    ghf = gravity & mesh.Cf();
+#ifdef WITH_WAVES2FOAM
+                    if (waves)
+                    {
+                        gh = gravity & (mesh.C() - referencePoint);
+                        ghf = gravity & (mesh.Cf() - referencePoint);
+                    }
+#endif
+                    if (checkMeshCourantNo)
+                    {
+                        #include "meshCourantNo.H"
+                    }
+                }
+            }
+
 //          Solve for mass conservation equations
             #include "gammaEqn.H"
 

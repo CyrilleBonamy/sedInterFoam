@@ -50,6 +50,7 @@ jobs:
       matrix:
         case:
           - laminar/damBreak
+          - laminar/sloshingTank
           - laminar/1DBedLoad
           - laminar/1DSedim
           - RAS/1DSheetFlow

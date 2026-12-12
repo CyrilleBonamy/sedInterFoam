@@ -320,4 +320,3 @@ surfaceScalarField phif
     ),
     fvc::flux(Uf)
 );
-
