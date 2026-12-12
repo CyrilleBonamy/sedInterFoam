@@ -14,7 +14,8 @@
 |-----|------|------------|
 | A (A1–A5) | **fait** | `Allwmake` rc=0 sous v2606 ; `laminar/damBreak` (Cvm=0) jusqu'à `End`, 0 `nan`/`inf`, 0 warning `not found` dans `setFields` ; `damBreak` avec `Cvm=0.5` stable sur 1 s simulée (rc=0, `gamma ∈ [-7e-9, 1]`, `max(Co)=0.92`) |
 | B (B1–B4) | **fait** (CI à confirmer après push) | les 4 cas CI passent en local (`./Allclean && ./Allrun`, rc=0, `End`, 0 `nan`/`inf`) ; test négatif : un `alphasMax = 1` fait sortir `Allrun` en rc=1 et invalide les 3 assertions ; `tutorials/README.md` documente la matrice ; workflow validé syntaxiquement |
-| C, D | à faire | — |
+| C (C1–C5) | **fait** | compilation sans warning côté solveur ; les 4 cas CI sont **bit à bit identiques** à la référence pré-Lot C ; limiter mesuré sur un cas 3D (15 000 cellules, 100 pas) : **0,22 s / 26,3 s (0,8 %)** après cache contre **≈ 4,5 s / 31 s (≈ 15 %)** avant (1 066 appels à `mesh.cellCells()`) ; `InitFreeze = 1` et run complet 100 pas bit à bit identiques |
+| D | à faire | — |
 
 Décisions prises en Lot A :
 
@@ -45,6 +46,34 @@ Décisions prises en Lot B :
   pas été mené à `endTime` (cas hors CI).
 - B4 : `.gitmodules` en HTTPS, `actions/checkout@v4`, `apt-get` sans `sudo` dans le job
   build (cohérent avec le job test), `fluidfoam` installé depuis le dépôt git.
+
+Décisions prises en Lot C :
+
+- C1 : connectivité et volumes mis en cache dans `packingLimiter.H` (`static`, reconstruits
+  si `mesh.nCells()` change) ; le volume de normalisation est celui du **1-voisinage du
+  voisin**, identique au code d'origine (un premier essai avec le stencil à 2 couches a été
+  détecté par une comparaison à 1 pas, puis corrigé). Nouvelle clé optionnelle
+  `packingLimiterDelta` (`ppProperties`, défaut `5e-3`) qui remplace le `0.005` codé en dur,
+  avec validation `packingLimiterDelta > 0`.
+- C2 : `InitFreeze = 1` et `2` fusionnés dans un seul bloc ; normale au lit = `-g/|g|`
+  (gravité inclinée gérée), hauteur de lit = `Cc & up`, direction spanwise = projection
+  horizontale de l'axe `y` (nulle si `g` est porté par `y`), `FatalError` si `|g| = 0`.
+  Comportement identique à l'ancien code pour `g` selon `y` ou `z` (validé bit à bit) ;
+  `InitFreeze = 2` avec `g` porté par `y` ne double plus la composante verticale.
+- C3 : suppression de `oneOverAlphaf`, `phiw`, `phig`, `iter`, `nAlphaSubCycles`,
+  `scAlpha` et de `-Iaveraging` (dossier inexistant). Le recalcul de `SfGradp` après
+  `p_rgh.relax()` est **conservé** : il alimente la correction de vitesse
+  (`solver/pU/pEqn.H`, `fvc::reconstruct(... - SfGradp)`), il n'est donc pas mort — le
+  constat du plan est corrigé. Compilation sans warning `-Wunused-*` côté solveur.
+- C4 : `Switch LESs` / `LESf` lus une fois dans `solver/createTurbulence.H` au lieu d'un
+  `get<word>("simulationType")` par pas de temps.
+- C5 : `solver/updateMixtureProperties.H` centralise `alphaw`, `alphag`, `alphafStab`,
+  `muf`, `nuf`, `rhof` et `rho` ; appelé dans `alphaEqn.H` et dans la branche « sans
+  surface libre » de `gammaEqn.H`, et le `rho` dupliqué de `pU/UEqns.H` est supprimé.
+
+Note de couverture : les 7 tutoriels gardent `packingLimiter no;`, donc le limiter n'est
+pas exercé par la CI. Un cas CI dédié (`packingLimiter yes` sur un petit cas 3D) serait à
+ajouter en Lot D.
 
 Reste ouvert et déjà tracé : **D7** (troncature `OFVERSION` à 3 caractères → `2606` devient `260`,
 donc la branche `#if OFVERSION >= 700` de `solver/pU/pEqn.H:225` n'est jamais prise).
@@ -167,6 +196,11 @@ Ordre recommandé : **A → B → C → D**, avec un commit par tâche et CI ver
 - **Action** : pré-calculer la connectivité une fois (cache statique ou membre), borner/augmenter
   la tolérance, vectoriser le calcul des volumes voisins.
 - **Acceptation** : coût du limiter < 5 % du temps CPU sur un cas 3D (avant/après).
+- **Mesure** : cas 3D 30×25×20 (15 000 cellules), `alphas = 0,3` uniforme, `alphasMax = 0,25`,
+  100 pas de 1e-5 s (1 066 itérations de limiter sur 100 appels, dont 10 appels saturés à
+  100 itérations). Avant : `mesh.cellCells()` reconstruit à chaque appel → ≈ 4,5 s de limiter
+  (≈ 15 % du run). Après : 0,22 s de limiter pour 26,3 s de CPU (**0,8 %**), champs bit à bit
+  identiques.
 
 ### C2. `UsUfLimiter.H`
 
