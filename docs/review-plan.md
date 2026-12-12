@@ -13,7 +13,8 @@
 | Lot | État | Validation |
 |-----|------|------------|
 | A (A1–A5) | **fait** | `Allwmake` rc=0 sous v2606 ; `laminar/damBreak` (Cvm=0) jusqu'à `End`, 0 `nan`/`inf`, 0 warning `not found` dans `setFields` ; `damBreak` avec `Cvm=0.5` stable sur 1 s simulée (rc=0, `gamma ∈ [-7e-9, 1]`, `max(Co)=0.92`) |
-| B, C, D | à faire | — |
+| B (B1–B4) | **fait** (CI à confirmer après push) | les 4 cas CI passent en local (`./Allclean && ./Allrun`, rc=0, `End`, 0 `nan`/`inf`) ; test négatif : un `alphasMax = 1` fait sortir `Allrun` en rc=1 et invalide les 3 assertions ; `tutorials/README.md` documente la matrice ; workflow validé syntaxiquement |
+| C, D | à faire | — |
 
 Décisions prises en Lot A :
 
@@ -26,6 +27,24 @@ Décisions prises en Lot A :
   `alphasSmall <= 0`, `alphafSmall <= 0`, `alphasMax >= 1`, `Cvm < 0`.
 - A5 : `application sedInterFoam;` dans les 5 `controlDict`, `alpha.water` retiré de
   `tutorials/laminar/damBreak/system/setFieldsDict`.
+
+Décisions prises en Lot B :
+
+- B1 : `Allrun` en `bash` + `set -e` + `runApplication` ; le solveur est bloquant et le
+  log est `log.sedInterFoam` (convention `runApplication`), `log.blockMesh` et
+  `log.setFields` pour les étapes de préparation.
+- B2 : les assertions CI portent sur `log.sedInterFoam` (`^End$`, `endTime` écrit,
+  absence de `FOAM FATAL`/`Segmentation`/`sigFpe`, absence de `nan`/`inf`) ; logique
+  validée par le test négatif.
+- B3 : `Allrun`/`Allclean` fournis pour les 7 cas. Les 3 cas lourds
+  (`RAS/Sumer2011`, `LES/Sumer2011`, `RAS/Dohmen-Janssen2002`) restent **hors CI**
+  (swak4Foam + waves2Foam + maillages ~1e6 cellules), ce que documente
+  `tutorials/README.md`. `RAS/Sumer2011` a été validé manuellement : `blockMesh`
+  (120 263 cellules), `funkySetFields`, `setWaveField` puis démarrage du solveur
+  jusqu'à t = 0,081 s sans erreur (`max(Co) = 0,30`, 0 `nan`/`inf`) ; le run long n'a
+  pas été mené à `endTime` (cas hors CI).
+- B4 : `.gitmodules` en HTTPS, `actions/checkout@v4`, `apt-get` sans `sudo` dans le job
+  build (cohérent avec le job test), `fluidfoam` installé depuis le dépôt git.
 
 Reste ouvert et déjà tracé : **D7** (troncature `OFVERSION` à 3 caractères → `2606` devient `260`,
 donc la branche `#if OFVERSION >= 700` de `solver/pU/pEqn.H:225` n'est jamais prise).
