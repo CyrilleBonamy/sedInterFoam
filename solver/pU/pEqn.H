@@ -299,5 +299,13 @@ License
     Uw.correctBoundaryConditions();
     Ug = Uf;
     Ug.correctBoundaryConditions();
+
+    // Make the fluxes relative to the mesh motion for use in the
+    // transport equations on the next time step. On a static mesh
+    // fvc::makeRelative is a no-op. Note that UsUfLimiter.H (InitFreeze)
+    // recomputes phis and phi in absolute form, hence this must stay after it.
+    fvc::makeRelative(phi, U);
+    fvc::makeRelative(phis, Us);
+    fvc::makeRelative(phif, Uf);
     }
 }

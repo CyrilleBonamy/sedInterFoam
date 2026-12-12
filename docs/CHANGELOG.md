@@ -2,6 +2,42 @@
 
 Revision history of the sedInterFoam solver and repository.
 
+## 2026 — Lot F: correctPhi + topology-changing AMI (mixing tank)
+
+- **ALE relative-flux bookkeeping.** Inside the PIMPLE loop, on a changing mesh
+  with `correctPhi yes` (`system/fvSolution`), `sedInterFoam.C` now re-evaluates
+  the phase velocity walls (`Us`/`Uf.correctBoundaryConditions()`), rebuilds the
+  derived mixture field `U = alphas*Us + alphaf*Uf`, reconstructs the absolute
+  flux `phi = fvc::flux(U)`, projects it with the new `solver/correctPhi.H`
+  (pimpleFoam-style `CorrectPhi` with `rAUf` in `dimTime/dimDensity`, plus
+  `continuityErrs.H`) and finally `fvc::makeRelative(phi, U)`. At the end of
+  the pressure-velocity corrector, `pU/pEqn.H` makes `phi`, `phis`, `phif`
+  relative to the mesh motion for the transport equations. All three calls are
+  no-ops on static meshes. Rationale: `U` is a derived field whose
+  `calculated` walls do not re-evaluate themselves after an AMI face-splitting
+  topology change, so without this the reconstructed absolute flux carries a
+  stale wall velocity and `adjustPhi` fails identically on any mesh resolution.
+  Full discussion in `docs/README-LotF.md`.
+- **New CI tutorial `laminar/mixerAMI2D`.** 2D mixing tank (256 cells), rotor
+  cellZone `rotor` (hub → AMI rim, r = 0.06 m) rotating at ω = 6.2832 rad/s
+  (`solidBody` + `rotatingMotion`), two zero-thickness radial impeller blades,
+  sliding `cyclicAMI` (`noOrdering`, `moveFaceCentres yes`) with face-splitting
+  topology changes triggered by `dynamicMotionSolverFvMeshAMI`. Walls use
+  `movingWallVelocity`, `correctPhi yes` in `fvSolution`, `"pcorr.*"` and `ps`
+  added to the solver regex list. `system/makeBlockMeshDict.py` regenerates the
+  committed `system/blockMeshDict`. Short CI run via `system/controlDict_CI`
+  (end time 0.05 s). Added to the CI test matrix and to
+  `tutorials/Py/runAlltutorials.py`.
+- `solver/Make/options` unchanged: in v2606 `dynamicMotionSolverFvMeshAMI`
+  sets `changeTopology()` internally so no `createAMIFaces` keyword is needed
+  in `blockMeshDict`.
+
+Validated under OpenFOAM v2606: builds with and without waves2Foam, the four
+static CI cases stay bit-for-bit identical to the Lot E binary, and the 2 s
+full-length `mixerAMI2D` run (429 adaptive time steps) reaches `End` with no
+`nan`/`inf`, no `FOAM FATAL`, relative-frame Courant numbers ≤ 0.12 and
+mass-in ≈ mass-out.
+
 ## 2026 — Lot E: dynamic (moving-mesh) support
 
 - **Moving mesh support.** `createDynamicFvMesh.H` replaces `createMesh.H` and

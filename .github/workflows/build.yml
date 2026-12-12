@@ -51,6 +51,7 @@ jobs:
         case:
           - laminar/damBreak
           - laminar/sloshingTank
+          - laminar/mixerAMI2D
           - laminar/1DBedLoad
           - laminar/1DSedim
           - RAS/1DSheetFlow

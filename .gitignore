@@ -1,6 +1,6 @@
 # OpenFOAM build artefacts
 lnInclude/
-Make/linux*
+**/Make/linux*
 *.dep
 *.o
 *.so

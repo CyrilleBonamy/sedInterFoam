@@ -70,6 +70,7 @@ Date
 #include "pimpleControl.H"
 #include "fvOptions.H"
 #include "fixedValueFvsPatchFields.H"
+#include "CorrectPhi.H"
 //#include "IOMRFZoneList.H"
 //#include "IOMRFZoneList.H"
 
@@ -202,6 +203,31 @@ int main(int argc, char *argv[])
                         ghf = gravity & (mesh.Cf() - referencePoint);
                     }
 #endif
+                    if (correctPhi)
+                    {
+                        // Re-evaluate the wall velocities of the phase fields
+                        // onto the updated mesh. U is a derived mixture field
+                        // (calculated-typed walls: it does not re-evaluate its
+                        // boundary values by itself), whereas Us and Uf carry
+                        // the physical velocity boundary conditions
+                        // (movingWallVelocity), so they must be updated before
+                        // reconstructing the absolute flux on the new mesh.
+                        Us.correctBoundaryConditions();
+                        Uf.correctBoundaryConditions();
+                        U = alphas*Us + alphaf*Uf;
+                        U.correctBoundaryConditions();
+
+                        // Calculate absolute flux from the mapped velocity
+                        // (the mesh surface fluxes are not conserved across a
+                        // topology change)
+                        phi = fvc::flux(U);
+
+                        #include "correctPhi.H"
+
+                        // Make the flux relative to the mesh motion. On a
+                        // static mesh fvc::makeRelative is a no-op.
+                        fvc::makeRelative(phi, U);
+                    }
                     if (checkMeshCourantNo)
                     {
                         #include "meshCourantNo.H"
