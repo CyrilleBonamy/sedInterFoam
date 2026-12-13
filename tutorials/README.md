@@ -47,7 +47,9 @@ Five choices keep the case within what SedFoam can model:
   read from `constant/motionDiffusivity` (`1e-4` for `x < 1.5 m`, `1`
   downstream), and the cells of the buffer are compressed by at most 4 % at
   the end of the stroke (the displacement has fallen to 0.07 mm at
-  `x = 1.5 m` and is exactly zero on the beach).  A sediment bed cannot be carried by a moving mesh: with
+  `x = 1.5 m` and is exactly zero on the beach).
+
+  A sediment bed cannot be carried by a moving mesh: with
   `inverseDistance (piston)` -- which translates the whole flume almost
   rigidly -- the beach cells move, the bed surface loses about 0.01 of volume
   fraction per *time step* while the cell just above gains as much, so the
@@ -63,17 +65,17 @@ Five choices keep the case within what SedFoam can model:
   in contact with the bed would push sand into the fixed cells in front of it,
   and `alpha.solid` would reach `alphasMax` at once.
 - The bed is initialised at its **dense hydrostatic equilibrium**
-  (`alpha.solid` from about 0.60 just under the surface to 0.62 at the
-  bottom, obtained by inverting the Johnson-Jackson contact pressure `pff`),
+  (`alpha.solid` from 0.605 just under the surface to 0.618 at the bottom,
+  obtained by inverting the Johnson-Jackson contact pressure `pff`),
   not as a loose `alpha.solid = 0.5` layer.  A loose bed compacts at the
   settling velocity of the sand and drives `pff` to its singular value at
   `alphasMax`.
-- The beach is **submerged** and the wave does not break on it: the crest
-  leaves 0.29 m of water, so `H/h < 0.35` stays below the breaking limit.  A
-  breaking wave throws a sand plume into the air, and SedFoam does not model
-  the air/sediment interaction: sand in air falls at the air terminal
-  velocity, compacts and makes the same `pff` blow-up.  For the same reason
-  an emerged (dry) beach cannot be used.
+- The beach is **submerged** and the wave does not break on it: it arrives
+  at the crest with `H = 8.5 cm` in 0.29 m of water, i.e. `H/h = 0.3`, below
+  the breaking limit of about 0.5.  A breaking wave throws a sand plume into
+  the air, and SedFoam does not model the air/sediment interaction: sand in
+  air falls at the air terminal velocity, compacts and makes the same `pff`
+  blow-up.  For the same reason an emerged (dry) beach cannot be used.
 
 The flat parts of the bed (the toe and the crest) are placed on mesh **faces**
 (multiples of `dy = 2 cm`), never on a cell centre: a surface falling on a
