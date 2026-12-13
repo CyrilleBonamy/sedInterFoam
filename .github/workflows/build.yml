@@ -68,11 +68,13 @@ jobs:
           python3 -m venv /home/sudofoam/pyenv &&
           source /home/sudofoam/pyenv/bin/activate &&
           pip3 install "fluidfoam@git+https://github.com/fluiddyn/fluidfoam"
+      # upload-artifact v4 keeps the root folder (OpenFOAM) of the uploaded
+      # directory inside the artifact; download it into $HOME so it lands at
+      # $HOME/OpenFOAM/<user>-v2512/... as expected by $FOAM_USER_APPBIN.
       - uses: actions/download-artifact@v4.1.8
         with:
           name: sedinterfoam-binary
-          path: |
-            /github/home/OpenFOAM
+          path: /github/home
       - name: make artifact executable
         run: |
           chmod -R a+rwX /github/home/OpenFOAM
