@@ -52,6 +52,7 @@ jobs:
           - laminar/damBreak
           - laminar/sloshingTank
           - laminar/mixerAMI2D
+          - laminar/pistonBeach
           - laminar/1DBedLoad
           - laminar/1DSedim
           - RAS/1DSheetFlow

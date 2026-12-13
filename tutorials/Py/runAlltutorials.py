@@ -35,12 +35,13 @@ import sys
 
 TOP = pathlib.Path(__file__).resolve().parents[2]
 
-# All nine tutorials. The heavy cases (swak4Foam + waves2Foam, ~1e6 cells)
+# All ten tutorials. The heavy cases (swak4Foam + waves2Foam, ~1e6 cells)
 # are listed last: they are not part of the CI and can take hours to run.
 caseList = [
     "laminar/damBreak",
     "laminar/sloshingTank",
     "laminar/mixerAMI2D",
+    "laminar/pistonBeach",
     "laminar/1DBedLoad",
     "laminar/1DSedim",
     "RAS/1DSheetFlow",
