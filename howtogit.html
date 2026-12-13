@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>How to work with GitHub | sedInterFoam Three-phase (air/water/sediment) solver with a free surface</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:400,400i,600,600i%7CSource+Code+Pro:400,400i,600&amp;subset=latin-ext" />
+  <link rel="stylesheet" href="m-dark+documentation.compiled.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#22272e" />
+</head>
+<body>
+<header><nav id="navigation">
+  <div class="m-container">
+    <div class="m-row">
+      <span id="m-navbar-brand" class="m-col-t-8 m-col-m-none m-left-m">
+        <a href="https://github.com/CyrilleBonamy/sedInterFoam">sedInterFoam</a> <span class="m-breadcrumb">|</span> <a href="index.html" class="m-thin">Three-phase (air/water/sediment) solver with a free surface</a>
+      </span>
+      <div class="m-col-t-4 m-hide-m m-text-right m-nopadr">
+        <a href="#search" class="m-doc-search-icon" title="Search" onclick="return showSearch()"><svg style="height: 0.9rem;" viewBox="0 0 16 16">
+          <path id="m-doc-search-icon-path" d="m6 0c-3.31 0-6 2.69-6 6 0 3.31 2.69 6 6 6 1.49 0 2.85-0.541 3.89-1.44-0.0164 0.338 0.147 0.759 0.5 1.15l3.22 3.79c0.552 0.614 1.45 0.665 2 0.115 0.55-0.55 0.499-1.45-0.115-2l-3.79-3.22c-0.392-0.353-0.812-0.515-1.15-0.5 0.895-1.05 1.44-2.41 1.44-3.89 0-3.31-2.69-6-6-6zm0 1.56a4.44 4.44 0 0 1 4.44 4.44 4.44 4.44 0 0 1-4.44 4.44 4.44 4.44 0 0 1-4.44-4.44 4.44 4.44 0 0 1 4.44-4.44z"/>
+        </svg></a>
+        <a id="m-navbar-show" href="#navigation" title="Show navigation"></a>
+        <a id="m-navbar-hide" href="#" title="Hide navigation"></a>
+      </div>
+      <div id="m-navbar-collapse" class="m-col-t-12 m-show-m m-col-m-none m-right-m">
+        <div class="m-row">
+          <ol class="m-col-t-6 m-col-m-none">
+            <li>
+              <a href="pages.html">Pages</a>
+              <ol>
+                <li><a href="index.html">About sedInterFoam</a></li>
+                <li><a href="install.html">Installation</a></li>
+                <li><a href="howtogit.html" id="m-navbar-current">How to work with GitHub</a></li>
+                <li><a href="faq.html">Frequently asked questions</a></li>
+                <li><a href="publicationList.html">Publications</a></li>
+              </ol>
+            </li>
+            <li>
+              <a href="pages.html">Tutorials</a>
+              <ol>
+                <li><a href="tutorials_laminar.html">Laminar tutorials</a></li>
+                <li><a href="tutorials_RAS.html">Reynolds-averaged (RAS) tutorials</a></li>
+                <li><a href="tutorials_LES.html">Large-eddy simulation tutorials</a></li>
+                <li><a href="tutorials_DyM.html">Dynamic-mesh tutorials</a></li>
+                <li><a href="inputs.html">Input parameters</a></li>
+              </ol>
+            </li>
+          </ol>
+          <ol class="m-col-t-6 m-col-m-none" start="3">
+            <li>
+              <a href="governingEq.html">Governing equations</a>
+              <ol>
+                <li><a href="governingEq.html">Governing equations</a></li>
+                <li><a href="algoSedInterFoam.html">Solution algorithm</a></li>
+              </ol>
+            </li>
+            <li><a href="annotated.html">Classes</a></li>
+            <li><a href="files.html">Files</a></li>
+            <li class="m-show-m"><a href="#search" class="m-doc-search-icon" title="Search" onclick="return showSearch()"><svg style="height: 0.9rem;" viewBox="0 0 16 16">
+              <use href="#m-doc-search-icon-path" />
+            </svg></a></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav></header>
+<main><article>
+  <div class="m-container m-container-inflatable">
+    <div class="m-row">
+      <div class="m-col-l-10 m-push-l-1">
+        <h1>
+          How to work with GitHub
+        </h1>
+        <p>How to use GitHub to contribute to the sedInterFoam development.</p>
+        <nav class="m-block m-default">
+          <h3>Contents</h3>
+          <ul>
+            <li><a href="#howtoclone">User level: download and update the sources</a></li>
+            <li>
+              <a href="#improvingsedfoam">Developer level: contribute to the development</a>
+              <ul>
+                <li><a href="#createfork">Create your own fork</a></li>
+                <li><a href="#createbranch">Create branches</a></li>
+                <li><a href="#commitchanges">Make and commit changes</a></li>
+                <li><a href="#pullrequest">Open a pull request</a></li>
+                <li><a href="#deleting">Delete a branch</a></li>
+                <li><a href="#fixConfict">Fix the conflicts</a></li>
+              </ul>
+            </li>
+          </ul>
+        </nav>
+<p>This page is a short survival guide to git, organised in two parts:</p><ul><li><a href="#howtoclone" class="m-doc">User level: download and update the sources</a> &mdash; download, compile and update the sources;</li><li><a href="#improvingsedfoam" class="m-doc">Developer level: contribute to the development</a> &mdash; fork, branch, commit and open a pull request.</li></ul><section id="howtoclone"><h2><a href="#howtoclone">User level: download and update the sources</a></h2><p>Clone the repository, with the <code>foamStyleCheck</code> submodule used by the continuous integration:</p><pre>git clone --recurse-submodules https://github.com/CyrilleBonamy/sedInterFoam.git
+cd sedInterFoam
+</pre><p>If you forgot <code>&ndash;recurse-submodules</code>, initialise the submodule afterwards:</p><pre>git submodule update --init --recursive
+</pre><p>The repository has two branches:</p><table class="m-table"><thead><tr><th>Branch</th><th>Content</th></tr></thead><tbody><tr><td><code>main</code></td><td>the official releases; the default branch of the remote</td></tr><tr><td><code>develop</code></td><td>the latest developments; the pull requests are merged here</td></tr></tbody></table><p>To update a user-level copy, without modifying anything:</p><pre>git checkout develop
+git pull
+</pre><p>This incorporates the changes of the remote repository into your local directory. If you develop new features, read the next section instead: a <code>git pull</code> on a branch with local modifications may create conflicts.</p></section><section id="improvingsedfoam"><h2><a href="#improvingsedfoam">Developer level: contribute to the development</a></h2><p>This part is a guide for developers who want to contribute, collaborate and work with the sedInterFoam community. By the end of it you will know how to:</p><ul><li><a href="#createfork" class="m-doc">Create your own fork</a></li><li><a href="#createbranch" class="m-doc">Create branches</a></li><li><a href="#commitchanges" class="m-doc">Make and commit changes</a></li><li><a href="#pullrequest" class="m-doc">Open a pull request</a></li><li><a href="#deleting" class="m-doc">Delete a branch</a></li><li><a href="#fixConfict" class="m-doc">Fix the conflicts</a></li></ul><section id="createfork"><h3><a href="#createfork">Create your own fork</a></h3><p>In a collective project we must all be on the same page: there is a common repository, <a href="https://github.com/CyrilleBonamy/sedInterFoam">github.com/<wbr />CyrilleBonamy/<wbr />sedInterFoam</a>, which everyone can read. To avoid unwanted modifications, irreversible mistakes or untested features, direct changes in the common repository are not allowed: a maintainer reviews and accepts the commits of the contributors.</p><p>Develop your changes in a <strong>fork</strong>: a copy of the repository which links the original (<em>upstream</em>) and your personal copy (<em>origin</em>). Go to <a href="https://github.com/CyrilleBonamy/sedInterFoam">github.com/<wbr />CyrilleBonamy/<wbr />sedInterFoam</a> and click the <em>Fork</em> button.</p><p>Your fork only exists on GitHub; clone it to your computer:</p><pre>git clone --recurse-submodules https://github.com/USERNAME/sedInterFoam.git
+</pre><p>Keep your fork up to date by tracking the upstream repository:</p><pre># Add the &#x27;upstream&#x27; remote
+git remote add upstream https://github.com/CyrilleBonamy/sedInterFoam.git
+
+# Verify the remotes
+git remote -v
+</pre><p>Then, periodically:</p><pre># Fetch the upstream branches and commits
+git fetch upstream
+
+# Work on the develop branch
+git checkout develop
+
+# Merge the upstream developments
+git merge upstream/develop
+</pre><p>or, to keep a linear history:</p><pre>git pull --rebase upstream develop
+</pre><p><code>git pull</code> is a shortcut for <code>git fetch</code> followed by <code>git merge</code>.</p></section><section id="createbranch"><h3><a href="#createbranch">Create branches</a></h3><p>A branch is a way to work on several versions of a repository at the same time. By default the repository has a <code>main</code> branch (the releases) and a <code>develop</code> branch (the latest developments). When you begin a new feature, create a branch from <code>develop</code>:</p><pre>git checkout develop
+git branch NewFeature
+git checkout NewFeature
+</pre><p>Experimenting in a dedicated branch keeps the changes organised and separated from <code>develop</code>, and makes the review of the pull request much easier.</p><p>To clone a specific branch directly:</p><pre>git clone -b branchToBeCloned https://github.com/USERNAME/sedInterFoam.git
+</pre></section><section id="commitchanges"><h3><a href="#commitchanges">Make and commit changes</a></h3><p>Every time you make an important change, upload it to your GitHub branch: the commit messages record the history of the changes, and the work is safe and accessible from anywhere.</p><pre>git status                  # tracked, modified and untracked files
+git diff &lt;File Name&gt;        # inspect the changes before staging them
+git add &lt;File Name&gt;         # stage one file
+git add -A                  # stage all the tracked and untracked files
+git rm &lt;File Name&gt;          # remove a file
+git restore &lt;File Name&gt;     # restore a file of the working tree
+git commit -m &quot;A message describing the change&quot;
+git push origin NewFeature
+</pre><p>The last command pushes the local commits to the remote <code>origin</code>, branch <code>NewFeature</code>.</p><p>Two rules specific to sedInterFoam:</p><ul><li><strong>Never commit the artefacts of a run</strong> (time directories, <code>processor*</code>, <code>log.*</code>, <code>constant/polyMesh</code> when it is generated, the compiled libraries). The repository has a <code>.gitignore</code> for them.</li><li><strong>Keep the CI green.</strong> The continuous integration builds the solver, runs the seven CI tutorials and checks the style of the C++ sources with <code>foamStyleCheck/checkStyle</code>. The four static cases (<code>damBreak</code>, <code>1DSedim</code>, <code>1DBedLoad</code>, <code>RAS/1DSheetFlow</code>) must stay bit-for-bit identical when the change does not touch their physics: run them before and after your modification and compare the final fields.</li></ul></section><section id="pullrequest"><h3><a href="#pullrequest">Open a pull request</a></h3><p>When the new feature is ready, propose your changes and ask for a review. Go to your fork on GitHub and click the <em>New pull request</em> button, with <code>develop</code> as the base branch.</p><p>The maintainer merges, denies or comments the changes. If modifications are requested, simply push them to your fork: the pull request is updated automatically.</p></section><section id="deleting"><h3><a href="#deleting">Delete a branch</a></h3><p>Delete a local branch:</p><pre>git branch -d NewFeature
+</pre><p>Delete the remote branch:</p><pre>git push origin --delete NewFeature
+git fetch --prune
+</pre><p><code>git fetch &ndash;prune</code> removes the local references to the remote branches that no longer exist.</p></section><section id="fixConfict"><h3><a href="#fixConfict">Fix the conflicts</a></h3><p>A common situation is to push changes to a branch that someone else has modified. To get the changes of the others:</p><pre>git pull --rebase upstream develop
+git push
+</pre><p>If the pull creates a conflict, the simplest way to keep working is to stash your changes, update, and restore them:</p><pre>git stash                        # backup and hide the changes
+git pull --rebase upstream develop
+git push
+git stash pop                    # restore the changes
+</pre><p>Resolve the conflicts in the files reported by <code>git status</code>, then</p><pre>git add -A
+git rebase --continue            # or git commit, after a merge
+</pre>Go to the <a href="faq.html">FAQ</a> or return to the
+<a href="index.html">index</a>.</section></section>
+      </div>
+    </div>
+  </div>
+</article></main>
+<div class="m-doc-search" id="search">
+  <a href="#!" onclick="return hideSearch()"></a>
+  <div class="m-container">
+    <div class="m-row">
+      <div class="m-col-m-8 m-push-m-2">
+        <div class="m-doc-search-header m-text m-small">
+          <div><span class="m-label m-default">Tab</span> / <span class="m-label m-default">T</span> to search, <span class="m-label m-default">Esc</span> to close</div>
+          <div id="search-symbolcount">&hellip;</div>
+        </div>
+        <div class="m-doc-search-content">
+          <form>
+            <input type="search" name="q" id="search-input" placeholder="Loading &hellip;" disabled="disabled" autofocus="autofocus" autocomplete="off" spellcheck="false" />
+          </form>
+          <noscript class="m-text m-danger m-text-center">Unlike everything else in the docs, the search functionality <em>requires</em> JavaScript.</noscript>
+          <div id="search-help" class="m-text m-dim m-text-center">
+            <p class="m-noindent">Search for symbols, directories, files, pages, OpenGL, GLSL, Vulkan and OpenAL APIs. You can omit any prefix from the symbol or file path; adding a <code>:</code> or <code>/</code> suffix lists all members of given symbol or directory.</p> <p class="m-noindent">Use <span class="m-label m-dim">&darr;</span> / <span class="m-label m-dim">&uarr;</span> to navigate through the list, <span class="m-label m-dim">Enter</span> to go. <span class="m-label m-dim">Tab</span> autocompletes common prefix, you can copy a link to the result using <span class="m-label m-dim">⌘</span> <span class="m-label m-dim">L</span> while <span class="m-label m-dim">⌘</span> <span class="m-label m-dim">M</span> produces a Markdown link.</p>
+          </div>
+          <div id="search-notfound" class="m-text m-warning m-text-center">Sorry, nothing was found.</div>
+          <ul id="search-results"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="search-v2.js"></script>
+<script src="searchdata-v2.js" async="async"></script>
+<footer><nav>
+  <div class="m-container">
+    <div class="m-row">
+      <div class="m-col-l-10 m-push-l-1">
+        <p>sedInterFoam docs. Part of the <a href="https://github.com/CyrilleBonamy/sedInterFoam">sedInterFoam project</a>, copyright © <a href="mailto:cyrille.bonamy@univ-grenoble-alpes.fr">Cyrille Bonamy</a> and <a href="credits-contributors.html">contributors</a>, 2023&ndash;2026.<br />Generated by <a href="https://doxygen.org/">Doxygen</a> 1.9.3 and <a href="https://mcss.mosra.cz/">m.css</a>. Contact the team via <a href="https://github.com/CyrilleBonamy/sedInterFoam">GitHub</a> or <a href="mailto:cyrille.bonamy@univ-grenoble-alpes.fr">e-mail</a>.</p>
+      </div>
+    </div>
+  </div>
+</nav></footer>
+</body>
+</html>

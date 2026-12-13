@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>solver/createTurbulence.H file | sedInterFoam Three-phase (air/water/sediment) solver with a free surface</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:400,400i,600,600i%7CSource+Code+Pro:400,400i,600&amp;subset=latin-ext" />
+  <link rel="stylesheet" href="m-dark+documentation.compiled.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#22272e" />
+</head>
+<body>
+<header><nav id="navigation">
+  <div class="m-container">
+    <div class="m-row">
+      <span id="m-navbar-brand" class="m-col-t-8 m-col-m-none m-left-m">
+        <a href="https://github.com/CyrilleBonamy/sedInterFoam">sedInterFoam</a> <span class="m-breadcrumb">|</span> <a href="index.html" class="m-thin">Three-phase (air/water/sediment) solver with a free surface</a>
+      </span>
+      <div class="m-col-t-4 m-hide-m m-text-right m-nopadr">
+        <a href="#search" class="m-doc-search-icon" title="Search" onclick="return showSearch()"><svg style="height: 0.9rem;" viewBox="0 0 16 16">
+          <path id="m-doc-search-icon-path" d="m6 0c-3.31 0-6 2.69-6 6 0 3.31 2.69 6 6 6 1.49 0 2.85-0.541 3.89-1.44-0.0164 0.338 0.147 0.759 0.5 1.15l3.22 3.79c0.552 0.614 1.45 0.665 2 0.115 0.55-0.55 0.499-1.45-0.115-2l-3.79-3.22c-0.392-0.353-0.812-0.515-1.15-0.5 0.895-1.05 1.44-2.41 1.44-3.89 0-3.31-2.69-6-6-6zm0 1.56a4.44 4.44 0 0 1 4.44 4.44 4.44 4.44 0 0 1-4.44 4.44 4.44 4.44 0 0 1-4.44-4.44 4.44 4.44 0 0 1 4.44-4.44z"/>
+        </svg></a>
+        <a id="m-navbar-show" href="#navigation" title="Show navigation"></a>
+        <a id="m-navbar-hide" href="#" title="Hide navigation"></a>
+      </div>
+      <div id="m-navbar-collapse" class="m-col-t-12 m-show-m m-col-m-none m-right-m">
+        <div class="m-row">
+          <ol class="m-col-t-6 m-col-m-none">
+            <li>
+              <a href="pages.html">Pages</a>
+              <ol>
+                <li><a href="index.html">About sedInterFoam</a></li>
+                <li><a href="install.html">Installation</a></li>
+                <li><a href="howtogit.html">How to work with GitHub</a></li>
+                <li><a href="faq.html">Frequently asked questions</a></li>
+                <li><a href="publicationList.html">Publications</a></li>
+              </ol>
+            </li>
+            <li>
+              <a href="pages.html">Tutorials</a>
+              <ol>
+                <li><a href="tutorials_laminar.html">Laminar tutorials</a></li>
+                <li><a href="tutorials_RAS.html">Reynolds-averaged (RAS) tutorials</a></li>
+                <li><a href="tutorials_LES.html">Large-eddy simulation tutorials</a></li>
+                <li><a href="tutorials_DyM.html">Dynamic-mesh tutorials</a></li>
+                <li><a href="inputs.html">Input parameters</a></li>
+              </ol>
+            </li>
+          </ol>
+          <ol class="m-col-t-6 m-col-m-none" start="3">
+            <li>
+              <a href="governingEq.html">Governing equations</a>
+              <ol>
+                <li><a href="governingEq.html">Governing equations</a></li>
+                <li><a href="algoSedInterFoam.html">Solution algorithm</a></li>
+              </ol>
+            </li>
+            <li><a href="annotated.html">Classes</a></li>
+            <li><a href="files.html">Files</a></li>
+            <li class="m-show-m"><a href="#search" class="m-doc-search-icon" title="Search" onclick="return showSearch()"><svg style="height: 0.9rem;" viewBox="0 0 16 16">
+              <use href="#m-doc-search-icon-path" />
+            </svg></a></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav></header>
+<main><article>
+  <div class="m-container m-container-inflatable">
+    <div class="m-row">
+      <div class="m-col-l-10 m-push-l-1">
+        <h1>
+          <span class="m-breadcrumb"><a href="dir_3d09adf0dd1004472234d9d9738f22d7.html">solver</a>/</span>createTurbulence.H <span class="m-thin">file</span>
+        </h1>
+        <p><span></span></p>
+        <nav class="m-block m-default">
+          <h3>Contents</h3>
+          <ul>
+            <li>
+              Reference
+              <ul>
+                <li><a href="#func-members">Functions</a></li>
+                <li><a href="#var-members">Variables</a></li>
+              </ul>
+            </li>
+          </ul>
+        </nav>
+        <section id="func-members">
+          <h2><a href="#func-members">Functions</a></h2>
+          <dl class="m-doc">
+            <dt id="a74b69b4888e306e4e38d0a990f80828b">
+              <span class="m-doc-wrap-bumper">auto <a href="#a74b69b4888e306e4e38d0a990f80828b" class="m-doc-self">phasesTransport</a>(</span><span class="m-doc-wrap"><a href="createPhaseFields_8H.html#a9d3b982e87c9305ccf350bdd33a4e842" class="m-doc">Us</a>,
+              <a href="createPhaseFields_8H.html#aa7118fd12a9f2ea05bf87709c7c1963a" class="m-doc">phis</a>) -&gt; singlePhaseTransportModel</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a69aa907bb7ca406025e630ea636eb887">
+              <span class="m-doc-wrap-bumper">auto <a href="#a69aa907bb7ca406025e630ea636eb887" class="m-doc-self">alphasEff</a>(</span><span class="m-doc-wrap">IOobject(IOobject::groupName(&quot;alphasEff&quot;, &quot;solid&quot;), runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE),
+              mesh,
+              dimensionedScalar(dimless, Zero)) -&gt; volScalarField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="affc39de90d28d434875242deb70d3875">
+              <span class="m-doc-wrap-bumper">auto <a href="#affc39de90d28d434875242deb70d3875" class="m-doc-self">alphascf</a>(</span><span class="m-doc-wrap">&quot;alphascf&quot;,
+              fvc::interpolate(<a href="#a69aa907bb7ca406025e630ea636eb887" class="m-doc">alphasEff</a>)) -&gt; surfaceScalarField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a2e4a9f6616aad545f90c4c399f54513f">
+              <span class="m-doc-wrap-bumper">auto <a href="#a2e4a9f6616aad545f90c4c399f54513f" class="m-doc-self">alphasPhis</a>(</span><span class="m-doc-wrap">IOobject::groupName(&quot;alphasPhis&quot;, &quot;solid&quot;),
+              <a href="#affc39de90d28d434875242deb70d3875" class="m-doc">alphascf</a>* phis) -&gt; surfaceScalarField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a32eae2ad30a98a75e71acb94ac74b158">
+              <span class="m-doc-wrap-bumper">auto <a href="#a32eae2ad30a98a75e71acb94ac74b158" class="m-doc-self">turbulences</a>(</span><span class="m-doc-wrap">sedIncompressibleTurbulenceModel&lt;singlePhaseTransportModel&gt; ::NewalphasEff, Us, alphasPhis, phis, phasesTransport) -&gt; autoPtr&lt;sedIncompressibleTurbulenceModel&lt;singlePhaseTransportModel&gt;&gt;</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="acf0d9ebfd962caf3938578c6504ab18d">
+              <span class="m-doc-wrap-bumper">auto <a href="#acf0d9ebfd962caf3938578c6504ab18d" class="m-doc-self">phasefTransport</a>(</span><span class="m-doc-wrap"><a href="createPhaseFields_8H.html#a17de586568216011918c2947271aa5c1" class="m-doc">Uf</a>,
+              <a href="createPhaseFields_8H.html#a5750104929d54bfa7051722015bbaa86" class="m-doc">phif</a>) -&gt; singlePhaseTransportModel</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="ac0c686ba0a7efb0c3e474ea9b950d51d">
+              <span class="m-doc-wrap-bumper">auto <a href="#ac0c686ba0a7efb0c3e474ea9b950d51d" class="m-doc-self">alphafcf</a>(</span><span class="m-doc-wrap">&quot;alphafcf&quot;,
+              fvc::interpolate(<a href="createPhaseFields_8H.html#af151b3d60ce31e025a079f1a41e43509" class="m-doc">alphaf</a>)) -&gt; surfaceScalarField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a111c36f9229260b3dcfc7f2bba68927b">
+              <span class="m-doc-wrap-bumper">auto <a href="#a111c36f9229260b3dcfc7f2bba68927b" class="m-doc-self">alphafPhif</a>(</span><span class="m-doc-wrap">IOobject::groupName(&quot;alphafPhi&quot;, &quot;fluid&quot;),
+              <a href="#ac0c686ba0a7efb0c3e474ea9b950d51d" class="m-doc">alphafcf</a>* phif) -&gt; surfaceScalarField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a562fff2aed0f71d24fc8685eee77b501">
+              <span class="m-doc-wrap-bumper">auto <a href="#a562fff2aed0f71d24fc8685eee77b501" class="m-doc-self">turbulencef</a>(</span><span class="m-doc-wrap">sedIncompressibleTurbulenceModel&lt;singlePhaseTransportModel&gt; ::Newalphaf, Uf, alphafPhif, phif, phasefTransport) -&gt; autoPtr&lt;sedIncompressibleTurbulenceModel&lt;singlePhaseTransportModel&gt;&gt;</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="ab44a8547d07a17c7dd058a5599ad695f">
+              <span class="m-doc-wrap-bumper">auto <a href="#ab44a8547d07a17c7dd058a5599ad695f" class="m-doc-self">turbulencePropertiess</a>(</span><span class="m-doc-wrap">IOobject(&quot;turbulenceProperties.solid&quot;, runTime.constant(), mesh, IOobject::MUST_READ, IOobject::NO_WRITE)) -&gt; IOdictionary</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="af526b501ba26531d29b624acb20dc92e">
+              <span class="m-doc-wrap-bumper">auto <a href="#af526b501ba26531d29b624acb20dc92e" class="m-doc-self">turbulencePropertiesf</a>(</span><span class="m-doc-wrap">IOobject(&quot;turbulenceProperties.fluid&quot;, runTime.constant(), mesh, IOobject::MUST_READ, IOobject::NO_WRITE)) -&gt; IOdictionary</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a3df8650773ce7999366c194c3c621486">
+              <span class="m-doc-wrap-bumper">auto <a href="#a3df8650773ce7999366c194c3c621486" class="m-doc-self">LESs</a>(</span><span class="m-doc-wrap">turbulencePropertiess.get&lt;word&gt;"simulationType" = =&quot;LES&quot;) -&gt; const Switch</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="afd526d7424b10dc9126a825eaa52cc97">
+              <span class="m-doc-wrap-bumper">auto <a href="#afd526d7424b10dc9126a825eaa52cc97" class="m-doc-self">LESf</a>(</span><span class="m-doc-wrap">turbulencePropertiesf.get&lt;word&gt;"simulationType" = =&quot;LES&quot;) -&gt; const Switch</span>
+            </dt>
+            <dd><span></span></dd>
+          </dl>
+        </section>
+        <section id="var-members">
+          <h2><a href="#var-members">Variables</a></h2>
+          <dl class="m-doc">
+            <dt id="aee8ce3c4081e82b6136825ad7652f8ba">
+               <a href="#aee8ce3c4081e82b6136825ad7652f8ba" class="m-doc-self">alphasEff</a>
+            </dt>
+            <dd><span></span></dd>
+          </dl>
+        </section>
+      </div>
+    </div>
+  </div>
+</article></main>
+<div class="m-doc-search" id="search">
+  <a href="#!" onclick="return hideSearch()"></a>
+  <div class="m-container">
+    <div class="m-row">
+      <div class="m-col-m-8 m-push-m-2">
+        <div class="m-doc-search-header m-text m-small">
+          <div><span class="m-label m-default">Tab</span> / <span class="m-label m-default">T</span> to search, <span class="m-label m-default">Esc</span> to close</div>
+          <div id="search-symbolcount">&hellip;</div>
+        </div>
+        <div class="m-doc-search-content">
+          <form>
+            <input type="search" name="q" id="search-input" placeholder="Loading &hellip;" disabled="disabled" autofocus="autofocus" autocomplete="off" spellcheck="false" />
+          </form>
+          <noscript class="m-text m-danger m-text-center">Unlike everything else in the docs, the search functionality <em>requires</em> JavaScript.</noscript>
+          <div id="search-help" class="m-text m-dim m-text-center">
+            <p class="m-noindent">Search for symbols, directories, files, pages, OpenGL, GLSL, Vulkan and OpenAL APIs. You can omit any prefix from the symbol or file path; adding a <code>:</code> or <code>/</code> suffix lists all members of given symbol or directory.</p> <p class="m-noindent">Use <span class="m-label m-dim">&darr;</span> / <span class="m-label m-dim">&uarr;</span> to navigate through the list, <span class="m-label m-dim">Enter</span> to go. <span class="m-label m-dim">Tab</span> autocompletes common prefix, you can copy a link to the result using <span class="m-label m-dim">⌘</span> <span class="m-label m-dim">L</span> while <span class="m-label m-dim">⌘</span> <span class="m-label m-dim">M</span> produces a Markdown link.</p>
+          </div>
+          <div id="search-notfound" class="m-text m-warning m-text-center">Sorry, nothing was found.</div>
+          <ul id="search-results"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="search-v2.js"></script>
+<script src="searchdata-v2.js" async="async"></script>
+<footer><nav>
+  <div class="m-container">
+    <div class="m-row">
+      <div class="m-col-l-10 m-push-l-1">
+        <p>sedInterFoam docs. Part of the <a href="https://github.com/CyrilleBonamy/sedInterFoam">sedInterFoam project</a>, copyright © <a href="mailto:cyrille.bonamy@univ-grenoble-alpes.fr">Cyrille Bonamy</a> and <a href="credits-contributors.html">contributors</a>, 2023&ndash;2026.<br />Generated by <a href="https://doxygen.org/">Doxygen</a> 1.9.3 and <a href="https://mcss.mosra.cz/">m.css</a>. Contact the team via <a href="https://github.com/CyrilleBonamy/sedInterFoam">GitHub</a> or <a href="mailto:cyrille.bonamy@univ-grenoble-alpes.fr">e-mail</a>.</p>
+      </div>
+    </div>
+  </div>
+</nav></footer>
+</body>
+</html>

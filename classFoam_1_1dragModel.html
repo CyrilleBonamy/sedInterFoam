@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Foam::dragModel class | sedInterFoam Three-phase (air/water/sediment) solver with a free surface</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:400,400i,600,600i%7CSource+Code+Pro:400,400i,600&amp;subset=latin-ext" />
+  <link rel="stylesheet" href="m-dark+documentation.compiled.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#22272e" />
+</head>
+<body>
+<header><nav id="navigation">
+  <div class="m-container">
+    <div class="m-row">
+      <span id="m-navbar-brand" class="m-col-t-8 m-col-m-none m-left-m">
+        <a href="https://github.com/CyrilleBonamy/sedInterFoam">sedInterFoam</a> <span class="m-breadcrumb">|</span> <a href="index.html" class="m-thin">Three-phase (air/water/sediment) solver with a free surface</a>
+      </span>
+      <div class="m-col-t-4 m-hide-m m-text-right m-nopadr">
+        <a href="#search" class="m-doc-search-icon" title="Search" onclick="return showSearch()"><svg style="height: 0.9rem;" viewBox="0 0 16 16">
+          <path id="m-doc-search-icon-path" d="m6 0c-3.31 0-6 2.69-6 6 0 3.31 2.69 6 6 6 1.49 0 2.85-0.541 3.89-1.44-0.0164 0.338 0.147 0.759 0.5 1.15l3.22 3.79c0.552 0.614 1.45 0.665 2 0.115 0.55-0.55 0.499-1.45-0.115-2l-3.79-3.22c-0.392-0.353-0.812-0.515-1.15-0.5 0.895-1.05 1.44-2.41 1.44-3.89 0-3.31-2.69-6-6-6zm0 1.56a4.44 4.44 0 0 1 4.44 4.44 4.44 4.44 0 0 1-4.44 4.44 4.44 4.44 0 0 1-4.44-4.44 4.44 4.44 0 0 1 4.44-4.44z"/>
+        </svg></a>
+        <a id="m-navbar-show" href="#navigation" title="Show navigation"></a>
+        <a id="m-navbar-hide" href="#" title="Hide navigation"></a>
+      </div>
+      <div id="m-navbar-collapse" class="m-col-t-12 m-show-m m-col-m-none m-right-m">
+        <div class="m-row">
+          <ol class="m-col-t-6 m-col-m-none">
+            <li>
+              <a href="pages.html">Pages</a>
+              <ol>
+                <li><a href="index.html">About sedInterFoam</a></li>
+                <li><a href="install.html">Installation</a></li>
+                <li><a href="howtogit.html">How to work with GitHub</a></li>
+                <li><a href="faq.html">Frequently asked questions</a></li>
+                <li><a href="publicationList.html">Publications</a></li>
+              </ol>
+            </li>
+            <li>
+              <a href="pages.html">Tutorials</a>
+              <ol>
+                <li><a href="tutorials_laminar.html">Laminar tutorials</a></li>
+                <li><a href="tutorials_RAS.html">Reynolds-averaged (RAS) tutorials</a></li>
+                <li><a href="tutorials_LES.html">Large-eddy simulation tutorials</a></li>
+                <li><a href="tutorials_DyM.html">Dynamic-mesh tutorials</a></li>
+                <li><a href="inputs.html">Input parameters</a></li>
+              </ol>
+            </li>
+          </ol>
+          <ol class="m-col-t-6 m-col-m-none" start="3">
+            <li>
+              <a href="governingEq.html">Governing equations</a>
+              <ol>
+                <li><a href="governingEq.html">Governing equations</a></li>
+                <li><a href="algoSedInterFoam.html">Solution algorithm</a></li>
+              </ol>
+            </li>
+            <li><a href="annotated.html">Classes</a></li>
+            <li><a href="files.html">Files</a></li>
+            <li class="m-show-m"><a href="#search" class="m-doc-search-icon" title="Search" onclick="return showSearch()"><svg style="height: 0.9rem;" viewBox="0 0 16 16">
+              <use href="#m-doc-search-icon-path" />
+            </svg></a></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav></header>
+<main><article>
+  <div class="m-container m-container-inflatable">
+    <div class="m-row">
+      <div class="m-col-l-10 m-push-l-1">
+        <h1>
+          <span class="m-breadcrumb"><a href="namespaceFoam.html">Foam</a>::<wbr/></span>dragModel <span class="m-thin">class</span>
+          <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="dragModel_8H.html">&lt;solver/interfacialModels/dragModels/dragModel/dragModel.H&gt;</a></div>
+        </h1>
+        <p><span></span></p>
+        <nav class="m-block m-default">
+          <h3>Contents</h3>
+          <ul>
+            <li>
+              Reference
+              <ul>
+                <li><a href="#derived-classes">Derived classes</a></li>
+                <li><a href="#pub-static-methods">Public static functions</a></li>
+                <li><a href="#typeless-methods">Constructors, destructors, conversion operators</a></li>
+                <li><a href="#pub-methods">Public functions</a></li>
+                <li><a href="#pro-attribs">Protected variables</a></li>
+              </ul>
+            </li>
+          </ul>
+        </nav>
+        <section id="derived-classes">
+          <h2><a href="#derived-classes">Derived classes</a></h2>
+          <dl class="m-doc">
+            <dt>
+              class <a href="classFoam_1_1DallaValle.html" class="m-doc">DallaValle</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              class <a href="classFoam_1_1Ergun.html" class="m-doc">Ergun</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              class <a href="classFoam_1_1Gibilaro.html" class="m-doc">Gibilaro</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              class <a href="classFoam_1_1GidaspowErgunWenYu.html" class="m-doc">GidaspowErgunWenYu</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              class <a href="classFoam_1_1GidaspowSchillerNaumann.html" class="m-doc">GidaspowSchillerNaumann</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              class <a href="classFoam_1_1SchillerNaumann.html" class="m-doc">SchillerNaumann</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              class <a href="classFoam_1_1SyamlalOBrien.html" class="m-doc">SyamlalOBrien</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              class <a href="classFoam_1_1WenYu.html" class="m-doc">WenYu</a>
+            </dt>
+            <dd><span></span></dd>
+          </dl>
+        </section>
+        <section id="pub-static-methods">
+          <h2><a href="#pub-static-methods">Public static functions</a></h2>
+          <dl class="m-doc">
+            <dt id="a69cff95f896a132531300238f68f207f">
+              <span class="m-doc-wrap-bumper">static auto <a href="#a69cff95f896a132531300238f68f207f" class="m-doc-self">New</a>(</span><span class="m-doc-wrap">const dictionary&amp; interfaceDict,
+              const <a href="classFoam_1_1phaseModel.html" class="m-doc">phaseModel</a>&amp; phases,
+              const volScalarField&amp; rhof,
+              const volScalarField&amp; nuf) -&gt; autoPtr&lt;<a href="classFoam_1_1dragModel.html" class="m-doc">dragModel</a>&gt;</span>
+            </dt>
+            <dd><span></span></dd>
+          </dl>
+        </section>
+        <section id="typeless-methods">
+          <h2><a href="#typeless-methods">Constructors, destructors, conversion operators</a></h2>
+          <dl class="m-doc">
+            <dt id="a676cab8ef1a30a2de2568bd0e1676e01">
+              <span class="m-doc-wrap-bumper"><a href="#a676cab8ef1a30a2de2568bd0e1676e01" class="m-doc-self">TypeName</a>(</span><span class="m-doc-wrap">&quot;dragModel&quot;)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a4dfddb83614a99929f9e186c8aa7e57f">
+              <span class="m-doc-wrap-bumper"><a href="#a4dfddb83614a99929f9e186c8aa7e57f" class="m-doc-self">declareRunTimeSelectionTable</a>(</span><span class="m-doc-wrap">autoPtr,
+              <a href="classFoam_1_1dragModel.html" class="m-doc">dragModel</a>,
+              dictionary,
+              (const dictionary&amp;interfaceDict, const <a href="classFoam_1_1phaseModel.html" class="m-doc">phaseModel</a>&amp;<a href="createPhaseFields_8H.html#af61d60ec3df4a5673a6f0a351c9937c0" class="m-doc">phases</a>, const volScalarField&amp;<a href="createMixingFields_8H.html#aa23fd19e071a40a934cc91a1577ebf0b" class="m-doc">rhof</a>, const volScalarField&amp;<a href="createMixingFields_8H.html#a28e3376e908806feec601924a45dc3fe" class="m-doc">nuf</a>),
+              (interfaceDict, <a href="createPhaseFields_8H.html#af61d60ec3df4a5673a6f0a351c9937c0" class="m-doc">phases</a>, <a href="createMixingFields_8H.html#aa23fd19e071a40a934cc91a1577ebf0b" class="m-doc">rhof</a>, <a href="createMixingFields_8H.html#a28e3376e908806feec601924a45dc3fe" class="m-doc">nuf</a>))</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="ab29cbe287c8b72ad60b3544f267b1ba0">
+              <span class="m-doc-wrap-bumper"><a href="#ab29cbe287c8b72ad60b3544f267b1ba0" class="m-doc-self">dragModel</a>(</span><span class="m-doc-wrap">const dictionary&amp; interfaceDict,
+              const <a href="classFoam_1_1phaseModel.html" class="m-doc">phaseModel</a>&amp; phases,
+              const volScalarField&amp; rhof,
+              const volScalarField&amp; nuf)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a0d19cff2d3425692eed1711f9ae54154">
+              <span class="m-doc-wrap-bumper"><a href="#a0d19cff2d3425692eed1711f9ae54154" class="m-doc-self">~dragModel</a>(</span><span class="m-doc-wrap">) <span class="m-label m-flat m-warning">virtual</span></span>
+            </dt>
+            <dd><span></span></dd>
+          </dl>
+        </section>
+        <section id="pub-methods">
+          <h2><a href="#pub-methods">Public functions</a></h2>
+          <dl class="m-doc">
+            <dt id="aa11bc9e52ea826d62e26e4ace104ae4d">
+              <span class="m-doc-wrap-bumper">auto <a href="#aa11bc9e52ea826d62e26e4ace104ae4d" class="m-doc-self">K</a>(</span><span class="m-doc-wrap">const volScalarField&amp; Ur) const -&gt; tmp&lt;volScalarField&gt; <span class="m-label m-flat m-warning">pure virtual</span></span>
+            </dt>
+            <dd><span></span></dd>
+          </dl>
+        </section>
+        <section id="pro-attribs">
+          <h2><a href="#pro-attribs">Protected variables</a></h2>
+          <dl class="m-doc">
+            <dt id="a6e462e2e4cb4f9dd4e36cf7601a7786d">
+              const dictionary&amp; <a href="#a6e462e2e4cb4f9dd4e36cf7601a7786d" class="m-doc-self">interfaceDict_</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a409c831ae1f6df5fd5fa026c96048b1a">
+              const volScalarField&amp; <a href="#a409c831ae1f6df5fd5fa026c96048b1a" class="m-doc-self">alphas_</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a2bec029599bc7164160beef30564e8e8">
+              const <a href="classFoam_1_1phaseModel.html" class="m-doc">phaseModel</a>&amp; <a href="#a2bec029599bc7164160beef30564e8e8" class="m-doc-self">phases_</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="abd669595ffe9a091e5eaf703b60a7c29">
+              const volScalarField&amp; <a href="#abd669595ffe9a091e5eaf703b60a7c29" class="m-doc-self">rhof_</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a4717defe6167bc2f1232d6b926db3898">
+              const volScalarField&amp; <a href="#a4717defe6167bc2f1232d6b926db3898" class="m-doc-self">nuf_</a>
+            </dt>
+            <dd><span></span></dd>
+          </dl>
+        </section>
+      </div>
+    </div>
+  </div>
+</article></main>
+<div class="m-doc-search" id="search">
+  <a href="#!" onclick="return hideSearch()"></a>
+  <div class="m-container">
+    <div class="m-row">
+      <div class="m-col-m-8 m-push-m-2">
+        <div class="m-doc-search-header m-text m-small">
+          <div><span class="m-label m-default">Tab</span> / <span class="m-label m-default">T</span> to search, <span class="m-label m-default">Esc</span> to close</div>
+          <div id="search-symbolcount">&hellip;</div>
+        </div>
+        <div class="m-doc-search-content">
+          <form>
+            <input type="search" name="q" id="search-input" placeholder="Loading &hellip;" disabled="disabled" autofocus="autofocus" autocomplete="off" spellcheck="false" />
+          </form>
+          <noscript class="m-text m-danger m-text-center">Unlike everything else in the docs, the search functionality <em>requires</em> JavaScript.</noscript>
+          <div id="search-help" class="m-text m-dim m-text-center">
+            <p class="m-noindent">Search for symbols, directories, files, pages, OpenGL, GLSL, Vulkan and OpenAL APIs. You can omit any prefix from the symbol or file path; adding a <code>:</code> or <code>/</code> suffix lists all members of given symbol or directory.</p> <p class="m-noindent">Use <span class="m-label m-dim">&darr;</span> / <span class="m-label m-dim">&uarr;</span> to navigate through the list, <span class="m-label m-dim">Enter</span> to go. <span class="m-label m-dim">Tab</span> autocompletes common prefix, you can copy a link to the result using <span class="m-label m-dim">⌘</span> <span class="m-label m-dim">L</span> while <span class="m-label m-dim">⌘</span> <span class="m-label m-dim">M</span> produces a Markdown link.</p>
+          </div>
+          <div id="search-notfound" class="m-text m-warning m-text-center">Sorry, nothing was found.</div>
+          <ul id="search-results"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="search-v2.js"></script>
+<script src="searchdata-v2.js" async="async"></script>
+<footer><nav>
+  <div class="m-container">
+    <div class="m-row">
+      <div class="m-col-l-10 m-push-l-1">
+        <p>sedInterFoam docs. Part of the <a href="https://github.com/CyrilleBonamy/sedInterFoam">sedInterFoam project</a>, copyright © <a href="mailto:cyrille.bonamy@univ-grenoble-alpes.fr">Cyrille Bonamy</a> and <a href="credits-contributors.html">contributors</a>, 2023&ndash;2026.<br />Generated by <a href="https://doxygen.org/">Doxygen</a> 1.9.3 and <a href="https://mcss.mosra.cz/">m.css</a>. Contact the team via <a href="https://github.com/CyrilleBonamy/sedInterFoam">GitHub</a> or <a href="mailto:cyrille.bonamy@univ-grenoble-alpes.fr">e-mail</a>.</p>
+      </div>
+    </div>
+  </div>
+</nav></footer>
+</body>
+</html>

@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Foam namespace | sedInterFoam Three-phase (air/water/sediment) solver with a free surface</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:400,400i,600,600i%7CSource+Code+Pro:400,400i,600&amp;subset=latin-ext" />
+  <link rel="stylesheet" href="m-dark+documentation.compiled.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#22272e" />
+</head>
+<body>
+<header><nav id="navigation">
+  <div class="m-container">
+    <div class="m-row">
+      <span id="m-navbar-brand" class="m-col-t-8 m-col-m-none m-left-m">
+        <a href="https://github.com/CyrilleBonamy/sedInterFoam">sedInterFoam</a> <span class="m-breadcrumb">|</span> <a href="index.html" class="m-thin">Three-phase (air/water/sediment) solver with a free surface</a>
+      </span>
+      <div class="m-col-t-4 m-hide-m m-text-right m-nopadr">
+        <a href="#search" class="m-doc-search-icon" title="Search" onclick="return showSearch()"><svg style="height: 0.9rem;" viewBox="0 0 16 16">
+          <path id="m-doc-search-icon-path" d="m6 0c-3.31 0-6 2.69-6 6 0 3.31 2.69 6 6 6 1.49 0 2.85-0.541 3.89-1.44-0.0164 0.338 0.147 0.759 0.5 1.15l3.22 3.79c0.552 0.614 1.45 0.665 2 0.115 0.55-0.55 0.499-1.45-0.115-2l-3.79-3.22c-0.392-0.353-0.812-0.515-1.15-0.5 0.895-1.05 1.44-2.41 1.44-3.89 0-3.31-2.69-6-6-6zm0 1.56a4.44 4.44 0 0 1 4.44 4.44 4.44 4.44 0 0 1-4.44 4.44 4.44 4.44 0 0 1-4.44-4.44 4.44 4.44 0 0 1 4.44-4.44z"/>
+        </svg></a>
+        <a id="m-navbar-show" href="#navigation" title="Show navigation"></a>
+        <a id="m-navbar-hide" href="#" title="Hide navigation"></a>
+      </div>
+      <div id="m-navbar-collapse" class="m-col-t-12 m-show-m m-col-m-none m-right-m">
+        <div class="m-row">
+          <ol class="m-col-t-6 m-col-m-none">
+            <li>
+              <a href="pages.html">Pages</a>
+              <ol>
+                <li><a href="index.html">About sedInterFoam</a></li>
+                <li><a href="install.html">Installation</a></li>
+                <li><a href="howtogit.html">How to work with GitHub</a></li>
+                <li><a href="faq.html">Frequently asked questions</a></li>
+                <li><a href="publicationList.html">Publications</a></li>
+              </ol>
+            </li>
+            <li>
+              <a href="pages.html">Tutorials</a>
+              <ol>
+                <li><a href="tutorials_laminar.html">Laminar tutorials</a></li>
+                <li><a href="tutorials_RAS.html">Reynolds-averaged (RAS) tutorials</a></li>
+                <li><a href="tutorials_LES.html">Large-eddy simulation tutorials</a></li>
+                <li><a href="tutorials_DyM.html">Dynamic-mesh tutorials</a></li>
+                <li><a href="inputs.html">Input parameters</a></li>
+              </ol>
+            </li>
+          </ol>
+          <ol class="m-col-t-6 m-col-m-none" start="3">
+            <li>
+              <a href="governingEq.html">Governing equations</a>
+              <ol>
+                <li><a href="governingEq.html">Governing equations</a></li>
+                <li><a href="algoSedInterFoam.html">Solution algorithm</a></li>
+              </ol>
+            </li>
+            <li><a href="annotated.html">Classes</a></li>
+            <li><a href="files.html">Files</a></li>
+            <li class="m-show-m"><a href="#search" class="m-doc-search-icon" title="Search" onclick="return showSearch()"><svg style="height: 0.9rem;" viewBox="0 0 16 16">
+              <use href="#m-doc-search-icon-path" />
+            </svg></a></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav></header>
+<main><article>
+  <div class="m-container m-container-inflatable">
+    <div class="m-row">
+      <div class="m-col-l-10 m-push-l-1">
+        <h1>
+          Foam <span class="m-thin">namespace</span>
+        </h1>
+        <p><span></span></p>
+        <nav class="m-block m-default">
+          <h3>Contents</h3>
+          <ul>
+            <li>
+              Reference
+              <ul>
+                <li><a href="#namespaces">Namespaces</a></li>
+                <li><a href="#nested-classes">Classes</a></li>
+                <li><a href="#func-members">Functions</a></li>
+              </ul>
+            </li>
+          </ul>
+        </nav>
+        <section id="namespaces">
+          <h2><a href="#namespaces">Namespaces</a></h2>
+          <dl class="m-doc">
+            <dt>namespace <a href="namespaceFoam_1_1granularRheologyModels.html" class="m-doc">granularRheologyModels</a></dt>
+            <dd><span></span></dd>
+            <dt>namespace <a href="namespaceFoam_1_1kineticTheoryModels.html" class="m-doc">kineticTheoryModels</a></dt>
+            <dd><span></span></dd>
+            <dt>namespace <a href="namespaceFoam_1_1LESModels.html" class="m-doc">LESModels</a></dt>
+            <dd><span></span></dd>
+            <dt>namespace <a href="namespaceFoam_1_1RASModels.html" class="m-doc">RASModels</a></dt>
+            <dd><span></span></dd>
+          </dl>
+        </section>
+        <section id="nested-classes">
+          <h2><a href="#nested-classes">Classes</a></h2>
+          <dl class="m-doc">
+            <dt>
+              class <a href="classFoam_1_1CarnahanStarlingRadial.html" class="m-doc">CarnahanStarlingRadial</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              class <a href="classFoam_1_1Chauchat.html" class="m-doc">Chauchat</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              class <a href="classFoam_1_1ChialvoSundaresanFricRadial.html" class="m-doc">ChialvoSundaresanFricRadial</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              class <a href="classFoam_1_1ChialvoSundaresanRadial.html" class="m-doc">ChialvoSundaresanRadial</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              class <a href="classFoam_1_1conductivityModel.html" class="m-doc">conductivityModel</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              class <a href="classFoam_1_1DallaValle.html" class="m-doc">DallaValle</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              class <a href="classFoam_1_1dragModel.html" class="m-doc">dragModel</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              class <a href="classFoam_1_1Ergun.html" class="m-doc">Ergun</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              class <a href="classFoam_1_1GarzoDuftyConductivity.html" class="m-doc">GarzoDuftyConductivity</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              class <a href="classFoam_1_1GarzoDuftyModConductivity.html" class="m-doc">GarzoDuftyModConductivity</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              class <a href="classFoam_1_1Gibilaro.html" class="m-doc">Gibilaro</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              class <a href="classFoam_1_1GidaspowConductivity.html" class="m-doc">GidaspowConductivity</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              class <a href="classFoam_1_1GidaspowErgunWenYu.html" class="m-doc">GidaspowErgunWenYu</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              class <a href="classFoam_1_1GidaspowRadial.html" class="m-doc">GidaspowRadial</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              class <a href="classFoam_1_1GidaspowSchillerNaumann.html" class="m-doc">GidaspowSchillerNaumann</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              class <a href="classFoam_1_1granularPressureModel.html" class="m-doc">granularPressureModel</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              class <a href="classFoam_1_1granularRheologyModel.html" class="m-doc">granularRheologyModel</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              class <a href="classFoam_1_1HrenyaSinclairConductivity.html" class="m-doc">HrenyaSinclairConductivity</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              class <a href="classFoam_1_1Hsu.html" class="m-doc">Hsu</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              class <a href="classFoam_1_1JohnsonJackson.html" class="m-doc">JohnsonJackson</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              class <a href="classFoam_1_1kineticTheoryModel.html" class="m-doc">kineticTheoryModel</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              class <a href="classFoam_1_1LunPressure.html" class="m-doc">LunPressure</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              class <a href="classFoam_1_1LunSavageRadial.html" class="m-doc">LunSavageRadial</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              class <a href="classFoam_1_1MerckelbachKranenburg.html" class="m-doc">MerckelbachKranenburg</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              class <a href="classFoam_1_1phaseModel.html" class="m-doc">phaseModel</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              class <a href="classFoam_1_1ppModel.html" class="m-doc">ppModel</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              class <a href="classFoam_1_1radialModel.html" class="m-doc">radialModel</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              class <a href="classFoam_1_1SchillerNaumann.html" class="m-doc">SchillerNaumann</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <div class="m-doc-template">template&lt;class TransportModel&gt;</div>
+              class <a href="classFoam_1_1sedIncompressibleTurbulenceModel.html" class="m-doc">sedIncompressibleTurbulenceModel</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              class <a href="classFoam_1_1SinclairJacksonRadial.html" class="m-doc">SinclairJacksonRadial</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              class <a href="classFoam_1_1SyamlalConductivity.html" class="m-doc">SyamlalConductivity</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              class <a href="classFoam_1_1SyamlalOBrien.html" class="m-doc">SyamlalOBrien</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              class <a href="classFoam_1_1SyamlalRogersOBrienPressure.html" class="m-doc">SyamlalRogersOBrienPressure</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              class <a href="classFoam_1_1TorquatoPressure.html" class="m-doc">TorquatoPressure</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              class <a href="classFoam_1_1TorquatoRadial.html" class="m-doc">TorquatoRadial</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              class <a href="classFoam_1_1WenYu.html" class="m-doc">WenYu</a>
+            </dt>
+            <dd><span></span></dd>
+          </dl>
+        </section>
+        <section id="func-members">
+          <h2><a href="#func-members">Functions</a></h2>
+          <dl class="m-doc">
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#a983257174a20c1def49692bb0d2ab786" class="m-doc">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1DallaValle.html" class="m-doc">DallaValle</a>,
+              0)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#a5eb81937abe3e72bdfc1ad328c5a01ad" class="m-doc">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1dragModel.html" class="m-doc">dragModel</a>,
+              <a href="classFoam_1_1DallaValle.html" class="m-doc">DallaValle</a>,
+              dictionary)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#afe84d589b5cf46e85f6fde1ba1563a5b" class="m-doc">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1dragModel.html" class="m-doc">dragModel</a>,
+              0)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#ae387bac03b6bf620376a757cabf38c37" class="m-doc">defineRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1dragModel.html" class="m-doc">dragModel</a>,
+              dictionary)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#a1cc092142f02bb9e1bf90d74953f19d7" class="m-doc">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1Ergun.html" class="m-doc">Ergun</a>,
+              0)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#a33e68ec4529c86ad58ee58b3aca76809" class="m-doc">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1dragModel.html" class="m-doc">dragModel</a>,
+              <a href="classFoam_1_1Ergun.html" class="m-doc">Ergun</a>,
+              dictionary)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#a0c2927e1586ecb2c9950633e11ada8a6" class="m-doc">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1Gibilaro.html" class="m-doc">Gibilaro</a>,
+              0)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#af4af7014e570cd411d338c9e83970565" class="m-doc">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1dragModel.html" class="m-doc">dragModel</a>,
+              <a href="classFoam_1_1Gibilaro.html" class="m-doc">Gibilaro</a>,
+              dictionary)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#a4b0bfdc88b26e082c9c39ccd0306020d" class="m-doc">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1GidaspowErgunWenYu.html" class="m-doc">GidaspowErgunWenYu</a>,
+              0)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#a35ce918e4534240fc438ffd69e7beb27" class="m-doc">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1dragModel.html" class="m-doc">dragModel</a>,
+              <a href="classFoam_1_1GidaspowErgunWenYu.html" class="m-doc">GidaspowErgunWenYu</a>,
+              dictionary)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#a55e9073f4ae554ecdc4191ad18348c3d" class="m-doc">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1GidaspowSchillerNaumann.html" class="m-doc">GidaspowSchillerNaumann</a>,
+              0)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#afde8a8cf5c671753fb117457ede86b7e" class="m-doc">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1dragModel.html" class="m-doc">dragModel</a>,
+              <a href="classFoam_1_1GidaspowSchillerNaumann.html" class="m-doc">GidaspowSchillerNaumann</a>,
+              dictionary)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#adae4a08a8eafdef274f39c1aa75a5156" class="m-doc">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1SchillerNaumann.html" class="m-doc">SchillerNaumann</a>,
+              0)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#aa723c2d076e189c8d024d76c70c35c17" class="m-doc">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1dragModel.html" class="m-doc">dragModel</a>,
+              <a href="classFoam_1_1SchillerNaumann.html" class="m-doc">SchillerNaumann</a>,
+              dictionary)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#ad332b355798bc0af44ca0da50d01eba7" class="m-doc">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1SyamlalOBrien.html" class="m-doc">SyamlalOBrien</a>,
+              0)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#a3c45bb033e712cc324a80e34735a674f" class="m-doc">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1dragModel.html" class="m-doc">dragModel</a>,
+              <a href="classFoam_1_1SyamlalOBrien.html" class="m-doc">SyamlalOBrien</a>,
+              dictionary)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#a7ff49a13e04a6c0c08a40f8a82ab467a" class="m-doc">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1WenYu.html" class="m-doc">WenYu</a>,
+              0)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#a7ac7d318db75a586fdb045064562b7e8" class="m-doc">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1dragModel.html" class="m-doc">dragModel</a>,
+              <a href="classFoam_1_1WenYu.html" class="m-doc">WenYu</a>,
+              dictionary)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#a765c54e50948f8e026e67314a099a6c6" class="m-doc">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1conductivityModel.html" class="m-doc">conductivityModel</a>,
+              0)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#a6d30396782e6d338e1c23cb3f6362930" class="m-doc">defineRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1conductivityModel.html" class="m-doc">conductivityModel</a>,
+              dictionary)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#a46c3a333a3caac43b1a6a955ed9c8871" class="m-doc">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1GarzoDuftyConductivity.html" class="m-doc">GarzoDuftyConductivity</a>,
+              0)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#a586cec5235a2df37c94824eea3435899" class="m-doc">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1conductivityModel.html" class="m-doc">conductivityModel</a>,
+              <a href="classFoam_1_1GarzoDuftyConductivity.html" class="m-doc">GarzoDuftyConductivity</a>,
+              dictionary)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#adcada1fe8c9e2456a917bf3d12f9ee85" class="m-doc">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1GarzoDuftyModConductivity.html" class="m-doc">GarzoDuftyModConductivity</a>,
+              0)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#a69cce228065f60c897c6084d6c3b4f01" class="m-doc">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1conductivityModel.html" class="m-doc">conductivityModel</a>,
+              <a href="classFoam_1_1GarzoDuftyModConductivity.html" class="m-doc">GarzoDuftyModConductivity</a>,
+              dictionary)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#ac08d58266e53234a89eb09c710366f45" class="m-doc">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1GidaspowConductivity.html" class="m-doc">GidaspowConductivity</a>,
+              0)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#ad90e9b4e2ba030a90fb06ad5c24c9082" class="m-doc">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1conductivityModel.html" class="m-doc">conductivityModel</a>,
+              <a href="classFoam_1_1GidaspowConductivity.html" class="m-doc">GidaspowConductivity</a>,
+              dictionary)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#a281bae695958997754d798453b0a8769" class="m-doc">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1HrenyaSinclairConductivity.html" class="m-doc">HrenyaSinclairConductivity</a>,
+              0)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#ab43c3c853d76e87a3b2b1c6d1cc9a29b" class="m-doc">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1conductivityModel.html" class="m-doc">conductivityModel</a>,
+              <a href="classFoam_1_1HrenyaSinclairConductivity.html" class="m-doc">HrenyaSinclairConductivity</a>,
+              dictionary)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#af6cf126afe1178b2a9d8ff78fd703db8" class="m-doc">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1SyamlalConductivity.html" class="m-doc">SyamlalConductivity</a>,
+              0)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#ae4318c29977646e385a1bfd25f1b01c9" class="m-doc">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1conductivityModel.html" class="m-doc">conductivityModel</a>,
+              <a href="classFoam_1_1SyamlalConductivity.html" class="m-doc">SyamlalConductivity</a>,
+              dictionary)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#afa5ab6ea6cc3454d8619917f5c216fa1" class="m-doc">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1granularPressureModel.html" class="m-doc">granularPressureModel</a>,
+              0)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#acaee06da51f94c6d535b372499f9de39" class="m-doc">defineRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1granularPressureModel.html" class="m-doc">granularPressureModel</a>,
+              dictionary)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#a3447ed43c346377acf19912f4daa0b51" class="m-doc">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1LunPressure.html" class="m-doc">LunPressure</a>,
+              0)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#a0833e5da7bdc71364ad7946f6a46465f" class="m-doc">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1granularPressureModel.html" class="m-doc">granularPressureModel</a>,
+              <a href="classFoam_1_1LunPressure.html" class="m-doc">LunPressure</a>,
+              dictionary)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#a803bf9f10c0fb88abf75e0597f92dab8" class="m-doc">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1SyamlalRogersOBrienPressure.html" class="m-doc">SyamlalRogersOBrienPressure</a>,
+              0)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#a5b73c9a6bad0bda3fbffad735e38802a" class="m-doc">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1granularPressureModel.html" class="m-doc">granularPressureModel</a>,
+              <a href="classFoam_1_1SyamlalRogersOBrienPressure.html" class="m-doc">SyamlalRogersOBrienPressure</a>,
+              dictionary)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#a1d99c29b99090c0e167b3166c14abb9f" class="m-doc">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1TorquatoPressure.html" class="m-doc">TorquatoPressure</a>,
+              0)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#acb53c229958b2595a5672a53c1a565d6" class="m-doc">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1granularPressureModel.html" class="m-doc">granularPressureModel</a>,
+              <a href="classFoam_1_1TorquatoPressure.html" class="m-doc">TorquatoPressure</a>,
+              dictionary)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#a8e1ecc680731de78afa060e501729e69" class="m-doc">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1CarnahanStarlingRadial.html" class="m-doc">CarnahanStarlingRadial</a>,
+              0)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#a0dec4aecb4133365a7d89beca2aca6b7" class="m-doc">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1radialModel.html" class="m-doc">radialModel</a>,
+              <a href="classFoam_1_1CarnahanStarlingRadial.html" class="m-doc">CarnahanStarlingRadial</a>,
+              dictionary)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#a26de208440541f472513bb4f618c1cac" class="m-doc">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1ChialvoSundaresanRadial.html" class="m-doc">ChialvoSundaresanRadial</a>,
+              0)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#ad20998a4c0560d02d05608767469dcaf" class="m-doc">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1radialModel.html" class="m-doc">radialModel</a>,
+              <a href="classFoam_1_1ChialvoSundaresanRadial.html" class="m-doc">ChialvoSundaresanRadial</a>,
+              dictionary)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#a12401ffe3e8185cea0e23208dcfb9095" class="m-doc">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1ChialvoSundaresanFricRadial.html" class="m-doc">ChialvoSundaresanFricRadial</a>,
+              0)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#ad1c20218e884077b478fa32a36531f74" class="m-doc">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1radialModel.html" class="m-doc">radialModel</a>,
+              <a href="classFoam_1_1ChialvoSundaresanFricRadial.html" class="m-doc">ChialvoSundaresanFricRadial</a>,
+              dictionary)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#a56afbb3ec700384e3a1e1bab9d119d11" class="m-doc">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1GidaspowRadial.html" class="m-doc">GidaspowRadial</a>,
+              0)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#aa52cf8482257d113217bc0af72608613" class="m-doc">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1radialModel.html" class="m-doc">radialModel</a>,
+              <a href="classFoam_1_1GidaspowRadial.html" class="m-doc">GidaspowRadial</a>,
+              dictionary)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#ae2e49b4bcbd231b418c5441d4686bfd0" class="m-doc">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1LunSavageRadial.html" class="m-doc">LunSavageRadial</a>,
+              0)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#a3ea5f8161bb035a682f48832e1a8412a" class="m-doc">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1radialModel.html" class="m-doc">radialModel</a>,
+              <a href="classFoam_1_1LunSavageRadial.html" class="m-doc">LunSavageRadial</a>,
+              dictionary)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#a73ff7c1090d5f888872f033a623c7482" class="m-doc">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1radialModel.html" class="m-doc">radialModel</a>,
+              0)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#ac00ff2199039b5575b4607ce13d2020c" class="m-doc">defineRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1radialModel.html" class="m-doc">radialModel</a>,
+              dictionary)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#a10d3d7810d0ec78df2b891c1573d988c" class="m-doc">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1SinclairJacksonRadial.html" class="m-doc">SinclairJacksonRadial</a>,
+              0)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#a03019a286a22bbf2d59e7e53ca5980ac" class="m-doc">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1radialModel.html" class="m-doc">radialModel</a>,
+              <a href="classFoam_1_1SinclairJacksonRadial.html" class="m-doc">SinclairJacksonRadial</a>,
+              dictionary)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#ab5909841547a3268b5438017f0913437" class="m-doc">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1TorquatoRadial.html" class="m-doc">TorquatoRadial</a>,
+              0)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#ae2207f3210747f755976157b843a481f" class="m-doc">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1radialModel.html" class="m-doc">radialModel</a>,
+              <a href="classFoam_1_1TorquatoRadial.html" class="m-doc">TorquatoRadial</a>,
+              dictionary)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#ad7b121f03e43eac3a5f78aa73dfee13a" class="m-doc">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1Chauchat.html" class="m-doc">Chauchat</a>,
+              0)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#add5e0cbd74cf77b035cf4dd5f6f45c1b" class="m-doc">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1ppModel.html" class="m-doc">ppModel</a>,
+              <a href="classFoam_1_1Chauchat.html" class="m-doc">Chauchat</a>,
+              dictionary)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#af0c007421ac5b1169bf08465ac8541df" class="m-doc">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1Hsu.html" class="m-doc">Hsu</a>,
+              0)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#a275a041ec67e8495d4bb8e9711daac9e" class="m-doc">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1ppModel.html" class="m-doc">ppModel</a>,
+              <a href="classFoam_1_1Hsu.html" class="m-doc">Hsu</a>,
+              dictionary)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#a6d0797482db07c05248fae50b86295a1" class="m-doc">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1JohnsonJackson.html" class="m-doc">JohnsonJackson</a>,
+              0)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#a778dc406d372b5c0569d59bd8d26ae68" class="m-doc">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1ppModel.html" class="m-doc">ppModel</a>,
+              <a href="classFoam_1_1JohnsonJackson.html" class="m-doc">JohnsonJackson</a>,
+              dictionary)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#a9a7472456cc8b3aa085a9e7b9405e026" class="m-doc">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1MerckelbachKranenburg.html" class="m-doc">MerckelbachKranenburg</a>,
+              0)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#af03dbc57202a19346cb77278aeb45f00" class="m-doc">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1ppModel.html" class="m-doc">ppModel</a>,
+              <a href="classFoam_1_1MerckelbachKranenburg.html" class="m-doc">MerckelbachKranenburg</a>,
+              dictionary)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#a5da4841c268e9b4f46bd3a552c5d1eef" class="m-doc">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1ppModel.html" class="m-doc">ppModel</a>,
+              0)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt>
+              <span class="m-doc-wrap-bumper"><a href="#a48684197e4d4e137a922c5e869205229" class="m-doc">defineRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1ppModel.html" class="m-doc">ppModel</a>,
+              dictionary)</span>
+            </dt>
+            <dd><span></span></dd>
+          </dl>
+        </section>
+        <section>
+          <h2>Function documentation</h2>
+          <section class="m-doc-details" id="a983257174a20c1def49692bb0d2ab786"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#a983257174a20c1def49692bb0d2ab786" class="m-doc-self">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1DallaValle.html" class="m-doc">DallaValle</a>,
+              0)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="DallaValle_8C.html">&lt;solver/interfacialModels/dragModels/DallaValle/DallaValle.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="a5eb81937abe3e72bdfc1ad328c5a01ad"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#a5eb81937abe3e72bdfc1ad328c5a01ad" class="m-doc-self">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1dragModel.html" class="m-doc">dragModel</a>,
+              <a href="classFoam_1_1DallaValle.html" class="m-doc">DallaValle</a>,
+              dictionary)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="DallaValle_8C.html">&lt;solver/interfacialModels/dragModels/DallaValle/DallaValle.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="afe84d589b5cf46e85f6fde1ba1563a5b"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#afe84d589b5cf46e85f6fde1ba1563a5b" class="m-doc-self">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1dragModel.html" class="m-doc">dragModel</a>,
+              0)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="dragModel_8C.html">&lt;solver/interfacialModels/dragModels/dragModel/dragModel.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="ae387bac03b6bf620376a757cabf38c37"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#ae387bac03b6bf620376a757cabf38c37" class="m-doc-self">defineRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1dragModel.html" class="m-doc">dragModel</a>,
+              dictionary)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="dragModel_8C.html">&lt;solver/interfacialModels/dragModels/dragModel/dragModel.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="a1cc092142f02bb9e1bf90d74953f19d7"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#a1cc092142f02bb9e1bf90d74953f19d7" class="m-doc-self">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1Ergun.html" class="m-doc">Ergun</a>,
+              0)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="Ergun_8C.html">&lt;solver/interfacialModels/dragModels/Ergun/Ergun.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="a33e68ec4529c86ad58ee58b3aca76809"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#a33e68ec4529c86ad58ee58b3aca76809" class="m-doc-self">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1dragModel.html" class="m-doc">dragModel</a>,
+              <a href="classFoam_1_1Ergun.html" class="m-doc">Ergun</a>,
+              dictionary)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="Ergun_8C.html">&lt;solver/interfacialModels/dragModels/Ergun/Ergun.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="a0c2927e1586ecb2c9950633e11ada8a6"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#a0c2927e1586ecb2c9950633e11ada8a6" class="m-doc-self">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1Gibilaro.html" class="m-doc">Gibilaro</a>,
+              0)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="Gibilaro_8C.html">&lt;solver/interfacialModels/dragModels/Gibilaro/Gibilaro.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="af4af7014e570cd411d338c9e83970565"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#af4af7014e570cd411d338c9e83970565" class="m-doc-self">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1dragModel.html" class="m-doc">dragModel</a>,
+              <a href="classFoam_1_1Gibilaro.html" class="m-doc">Gibilaro</a>,
+              dictionary)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="Gibilaro_8C.html">&lt;solver/interfacialModels/dragModels/Gibilaro/Gibilaro.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="a4b0bfdc88b26e082c9c39ccd0306020d"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#a4b0bfdc88b26e082c9c39ccd0306020d" class="m-doc-self">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1GidaspowErgunWenYu.html" class="m-doc">GidaspowErgunWenYu</a>,
+              0)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="GidaspowErgunWenYu_8C.html">&lt;solver/interfacialModels/dragModels/GidaspowErgunWenYu/GidaspowErgunWenYu.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="a35ce918e4534240fc438ffd69e7beb27"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#a35ce918e4534240fc438ffd69e7beb27" class="m-doc-self">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1dragModel.html" class="m-doc">dragModel</a>,
+              <a href="classFoam_1_1GidaspowErgunWenYu.html" class="m-doc">GidaspowErgunWenYu</a>,
+              dictionary)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="GidaspowErgunWenYu_8C.html">&lt;solver/interfacialModels/dragModels/GidaspowErgunWenYu/GidaspowErgunWenYu.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="a55e9073f4ae554ecdc4191ad18348c3d"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#a55e9073f4ae554ecdc4191ad18348c3d" class="m-doc-self">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1GidaspowSchillerNaumann.html" class="m-doc">GidaspowSchillerNaumann</a>,
+              0)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="GidaspowSchillerNaumann_8C.html">&lt;solver/interfacialModels/dragModels/GidaspowSchillerNaumann/GidaspowSchillerNaumann.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="afde8a8cf5c671753fb117457ede86b7e"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#afde8a8cf5c671753fb117457ede86b7e" class="m-doc-self">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1dragModel.html" class="m-doc">dragModel</a>,
+              <a href="classFoam_1_1GidaspowSchillerNaumann.html" class="m-doc">GidaspowSchillerNaumann</a>,
+              dictionary)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="GidaspowSchillerNaumann_8C.html">&lt;solver/interfacialModels/dragModels/GidaspowSchillerNaumann/GidaspowSchillerNaumann.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="adae4a08a8eafdef274f39c1aa75a5156"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#adae4a08a8eafdef274f39c1aa75a5156" class="m-doc-self">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1SchillerNaumann.html" class="m-doc">SchillerNaumann</a>,
+              0)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="SchillerNaumann_8C.html">&lt;solver/interfacialModels/dragModels/SchillerNaumann/SchillerNaumann.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="aa723c2d076e189c8d024d76c70c35c17"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#aa723c2d076e189c8d024d76c70c35c17" class="m-doc-self">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1dragModel.html" class="m-doc">dragModel</a>,
+              <a href="classFoam_1_1SchillerNaumann.html" class="m-doc">SchillerNaumann</a>,
+              dictionary)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="SchillerNaumann_8C.html">&lt;solver/interfacialModels/dragModels/SchillerNaumann/SchillerNaumann.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="ad332b355798bc0af44ca0da50d01eba7"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#ad332b355798bc0af44ca0da50d01eba7" class="m-doc-self">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1SyamlalOBrien.html" class="m-doc">SyamlalOBrien</a>,
+              0)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="SyamlalOBrien_8C.html">&lt;solver/interfacialModels/dragModels/SyamlalOBrien/SyamlalOBrien.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="a3c45bb033e712cc324a80e34735a674f"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#a3c45bb033e712cc324a80e34735a674f" class="m-doc-self">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1dragModel.html" class="m-doc">dragModel</a>,
+              <a href="classFoam_1_1SyamlalOBrien.html" class="m-doc">SyamlalOBrien</a>,
+              dictionary)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="SyamlalOBrien_8C.html">&lt;solver/interfacialModels/dragModels/SyamlalOBrien/SyamlalOBrien.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="a7ff49a13e04a6c0c08a40f8a82ab467a"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#a7ff49a13e04a6c0c08a40f8a82ab467a" class="m-doc-self">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1WenYu.html" class="m-doc">WenYu</a>,
+              0)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="WenYu_8C.html">&lt;solver/interfacialModels/dragModels/WenYu/WenYu.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="a7ac7d318db75a586fdb045064562b7e8"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#a7ac7d318db75a586fdb045064562b7e8" class="m-doc-self">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1dragModel.html" class="m-doc">dragModel</a>,
+              <a href="classFoam_1_1WenYu.html" class="m-doc">WenYu</a>,
+              dictionary)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="WenYu_8C.html">&lt;solver/interfacialModels/dragModels/WenYu/WenYu.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="a765c54e50948f8e026e67314a099a6c6"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#a765c54e50948f8e026e67314a099a6c6" class="m-doc-self">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1conductivityModel.html" class="m-doc">conductivityModel</a>,
+              0)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="conductivityModel_8C.html">&lt;solver/kineticTheoryModels/conductivityModel/conductivityModel/conductivityModel.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="a6d30396782e6d338e1c23cb3f6362930"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#a6d30396782e6d338e1c23cb3f6362930" class="m-doc-self">defineRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1conductivityModel.html" class="m-doc">conductivityModel</a>,
+              dictionary)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="conductivityModel_8C.html">&lt;solver/kineticTheoryModels/conductivityModel/conductivityModel/conductivityModel.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="a46c3a333a3caac43b1a6a955ed9c8871"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#a46c3a333a3caac43b1a6a955ed9c8871" class="m-doc-self">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1GarzoDuftyConductivity.html" class="m-doc">GarzoDuftyConductivity</a>,
+              0)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="GarzoDuftyConductivity_8C.html">&lt;solver/kineticTheoryModels/conductivityModel/GarzoDufty/GarzoDuftyConductivity.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="a586cec5235a2df37c94824eea3435899"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#a586cec5235a2df37c94824eea3435899" class="m-doc-self">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1conductivityModel.html" class="m-doc">conductivityModel</a>,
+              <a href="classFoam_1_1GarzoDuftyConductivity.html" class="m-doc">GarzoDuftyConductivity</a>,
+              dictionary)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="GarzoDuftyConductivity_8C.html">&lt;solver/kineticTheoryModels/conductivityModel/GarzoDufty/GarzoDuftyConductivity.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="adcada1fe8c9e2456a917bf3d12f9ee85"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#adcada1fe8c9e2456a917bf3d12f9ee85" class="m-doc-self">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1GarzoDuftyModConductivity.html" class="m-doc">GarzoDuftyModConductivity</a>,
+              0)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="GarzoDuftyModConductivity_8C.html">&lt;solver/kineticTheoryModels/conductivityModel/GarzoDuftyMod/GarzoDuftyModConductivity.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="a69cce228065f60c897c6084d6c3b4f01"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#a69cce228065f60c897c6084d6c3b4f01" class="m-doc-self">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1conductivityModel.html" class="m-doc">conductivityModel</a>,
+              <a href="classFoam_1_1GarzoDuftyModConductivity.html" class="m-doc">GarzoDuftyModConductivity</a>,
+              dictionary)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="GarzoDuftyModConductivity_8C.html">&lt;solver/kineticTheoryModels/conductivityModel/GarzoDuftyMod/GarzoDuftyModConductivity.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="ac08d58266e53234a89eb09c710366f45"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#ac08d58266e53234a89eb09c710366f45" class="m-doc-self">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1GidaspowConductivity.html" class="m-doc">GidaspowConductivity</a>,
+              0)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="GidaspowConductivity_8C.html">&lt;solver/kineticTheoryModels/conductivityModel/Gidaspow/GidaspowConductivity.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="ad90e9b4e2ba030a90fb06ad5c24c9082"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#ad90e9b4e2ba030a90fb06ad5c24c9082" class="m-doc-self">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1conductivityModel.html" class="m-doc">conductivityModel</a>,
+              <a href="classFoam_1_1GidaspowConductivity.html" class="m-doc">GidaspowConductivity</a>,
+              dictionary)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="GidaspowConductivity_8C.html">&lt;solver/kineticTheoryModels/conductivityModel/Gidaspow/GidaspowConductivity.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="a281bae695958997754d798453b0a8769"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#a281bae695958997754d798453b0a8769" class="m-doc-self">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1HrenyaSinclairConductivity.html" class="m-doc">HrenyaSinclairConductivity</a>,
+              0)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="HrenyaSinclairConductivity_8C.html">&lt;solver/kineticTheoryModels/conductivityModel/HrenyaSinclair/HrenyaSinclairConductivity.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="ab43c3c853d76e87a3b2b1c6d1cc9a29b"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#ab43c3c853d76e87a3b2b1c6d1cc9a29b" class="m-doc-self">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1conductivityModel.html" class="m-doc">conductivityModel</a>,
+              <a href="classFoam_1_1HrenyaSinclairConductivity.html" class="m-doc">HrenyaSinclairConductivity</a>,
+              dictionary)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="HrenyaSinclairConductivity_8C.html">&lt;solver/kineticTheoryModels/conductivityModel/HrenyaSinclair/HrenyaSinclairConductivity.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="af6cf126afe1178b2a9d8ff78fd703db8"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#af6cf126afe1178b2a9d8ff78fd703db8" class="m-doc-self">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1SyamlalConductivity.html" class="m-doc">SyamlalConductivity</a>,
+              0)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="SyamlalConductivity_8C.html">&lt;solver/kineticTheoryModels/conductivityModel/Syamlal/SyamlalConductivity.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="ae4318c29977646e385a1bfd25f1b01c9"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#ae4318c29977646e385a1bfd25f1b01c9" class="m-doc-self">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1conductivityModel.html" class="m-doc">conductivityModel</a>,
+              <a href="classFoam_1_1SyamlalConductivity.html" class="m-doc">SyamlalConductivity</a>,
+              dictionary)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="SyamlalConductivity_8C.html">&lt;solver/kineticTheoryModels/conductivityModel/Syamlal/SyamlalConductivity.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="afa5ab6ea6cc3454d8619917f5c216fa1"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#afa5ab6ea6cc3454d8619917f5c216fa1" class="m-doc-self">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1granularPressureModel.html" class="m-doc">granularPressureModel</a>,
+              0)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="granularPressureModel_8C.html">&lt;solver/kineticTheoryModels/granularPressureModel/granularPressureModel/granularPressureModel.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="acaee06da51f94c6d535b372499f9de39"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#acaee06da51f94c6d535b372499f9de39" class="m-doc-self">defineRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1granularPressureModel.html" class="m-doc">granularPressureModel</a>,
+              dictionary)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="granularPressureModel_8C.html">&lt;solver/kineticTheoryModels/granularPressureModel/granularPressureModel/granularPressureModel.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="a3447ed43c346377acf19912f4daa0b51"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#a3447ed43c346377acf19912f4daa0b51" class="m-doc-self">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1LunPressure.html" class="m-doc">LunPressure</a>,
+              0)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="LunPressure_8C.html">&lt;solver/kineticTheoryModels/granularPressureModel/Lun/LunPressure.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="a0833e5da7bdc71364ad7946f6a46465f"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#a0833e5da7bdc71364ad7946f6a46465f" class="m-doc-self">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1granularPressureModel.html" class="m-doc">granularPressureModel</a>,
+              <a href="classFoam_1_1LunPressure.html" class="m-doc">LunPressure</a>,
+              dictionary)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="LunPressure_8C.html">&lt;solver/kineticTheoryModels/granularPressureModel/Lun/LunPressure.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="a803bf9f10c0fb88abf75e0597f92dab8"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#a803bf9f10c0fb88abf75e0597f92dab8" class="m-doc-self">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1SyamlalRogersOBrienPressure.html" class="m-doc">SyamlalRogersOBrienPressure</a>,
+              0)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="SyamlalRogersOBrienPressure_8C.html">&lt;solver/kineticTheoryModels/granularPressureModel/SyamlalRogersOBrien/SyamlalRogersOBrienPressure.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="a5b73c9a6bad0bda3fbffad735e38802a"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#a5b73c9a6bad0bda3fbffad735e38802a" class="m-doc-self">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1granularPressureModel.html" class="m-doc">granularPressureModel</a>,
+              <a href="classFoam_1_1SyamlalRogersOBrienPressure.html" class="m-doc">SyamlalRogersOBrienPressure</a>,
+              dictionary)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="SyamlalRogersOBrienPressure_8C.html">&lt;solver/kineticTheoryModels/granularPressureModel/SyamlalRogersOBrien/SyamlalRogersOBrienPressure.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="a1d99c29b99090c0e167b3166c14abb9f"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#a1d99c29b99090c0e167b3166c14abb9f" class="m-doc-self">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1TorquatoPressure.html" class="m-doc">TorquatoPressure</a>,
+              0)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="TorquatoPressure_8C.html">&lt;solver/kineticTheoryModels/granularPressureModel/Torquato/TorquatoPressure.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="acb53c229958b2595a5672a53c1a565d6"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#acb53c229958b2595a5672a53c1a565d6" class="m-doc-self">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1granularPressureModel.html" class="m-doc">granularPressureModel</a>,
+              <a href="classFoam_1_1TorquatoPressure.html" class="m-doc">TorquatoPressure</a>,
+              dictionary)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="TorquatoPressure_8C.html">&lt;solver/kineticTheoryModels/granularPressureModel/Torquato/TorquatoPressure.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="a8e1ecc680731de78afa060e501729e69"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#a8e1ecc680731de78afa060e501729e69" class="m-doc-self">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1CarnahanStarlingRadial.html" class="m-doc">CarnahanStarlingRadial</a>,
+              0)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="CarnahanStarlingRadial_8C.html">&lt;solver/kineticTheoryModels/radialModel/CarnahanStarling/CarnahanStarlingRadial.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="a0dec4aecb4133365a7d89beca2aca6b7"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#a0dec4aecb4133365a7d89beca2aca6b7" class="m-doc-self">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1radialModel.html" class="m-doc">radialModel</a>,
+              <a href="classFoam_1_1CarnahanStarlingRadial.html" class="m-doc">CarnahanStarlingRadial</a>,
+              dictionary)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="CarnahanStarlingRadial_8C.html">&lt;solver/kineticTheoryModels/radialModel/CarnahanStarling/CarnahanStarlingRadial.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="a26de208440541f472513bb4f618c1cac"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#a26de208440541f472513bb4f618c1cac" class="m-doc-self">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1ChialvoSundaresanRadial.html" class="m-doc">ChialvoSundaresanRadial</a>,
+              0)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="ChialvoSundaresanRadial_8C.html">&lt;solver/kineticTheoryModels/radialModel/ChialvoSundaresan/ChialvoSundaresanRadial.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="ad20998a4c0560d02d05608767469dcaf"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#ad20998a4c0560d02d05608767469dcaf" class="m-doc-self">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1radialModel.html" class="m-doc">radialModel</a>,
+              <a href="classFoam_1_1ChialvoSundaresanRadial.html" class="m-doc">ChialvoSundaresanRadial</a>,
+              dictionary)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="ChialvoSundaresanRadial_8C.html">&lt;solver/kineticTheoryModels/radialModel/ChialvoSundaresan/ChialvoSundaresanRadial.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="a12401ffe3e8185cea0e23208dcfb9095"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#a12401ffe3e8185cea0e23208dcfb9095" class="m-doc-self">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1ChialvoSundaresanFricRadial.html" class="m-doc">ChialvoSundaresanFricRadial</a>,
+              0)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="ChialvoSundaresanFricRadial_8C.html">&lt;solver/kineticTheoryModels/radialModel/ChialvoSundaresanFric/ChialvoSundaresanFricRadial.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="ad1c20218e884077b478fa32a36531f74"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#ad1c20218e884077b478fa32a36531f74" class="m-doc-self">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1radialModel.html" class="m-doc">radialModel</a>,
+              <a href="classFoam_1_1ChialvoSundaresanFricRadial.html" class="m-doc">ChialvoSundaresanFricRadial</a>,
+              dictionary)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="ChialvoSundaresanFricRadial_8C.html">&lt;solver/kineticTheoryModels/radialModel/ChialvoSundaresanFric/ChialvoSundaresanFricRadial.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="a56afbb3ec700384e3a1e1bab9d119d11"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#a56afbb3ec700384e3a1e1bab9d119d11" class="m-doc-self">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1GidaspowRadial.html" class="m-doc">GidaspowRadial</a>,
+              0)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="GidaspowRadial_8C.html">&lt;solver/kineticTheoryModels/radialModel/Gidaspow/GidaspowRadial.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="aa52cf8482257d113217bc0af72608613"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#aa52cf8482257d113217bc0af72608613" class="m-doc-self">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1radialModel.html" class="m-doc">radialModel</a>,
+              <a href="classFoam_1_1GidaspowRadial.html" class="m-doc">GidaspowRadial</a>,
+              dictionary)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="GidaspowRadial_8C.html">&lt;solver/kineticTheoryModels/radialModel/Gidaspow/GidaspowRadial.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="ae2e49b4bcbd231b418c5441d4686bfd0"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#ae2e49b4bcbd231b418c5441d4686bfd0" class="m-doc-self">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1LunSavageRadial.html" class="m-doc">LunSavageRadial</a>,
+              0)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="LunSavageRadial_8C.html">&lt;solver/kineticTheoryModels/radialModel/LunSavage/LunSavageRadial.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="a3ea5f8161bb035a682f48832e1a8412a"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#a3ea5f8161bb035a682f48832e1a8412a" class="m-doc-self">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1radialModel.html" class="m-doc">radialModel</a>,
+              <a href="classFoam_1_1LunSavageRadial.html" class="m-doc">LunSavageRadial</a>,
+              dictionary)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="LunSavageRadial_8C.html">&lt;solver/kineticTheoryModels/radialModel/LunSavage/LunSavageRadial.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="a73ff7c1090d5f888872f033a623c7482"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#a73ff7c1090d5f888872f033a623c7482" class="m-doc-self">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1radialModel.html" class="m-doc">radialModel</a>,
+              0)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="radialModel_8C.html">&lt;solver/kineticTheoryModels/radialModel/radialModel/radialModel.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="ac00ff2199039b5575b4607ce13d2020c"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#ac00ff2199039b5575b4607ce13d2020c" class="m-doc-self">defineRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1radialModel.html" class="m-doc">radialModel</a>,
+              dictionary)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="radialModel_8C.html">&lt;solver/kineticTheoryModels/radialModel/radialModel/radialModel.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="a10d3d7810d0ec78df2b891c1573d988c"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#a10d3d7810d0ec78df2b891c1573d988c" class="m-doc-self">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1SinclairJacksonRadial.html" class="m-doc">SinclairJacksonRadial</a>,
+              0)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="SinclairJacksonRadial_8C.html">&lt;solver/kineticTheoryModels/radialModel/SinclairJackson/SinclairJacksonRadial.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="a03019a286a22bbf2d59e7e53ca5980ac"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#a03019a286a22bbf2d59e7e53ca5980ac" class="m-doc-self">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1radialModel.html" class="m-doc">radialModel</a>,
+              <a href="classFoam_1_1SinclairJacksonRadial.html" class="m-doc">SinclairJacksonRadial</a>,
+              dictionary)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="SinclairJacksonRadial_8C.html">&lt;solver/kineticTheoryModels/radialModel/SinclairJackson/SinclairJacksonRadial.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="ab5909841547a3268b5438017f0913437"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#ab5909841547a3268b5438017f0913437" class="m-doc-self">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1TorquatoRadial.html" class="m-doc">TorquatoRadial</a>,
+              0)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="TorquatoRadial_8C.html">&lt;solver/kineticTheoryModels/radialModel/Torquato/TorquatoRadial.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="ae2207f3210747f755976157b843a481f"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#ae2207f3210747f755976157b843a481f" class="m-doc-self">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1radialModel.html" class="m-doc">radialModel</a>,
+              <a href="classFoam_1_1TorquatoRadial.html" class="m-doc">TorquatoRadial</a>,
+              dictionary)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="TorquatoRadial_8C.html">&lt;solver/kineticTheoryModels/radialModel/Torquato/TorquatoRadial.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="ad7b121f03e43eac3a5f78aa73dfee13a"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#ad7b121f03e43eac3a5f78aa73dfee13a" class="m-doc-self">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1Chauchat.html" class="m-doc">Chauchat</a>,
+              0)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="Chauchat_8C.html">&lt;solver/ppModel/Chauchat/Chauchat.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="add5e0cbd74cf77b035cf4dd5f6f45c1b"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#add5e0cbd74cf77b035cf4dd5f6f45c1b" class="m-doc-self">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1ppModel.html" class="m-doc">ppModel</a>,
+              <a href="classFoam_1_1Chauchat.html" class="m-doc">Chauchat</a>,
+              dictionary)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="Chauchat_8C.html">&lt;solver/ppModel/Chauchat/Chauchat.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="af0c007421ac5b1169bf08465ac8541df"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#af0c007421ac5b1169bf08465ac8541df" class="m-doc-self">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1Hsu.html" class="m-doc">Hsu</a>,
+              0)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="Hsu_8C.html">&lt;solver/ppModel/Hsu/Hsu.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="a275a041ec67e8495d4bb8e9711daac9e"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#a275a041ec67e8495d4bb8e9711daac9e" class="m-doc-self">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1ppModel.html" class="m-doc">ppModel</a>,
+              <a href="classFoam_1_1Hsu.html" class="m-doc">Hsu</a>,
+              dictionary)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="Hsu_8C.html">&lt;solver/ppModel/Hsu/Hsu.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="a6d0797482db07c05248fae50b86295a1"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#a6d0797482db07c05248fae50b86295a1" class="m-doc-self">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1JohnsonJackson.html" class="m-doc">JohnsonJackson</a>,
+              0)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="JohnsonJackson_8C.html">&lt;solver/ppModel/JohnsonJackson/JohnsonJackson.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="a778dc406d372b5c0569d59bd8d26ae68"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#a778dc406d372b5c0569d59bd8d26ae68" class="m-doc-self">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1ppModel.html" class="m-doc">ppModel</a>,
+              <a href="classFoam_1_1JohnsonJackson.html" class="m-doc">JohnsonJackson</a>,
+              dictionary)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="JohnsonJackson_8C.html">&lt;solver/ppModel/JohnsonJackson/JohnsonJackson.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="a9a7472456cc8b3aa085a9e7b9405e026"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#a9a7472456cc8b3aa085a9e7b9405e026" class="m-doc-self">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1MerckelbachKranenburg.html" class="m-doc">MerckelbachKranenburg</a>,
+              0)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="MerckelbachKranenburg_8C.html">&lt;solver/ppModel/MerckelbachKranenburg/MerckelbachKranenburg.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="af03dbc57202a19346cb77278aeb45f00"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#af03dbc57202a19346cb77278aeb45f00" class="m-doc-self">addToRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1ppModel.html" class="m-doc">ppModel</a>,
+              <a href="classFoam_1_1MerckelbachKranenburg.html" class="m-doc">MerckelbachKranenburg</a>,
+              dictionary)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="MerckelbachKranenburg_8C.html">&lt;solver/ppModel/MerckelbachKranenburg/MerckelbachKranenburg.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="a5da4841c268e9b4f46bd3a552c5d1eef"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#a5da4841c268e9b4f46bd3a552c5d1eef" class="m-doc-self">defineTypeNameAndDebug</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1ppModel.html" class="m-doc">ppModel</a>,
+              0)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="ppModel_8C.html">&lt;solver/ppModel/ppModel.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+          <section class="m-doc-details" id="a48684197e4d4e137a922c5e869205229"><div>
+            <h3>
+              <span class="m-doc-wrap-bumper"> Foam::<wbr /></span><span class="m-doc-wrap"><span class="m-doc-wrap-bumper"><a href="#a48684197e4d4e137a922c5e869205229" class="m-doc-self">defineRunTimeSelectionTable</a>(</span><span class="m-doc-wrap"><a href="classFoam_1_1ppModel.html" class="m-doc">ppModel</a>,
+              dictionary)</span></span>
+              <div class="m-doc-include m-code m-inverted m-text-right"><span class="cp">#include</span> <a class="cpf" href="ppModel_8C.html">&lt;solver/ppModel/ppModel.C&gt;</a></div>
+            </h3>
+            <p><span></span></p>
+          </div></section>
+        </section>
+      </div>
+    </div>
+  </div>
+</article></main>
+<div class="m-doc-search" id="search">
+  <a href="#!" onclick="return hideSearch()"></a>
+  <div class="m-container">
+    <div class="m-row">
+      <div class="m-col-m-8 m-push-m-2">
+        <div class="m-doc-search-header m-text m-small">
+          <div><span class="m-label m-default">Tab</span> / <span class="m-label m-default">T</span> to search, <span class="m-label m-default">Esc</span> to close</div>
+          <div id="search-symbolcount">&hellip;</div>
+        </div>
+        <div class="m-doc-search-content">
+          <form>
+            <input type="search" name="q" id="search-input" placeholder="Loading &hellip;" disabled="disabled" autofocus="autofocus" autocomplete="off" spellcheck="false" />
+          </form>
+          <noscript class="m-text m-danger m-text-center">Unlike everything else in the docs, the search functionality <em>requires</em> JavaScript.</noscript>
+          <div id="search-help" class="m-text m-dim m-text-center">
+            <p class="m-noindent">Search for symbols, directories, files, pages, OpenGL, GLSL, Vulkan and OpenAL APIs. You can omit any prefix from the symbol or file path; adding a <code>:</code> or <code>/</code> suffix lists all members of given symbol or directory.</p> <p class="m-noindent">Use <span class="m-label m-dim">&darr;</span> / <span class="m-label m-dim">&uarr;</span> to navigate through the list, <span class="m-label m-dim">Enter</span> to go. <span class="m-label m-dim">Tab</span> autocompletes common prefix, you can copy a link to the result using <span class="m-label m-dim">⌘</span> <span class="m-label m-dim">L</span> while <span class="m-label m-dim">⌘</span> <span class="m-label m-dim">M</span> produces a Markdown link.</p>
+          </div>
+          <div id="search-notfound" class="m-text m-warning m-text-center">Sorry, nothing was found.</div>
+          <ul id="search-results"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="search-v2.js"></script>
+<script src="searchdata-v2.js" async="async"></script>
+<footer><nav>
+  <div class="m-container">
+    <div class="m-row">
+      <div class="m-col-l-10 m-push-l-1">
+        <p>sedInterFoam docs. Part of the <a href="https://github.com/CyrilleBonamy/sedInterFoam">sedInterFoam project</a>, copyright © <a href="mailto:cyrille.bonamy@univ-grenoble-alpes.fr">Cyrille Bonamy</a> and <a href="credits-contributors.html">contributors</a>, 2023&ndash;2026.<br />Generated by <a href="https://doxygen.org/">Doxygen</a> 1.9.3 and <a href="https://mcss.mosra.cz/">m.css</a>. Contact the team via <a href="https://github.com/CyrilleBonamy/sedInterFoam">GitHub</a> or <a href="mailto:cyrille.bonamy@univ-grenoble-alpes.fr">e-mail</a>.</p>
+      </div>
+    </div>
+  </div>
+</nav></footer>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>solver/createFields.H file | sedInterFoam Three-phase (air/water/sediment) solver with a free surface</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:400,400i,600,600i%7CSource+Code+Pro:400,400i,600&amp;subset=latin-ext" />
+  <link rel="stylesheet" href="m-dark+documentation.compiled.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#22272e" />
+</head>
+<body>
+<header><nav id="navigation">
+  <div class="m-container">
+    <div class="m-row">
+      <span id="m-navbar-brand" class="m-col-t-8 m-col-m-none m-left-m">
+        <a href="https://github.com/CyrilleBonamy/sedInterFoam">sedInterFoam</a> <span class="m-breadcrumb">|</span> <a href="index.html" class="m-thin">Three-phase (air/water/sediment) solver with a free surface</a>
+      </span>
+      <div class="m-col-t-4 m-hide-m m-text-right m-nopadr">
+        <a href="#search" class="m-doc-search-icon" title="Search" onclick="return showSearch()"><svg style="height: 0.9rem;" viewBox="0 0 16 16">
+          <path id="m-doc-search-icon-path" d="m6 0c-3.31 0-6 2.69-6 6 0 3.31 2.69 6 6 6 1.49 0 2.85-0.541 3.89-1.44-0.0164 0.338 0.147 0.759 0.5 1.15l3.22 3.79c0.552 0.614 1.45 0.665 2 0.115 0.55-0.55 0.499-1.45-0.115-2l-3.79-3.22c-0.392-0.353-0.812-0.515-1.15-0.5 0.895-1.05 1.44-2.41 1.44-3.89 0-3.31-2.69-6-6-6zm0 1.56a4.44 4.44 0 0 1 4.44 4.44 4.44 4.44 0 0 1-4.44 4.44 4.44 4.44 0 0 1-4.44-4.44 4.44 4.44 0 0 1 4.44-4.44z"/>
+        </svg></a>
+        <a id="m-navbar-show" href="#navigation" title="Show navigation"></a>
+        <a id="m-navbar-hide" href="#" title="Hide navigation"></a>
+      </div>
+      <div id="m-navbar-collapse" class="m-col-t-12 m-show-m m-col-m-none m-right-m">
+        <div class="m-row">
+          <ol class="m-col-t-6 m-col-m-none">
+            <li>
+              <a href="pages.html">Pages</a>
+              <ol>
+                <li><a href="index.html">About sedInterFoam</a></li>
+                <li><a href="install.html">Installation</a></li>
+                <li><a href="howtogit.html">How to work with GitHub</a></li>
+                <li><a href="faq.html">Frequently asked questions</a></li>
+                <li><a href="publicationList.html">Publications</a></li>
+              </ol>
+            </li>
+            <li>
+              <a href="pages.html">Tutorials</a>
+              <ol>
+                <li><a href="tutorials_laminar.html">Laminar tutorials</a></li>
+                <li><a href="tutorials_RAS.html">Reynolds-averaged (RAS) tutorials</a></li>
+                <li><a href="tutorials_LES.html">Large-eddy simulation tutorials</a></li>
+                <li><a href="tutorials_DyM.html">Dynamic-mesh tutorials</a></li>
+                <li><a href="inputs.html">Input parameters</a></li>
+              </ol>
+            </li>
+          </ol>
+          <ol class="m-col-t-6 m-col-m-none" start="3">
+            <li>
+              <a href="governingEq.html">Governing equations</a>
+              <ol>
+                <li><a href="governingEq.html">Governing equations</a></li>
+                <li><a href="algoSedInterFoam.html">Solution algorithm</a></li>
+              </ol>
+            </li>
+            <li><a href="annotated.html">Classes</a></li>
+            <li><a href="files.html">Files</a></li>
+            <li class="m-show-m"><a href="#search" class="m-doc-search-icon" title="Search" onclick="return showSearch()"><svg style="height: 0.9rem;" viewBox="0 0 16 16">
+              <use href="#m-doc-search-icon-path" />
+            </svg></a></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav></header>
+<main><article>
+  <div class="m-container m-container-inflatable">
+    <div class="m-row">
+      <div class="m-col-l-10 m-push-l-1">
+        <h1>
+          <span class="m-breadcrumb"><a href="dir_3d09adf0dd1004472234d9d9738f22d7.html">solver</a>/</span>createFields.H <span class="m-thin">file</span>
+        </h1>
+        <p><span></span></p>
+        <nav class="m-block m-default">
+          <h3>Contents</h3>
+          <ul>
+            <li>
+              Reference
+              <ul>
+                <li><a href="#func-members">Functions</a></li>
+                <li><a href="#var-members">Variables</a></li>
+              </ul>
+            </li>
+          </ul>
+        </nav>
+        <section id="func-members">
+          <h2><a href="#func-members">Functions</a></h2>
+          <dl class="m-doc">
+            <dt id="aa0439ae9c9eeade05fd75203359d855b">
+              <span class="m-doc-wrap-bumper">auto <a href="#aa0439ae9c9eeade05fd75203359d855b" class="m-doc-self">removeAir</a>(</span><span class="m-doc-wrap">transportProperties. lookupOrDefault"removeAir", false) -&gt; Switch</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a68b99fa0b0444e20887ad755549ff3a8">
+              <span class="m-doc-wrap-bumper">auto <a href="#a68b99fa0b0444e20887ad755549ff3a8" class="m-doc-self">addWater</a>(</span><span class="m-doc-wrap">transportProperties. lookupOrDefault"addWater", false) -&gt; Switch</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="ac1cdf68a1c8e0e3e1d585adf0c4d8708">
+              <span class="m-doc-wrap-bumper">auto <a href="#ac1cdf68a1c8e0e3e1d585adf0c4d8708" class="m-doc-self">sigma</a>(</span><span class="m-doc-wrap">IOobject(&quot;sigma&quot;, runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE),
+              mesh,
+              dimensionedScalar(&quot;zero&quot;, dimensionSet(1, 0, -2, 0, 0), 0.0)) -&gt; volScalarField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a410004958fe38e71930398aee9dc6a13">
+              <span class="m-doc-wrap-bumper">auto <a href="#a410004958fe38e71930398aee9dc6a13" class="m-doc-self">Kg</a>(</span><span class="m-doc-wrap">IOobject(&quot;Kg&quot;, runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE),
+              mesh,
+              dimensionedScalar(&quot;zero&quot;, dimensionSet(0, -1, 0, 0, 0), 0.0)) -&gt; volScalarField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="ade88ab925abf97d1b08dda18e7236b84">
+              <span class="m-doc-wrap-bumper">auto <a href="#ade88ab925abf97d1b08dda18e7236b84" class="m-doc-self">gradAlphaw</a>(</span><span class="m-doc-wrap">fvc::grad(<a href="updateMixtureProperties_8H.html#a757b7af38e6eb3ae9d5e8e193c3f607b" class="m-doc">alphaw</a>, &quot;nHat&quot;)) -&gt; volVectorField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="aa224f41b6a9ae952d6b3d463e1eff4e4">
+              <span class="m-doc-wrap-bumper">auto <a href="#aa224f41b6a9ae952d6b3d463e1eff4e4" class="m-doc-self">gradAlphawf</a>(</span><span class="m-doc-wrap">fvc::interpolate(<a href="#ade88ab925abf97d1b08dda18e7236b84" class="m-doc">gradAlphaw</a>)) -&gt; surfaceVectorField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="ad14619bda609a9ee6cd3c2b0728eeb7f">
+              <span class="m-doc-wrap-bumper">auto <a href="#ad14619bda609a9ee6cd3c2b0728eeb7f" class="m-doc-self">deltaN</a>(</span><span class="m-doc-wrap">1e-8/ cbrtaverage(mesh.V())) -&gt; dimensionedScalar</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a2e2c40c0792bc8d185b21b2de92b4a67">
+              <span class="m-doc-wrap-bumper">auto <a href="#a2e2c40c0792bc8d185b21b2de92b4a67" class="m-doc-self">nHatf</a>(</span><span class="m-doc-wrap">IOobject(&quot;nHatf&quot;, runTime.timeName(), mesh),
+              (<a href="#aa224f41b6a9ae952d6b3d463e1eff4e4" class="m-doc">gradAlphawf</a>/(mag(<a href="#aa224f41b6a9ae952d6b3d463e1eff4e4" class="m-doc">gradAlphawf</a>)+<a href="#ad14619bda609a9ee6cd3c2b0728eeb7f" class="m-doc">deltaN</a>))&amp;mesh.Sf()) -&gt; surfaceScalarField</span>
+            </dt>
+            <dd><span></span></dd>
+          </dl>
+        </section>
+        <section id="var-members">
+          <h2><a href="#var-members">Variables</a></h2>
+          <dl class="m-doc">
+            <dt id="ac1b13ff36479ad55f0b9ac97b0a9a77e">
+              Info&lt;&lt;&quot;\nReading forceProperties <a href="alphaEqn_8H.html#adee045c83975fe1e9fd5abce702760ea" class="m-doc">for</a> gradP\n&quot;&lt;&lt;endl;IOdictionary forceProperties(IOobject(&quot;forceProperties&quot;, runTime.constant(), mesh, IOobject::MUST_READ, IOobject::NO_WRITE));dimensionedScalar tilt(dimensionedScalar::getOrDefault(&quot;tilt&quot;, forceProperties, dimless, 0));dimensionedVector gradPAMP1(dimensionedVector::getOrDefault(&quot;gradPAMP1&quot;, forceProperties, dimensionSet(1, -2, -2, 0, 0, 0, 0), vector(0, 0, 0)));dimensionedVector gradPAMP2(dimensionedVector::getOrDefault(&quot;gradPAMP2&quot;, forceProperties, dimensionSet(1, -2, -2, 0, 0, 0, 0), vector(0, 0, 0)));dimensionedVector gradPAMP3(dimensionedVector::getOrDefault(&quot;gradPAMP3&quot;, forceProperties, dimensionSet(1, -2, -2, 0, 0, 0, 0), vector(0, 0, 0)));dimensionedVector gradPAMP4(dimensionedVector::getOrDefault(&quot;gradPAMP4&quot;, forceProperties, dimensionSet(1, -2, -2, 0, 0, 0, 0), vector(0, 0, 0)));dimensionedVector gradPAMP5(dimensionedVector::getOrDefault(&quot;gradPAMP5&quot;, forceProperties, dimensionSet(1, -2, -2, 0, 0, 0, 0), vector(0, 0, 0)));dimensionedVector gradPMEAN(dimensionedVector::getOrDefault(&quot;gradPMEAN&quot;, forceProperties, dimensionSet(1, -2, -2, 0, 0, 0, 0), vector(0, 0, 0)));dimensionedVector <a href="UEqns_8H.html#ac1d37f0549814d0787b2b308397fb9b8" class="m-doc">gradPOSC</a>(dimensionedVector::getOrDefault(&quot;gradPOSC&quot;, forceProperties, dimensionSet(1, -2, -2, 0, 0, 0, 0), vector(0, 0, 0)));dimensionedVector gradConvAcc(dimensionedVector::getOrDefault(&quot;gradConvAcc&quot;, forceProperties, dimensionSet(1, -2, -2, 0, 0, 0, 0), vector(0, 0, 0)));dimensionedScalar gradPOSCMin(&quot;gradPOSCMin&quot;, gradPOSC.dimensions(), 1e-6);dimensionedScalar oscpT(dimensionedScalar::getOrDefault(&quot;oscpT&quot;, forceProperties, dimless, 0));dimensionedScalar oscpTMin(&quot;oscpTMin&quot;, oscpT.dimensions(), 1e-6);oscpT=max(oscpTMin, oscpT);dimensionedScalar Cvm(dimensionedScalar::getOrDefault(&quot;Cvm&quot;, forceProperties, dimless, 0));dimensionedScalar Cl(dimensionedScalar::getOrDefault(&quot;Cl&quot;, forceProperties, dimless, 0));dimensionedScalar Ct(dimensionedScalar::getOrDefault(&quot;Ct&quot;, forceProperties, dimless, 0));dimensionedScalar initTheta1(dimensionedScalar::getOrDefault(&quot;initTheta1&quot;, forceProperties, dimless, 0));dimensionedScalar initTheta2(dimensionedScalar::getOrDefault(&quot;initTheta2&quot;, forceProperties, dimless, 0));dimensionedScalar initTheta3(dimensionedScalar::getOrDefault(&quot;initTheta3&quot;, forceProperties, dimless, 0));dimensionedScalar initTheta4(dimensionedScalar::getOrDefault(&quot;initTheta4&quot;, forceProperties, dimless, 0));dimensionedScalar initTheta5(dimensionedScalar::getOrDefault(&quot;initTheta5&quot;, forceProperties, dimless, 0));dimensionedScalar InitFreeze(dimensionedScalar::getOrDefault(&quot;InitFreeze&quot;, forceProperties, dimless, 0));dimensionedScalar fixbeddepth(dimensionedScalar::getOrDefault(&quot;fixbeddepth&quot;, forceProperties, dimensionSet(0, 1, 0, 0, 0, 0, 0), 0));dimensionedScalar ClipUs(dimensionedScalar::getOrDefault(&quot;ClipUs&quot;, forceProperties, dimless, 0));Switch debugInfo(forceProperties.getOrDefault&lt;Switch&gt;(&quot;debugInfo&quot;, false));Switch spongeLayer(forceProperties.getOrDefault&lt;Switch&gt;(&quot;spongeLayer&quot;, false));dimensionedScalar xSmin(dimensionedScalar::getOrDefault(&quot;xSmin&quot;, forceProperties, dimensionSet(0, 1, 0, 0, 0, 0, 0), 0));dimensionedScalar xSmax(dimensionedScalar::getOrDefault(&quot;xSmax&quot;, forceProperties, dimensionSet(0, 1, 0, 0, 0, 0, 0), 0));Switch writeTau(forceProperties.getOrDefault&lt;Switch&gt;(&quot;writeTau&quot;, false));Info&lt;&lt;&quot;Initializing with specified pressure gradient:&quot;&lt;&lt;gradPOSC.value()&lt;&lt;endl&lt;&lt;endl;OFstream gradPOSCFile(&quot;gradPOSC.txt&quot;);volScalarField Unity(IOobject(&quot;Unity&quot;, runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE), mesh, dimensionedScalar(&quot;one&quot;, dimensionSet(0, 0, 0, 0, 0), 1.0));Info&lt;&lt;&quot;Calculating field U\n&quot;&lt;&lt;endl;volVectorField U(IOobject(&quot;U&quot;, runTime.timeName(), mesh, IOobject::NO_READ, IOobject::AUTO_WRITE), <a href="createPhaseFields_8H.html#ac33a7b79a51e413ebed8432f78866552" class="m-doc">alphas</a>*<a href="createPhaseFields_8H.html#a9d3b982e87c9305ccf350bdd33a4e842" class="m-doc">Us</a>+<a href="createPhaseFields_8H.html#af151b3d60ce31e025a079f1a41e43509" class="m-doc">alphaf</a>*<a href="createPhaseFields_8H.html#a17de586568216011918c2947271aa5c1" class="m-doc">Uf</a>);Info&lt;&lt;&quot;Calculating face flux field phi\n&quot;&lt;&lt;endl;surfaceScalarField phi(IOobject(&quot;phi&quot;, runTime.timeName(), mesh, IOobject::READ_IF_PRESENT, IOobject::AUTO_WRITE), fvc::flux(U));Switch limitTimeStepUr(runTime.controlDict().lookupOrDefault(&quot;limitTimeStepUr&quot;, true));surfaceScalarField phisclip(IOobject(&quot;phisclip&quot;, runTime.timeName(), mesh, IOobject::READ_IF_PRESENT, IOobject::AUTO_WRITE), <a href="createPhaseFields_8H.html#aa7118fd12a9f2ea05bf87709c7c1963a" class="m-doc">phis</a>);volVectorField Usclip(IOobject(&quot;Usclip&quot;, runTime.timeName(), mesh, IOobject::NO_READ, IOobject::AUTO_WRITE), <a href="createPhaseFields_8H.html#a9d3b982e87c9305ccf350bdd33a4e842" class="m-doc">Us</a>);surfaceScalarField <a href="gammaEqn_8H.html#ab975f917204f8744074a41f377f4fbd4" class="m-doc">rhoPhi</a>(IOobject(&quot;rhoPhi&quot;, runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE), fvc::interpolate(<a href="createMixingFields_8H.html#a689fb506eaca42641e7d9797d53ec72c" class="m-doc">rho</a>)*phi);Info&lt;&lt;&quot;Calculating field DDtUs and DDtUf\n&quot;&lt;&lt;endl;volVectorField DDtUs(fvc::ddt(<a href="createPhaseFields_8H.html#a9d3b982e87c9305ccf350bdd33a4e842" class="m-doc">Us</a>)+fvc::div(<a href="createPhaseFields_8H.html#aa7118fd12a9f2ea05bf87709c7c1963a" class="m-doc">phis</a>, <a href="createPhaseFields_8H.html#a9d3b982e87c9305ccf350bdd33a4e842" class="m-doc">Us</a>) - fvc::div(<a href="createPhaseFields_8H.html#aa7118fd12a9f2ea05bf87709c7c1963a" class="m-doc">phis</a>)*<a href="createPhaseFields_8H.html#a9d3b982e87c9305ccf350bdd33a4e842" class="m-doc">Us</a>);volVectorField <a href="DDtU_8H.html#a46975a42e08172e56dfa44260e360dd2" class="m-doc">DDtUf</a>(fvc::ddt(<a href="createPhaseFields_8H.html#a17de586568216011918c2947271aa5c1" class="m-doc">Uf</a>)+fvc::div(<a href="createPhaseFields_8H.html#a5750104929d54bfa7051722015bbaa86" class="m-doc">phif</a>, <a href="createPhaseFields_8H.html#a17de586568216011918c2947271aa5c1" class="m-doc">Uf</a>) - fvc::div(<a href="createPhaseFields_8H.html#a5750104929d54bfa7051722015bbaa86" class="m-doc">phif</a>)*<a href="createPhaseFields_8H.html#a17de586568216011918c2947271aa5c1" class="m-doc">Uf</a>);surfaceScalarField gammaPhi(IOobject(&quot;gammaPhi&quot;, runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE), phi*fvc::interpolate(<a href="createPhaseFields_8H.html#adf1e109d7b0b700e0a2e498c24451574" class="m-doc">gamma</a>));surfaceScalarField alphasPhi(IOobject(&quot;alphasPhi&quot;, runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE), phi*fvc::interpolate(<a href="createPhaseFields_8H.html#ac33a7b79a51e413ebed8432f78866552" class="m-doc">alphas</a>));dimensionedScalar sigmagf(dimensionedScalar::getOrDefault(&quot;sigmagf&quot;, transportProperties, dimensionSet(1, 0, -2, 0, 0, 0, 0), 0.05));dimensionedScalar sigmags(dimensionedScalar::getOrDefault(&quot;sigmags&quot;, transportProperties, dimensionSet(1, 0, -2, 0, 0, 0, 0), 0.04));tmp&lt;surfaceScalarField&gt; <a href="#ac1b13ff36479ad55f0b9ac97b0a9a77e" class="m-doc-self">tgammaPhiCorr0</a>
+            </dt>
+            <dd><span></span></dd>
+          </dl>
+        </section>
+      </div>
+    </div>
+  </div>
+</article></main>
+<div class="m-doc-search" id="search">
+  <a href="#!" onclick="return hideSearch()"></a>
+  <div class="m-container">
+    <div class="m-row">
+      <div class="m-col-m-8 m-push-m-2">
+        <div class="m-doc-search-header m-text m-small">
+          <div><span class="m-label m-default">Tab</span> / <span class="m-label m-default">T</span> to search, <span class="m-label m-default">Esc</span> to close</div>
+          <div id="search-symbolcount">&hellip;</div>
+        </div>
+        <div class="m-doc-search-content">
+          <form>
+            <input type="search" name="q" id="search-input" placeholder="Loading &hellip;" disabled="disabled" autofocus="autofocus" autocomplete="off" spellcheck="false" />
+          </form>
+          <noscript class="m-text m-danger m-text-center">Unlike everything else in the docs, the search functionality <em>requires</em> JavaScript.</noscript>
+          <div id="search-help" class="m-text m-dim m-text-center">
+            <p class="m-noindent">Search for symbols, directories, files, pages, OpenGL, GLSL, Vulkan and OpenAL APIs. You can omit any prefix from the symbol or file path; adding a <code>:</code> or <code>/</code> suffix lists all members of given symbol or directory.</p> <p class="m-noindent">Use <span class="m-label m-dim">&darr;</span> / <span class="m-label m-dim">&uarr;</span> to navigate through the list, <span class="m-label m-dim">Enter</span> to go. <span class="m-label m-dim">Tab</span> autocompletes common prefix, you can copy a link to the result using <span class="m-label m-dim">⌘</span> <span class="m-label m-dim">L</span> while <span class="m-label m-dim">⌘</span> <span class="m-label m-dim">M</span> produces a Markdown link.</p>
+          </div>
+          <div id="search-notfound" class="m-text m-warning m-text-center">Sorry, nothing was found.</div>
+          <ul id="search-results"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="search-v2.js"></script>
+<script src="searchdata-v2.js" async="async"></script>
+<footer><nav>
+  <div class="m-container">
+    <div class="m-row">
+      <div class="m-col-l-10 m-push-l-1">
+        <p>sedInterFoam docs. Part of the <a href="https://github.com/CyrilleBonamy/sedInterFoam">sedInterFoam project</a>, copyright © <a href="mailto:cyrille.bonamy@univ-grenoble-alpes.fr">Cyrille Bonamy</a> and <a href="credits-contributors.html">contributors</a>, 2023&ndash;2026.<br />Generated by <a href="https://doxygen.org/">Doxygen</a> 1.9.3 and <a href="https://mcss.mosra.cz/">m.css</a>. Contact the team via <a href="https://github.com/CyrilleBonamy/sedInterFoam">GitHub</a> or <a href="mailto:cyrille.bonamy@univ-grenoble-alpes.fr">e-mail</a>.</p>
+      </div>
+    </div>
+  </div>
+</nav></footer>
+</body>
+</html>

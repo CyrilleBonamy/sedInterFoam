@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>solver/calcFavreAverage.H file | sedInterFoam Three-phase (air/water/sediment) solver with a free surface</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:400,400i,600,600i%7CSource+Code+Pro:400,400i,600&amp;subset=latin-ext" />
+  <link rel="stylesheet" href="m-dark+documentation.compiled.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#22272e" />
+</head>
+<body>
+<header><nav id="navigation">
+  <div class="m-container">
+    <div class="m-row">
+      <span id="m-navbar-brand" class="m-col-t-8 m-col-m-none m-left-m">
+        <a href="https://github.com/CyrilleBonamy/sedInterFoam">sedInterFoam</a> <span class="m-breadcrumb">|</span> <a href="index.html" class="m-thin">Three-phase (air/water/sediment) solver with a free surface</a>
+      </span>
+      <div class="m-col-t-4 m-hide-m m-text-right m-nopadr">
+        <a href="#search" class="m-doc-search-icon" title="Search" onclick="return showSearch()"><svg style="height: 0.9rem;" viewBox="0 0 16 16">
+          <path id="m-doc-search-icon-path" d="m6 0c-3.31 0-6 2.69-6 6 0 3.31 2.69 6 6 6 1.49 0 2.85-0.541 3.89-1.44-0.0164 0.338 0.147 0.759 0.5 1.15l3.22 3.79c0.552 0.614 1.45 0.665 2 0.115 0.55-0.55 0.499-1.45-0.115-2l-3.79-3.22c-0.392-0.353-0.812-0.515-1.15-0.5 0.895-1.05 1.44-2.41 1.44-3.89 0-3.31-2.69-6-6-6zm0 1.56a4.44 4.44 0 0 1 4.44 4.44 4.44 4.44 0 0 1-4.44 4.44 4.44 4.44 0 0 1-4.44-4.44 4.44 4.44 0 0 1 4.44-4.44z"/>
+        </svg></a>
+        <a id="m-navbar-show" href="#navigation" title="Show navigation"></a>
+        <a id="m-navbar-hide" href="#" title="Hide navigation"></a>
+      </div>
+      <div id="m-navbar-collapse" class="m-col-t-12 m-show-m m-col-m-none m-right-m">
+        <div class="m-row">
+          <ol class="m-col-t-6 m-col-m-none">
+            <li>
+              <a href="pages.html">Pages</a>
+              <ol>
+                <li><a href="index.html">About sedInterFoam</a></li>
+                <li><a href="install.html">Installation</a></li>
+                <li><a href="howtogit.html">How to work with GitHub</a></li>
+                <li><a href="faq.html">Frequently asked questions</a></li>
+                <li><a href="publicationList.html">Publications</a></li>
+              </ol>
+            </li>
+            <li>
+              <a href="pages.html">Tutorials</a>
+              <ol>
+                <li><a href="tutorials_laminar.html">Laminar tutorials</a></li>
+                <li><a href="tutorials_RAS.html">Reynolds-averaged (RAS) tutorials</a></li>
+                <li><a href="tutorials_LES.html">Large-eddy simulation tutorials</a></li>
+                <li><a href="tutorials_DyM.html">Dynamic-mesh tutorials</a></li>
+                <li><a href="inputs.html">Input parameters</a></li>
+              </ol>
+            </li>
+          </ol>
+          <ol class="m-col-t-6 m-col-m-none" start="3">
+            <li>
+              <a href="governingEq.html">Governing equations</a>
+              <ol>
+                <li><a href="governingEq.html">Governing equations</a></li>
+                <li><a href="algoSedInterFoam.html">Solution algorithm</a></li>
+              </ol>
+            </li>
+            <li><a href="annotated.html">Classes</a></li>
+            <li><a href="files.html">Files</a></li>
+            <li class="m-show-m"><a href="#search" class="m-doc-search-icon" title="Search" onclick="return showSearch()"><svg style="height: 0.9rem;" viewBox="0 0 16 16">
+              <use href="#m-doc-search-icon-path" />
+            </svg></a></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav></header>
+<main><article>
+  <div class="m-container m-container-inflatable">
+    <div class="m-row">
+      <div class="m-col-l-10 m-push-l-1">
+        <h1>
+          <span class="m-breadcrumb"><a href="dir_3d09adf0dd1004472234d9d9738f22d7.html">solver</a>/</span>calcFavreAverage.H <span class="m-thin">file</span>
+        </h1>
+        <p><span></span></p>
+        <nav class="m-block m-default">
+          <h3>Contents</h3>
+          <ul>
+            <li>
+              Reference
+              <ul>
+                <li><a href="#func-members">Functions</a></li>
+                <li><a href="#var-members">Variables</a></li>
+              </ul>
+            </li>
+          </ul>
+        </nav>
+        <section id="func-members">
+          <h2><a href="#func-members">Functions</a></h2>
+          <dl class="m-doc">
+            <dt id="a53a8b0e725d8db79e9b885026fd8513c">
+              <span class="m-doc-wrap-bumper">auto <a href="#a53a8b0e725d8db79e9b885026fd8513c" class="m-doc-self">zeroo</a>(</span><span class="m-doc-wrap">&quot;zeroo&quot;,
+              dimensionSet(0, 2, -2, 0, 0, 0, 0),
+              scalar(0.0)) -&gt; dimensionedScalar</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="aab882996b28b563ab9a77bf09c77c982">
+              <span class="m-doc-wrap-bumper"><a href="#aab882996b28b563ab9a77bf09c77c982" class="m-doc-self">if</a>(</span><span class="m-doc-wrap">runTime. outputTime())</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a9d0477335e48912ac575a7bd01ac2318">
+              <span class="m-doc-wrap-bumper"><a href="#a9d0477335e48912ac575a7bd01ac2318" class="m-doc-self">if</a>(</span><span class="m-doc-wrap"><a href="createFavreAveraging_8H.html#a4725878cafec60ae56065be905c5bcc0" class="m-doc">TKEBudgetLES</a>)</span>
+            </dt>
+            <dd><span></span></dd>
+          </dl>
+        </section>
+        <section id="var-members">
+          <h2><a href="#var-members">Variables</a></h2>
+          <dl class="m-doc">
+            <dt id="ae23e535e901f0d5ef2afc39f7643305d">
+               <a href="#ae23e535e901f0d5ef2afc39f7643305d" class="m-doc-self">alphawUwMean</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a68a317832ef2ee10516d40acdd4157c2">
+               <a href="#a68a317832ef2ee10516d40acdd4157c2" class="m-doc-self">alphasUsMean</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="ac5567979a690403622baabe779e4eaf4">
+               <a href="#ac5567979a690403622baabe779e4eaf4" class="m-doc-self">alpha_sMean</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a60c230241258a340baae42b5a6942713">
+               <a href="#a60c230241258a340baae42b5a6942713" class="m-doc-self">pMeanF</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="aeec6b73b0b4e8b3a932d456c0dd9d469">
+               <a href="#aeec6b73b0b4e8b3a932d456c0dd9d469" class="m-doc-self">UwMeanF</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="ae09576ff80993d4462da5ff40718b190">
+               <a href="#ae09576ff80993d4462da5ff40718b190" class="m-doc-self">UsMeanF</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a2781df478c69e63daec9c4c981fa3eaa">
+               <a href="#a2781df478c69e63daec9c4c981fa3eaa" class="m-doc-self">UwPrimeF</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="adfe09fc47daef5a818cdd9e7c271c184">
+               <a href="#adfe09fc47daef5a818cdd9e7c271c184" class="m-doc-self">UsPrimeF</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a93545711f66c3c04a544b1d112dbaddb">
+               <a href="#a93545711f66c3c04a544b1d112dbaddb" class="m-doc-self">pPrimeF</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a9150c2e0959863441fccbbc4a1504535">
+              volScalarField <a href="#a9150c2e0959863441fccbbc4a1504535" class="m-doc-self">UwPrimeFx</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a9219bd816cd974734d23f80677d83f87">
+              volScalarField <a href="#a9219bd816cd974734d23f80677d83f87" class="m-doc-self">UwPrimeFy</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="aa1524b52efe11d3bc653d69850c41b09">
+               <a href="#aa1524b52efe11d3bc653d69850c41b09" class="m-doc-self">RS2</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a3caef31c54215731fc81e9b5f2904f1f">
+               <a href="#a3caef31c54215731fc81e9b5f2904f1f" class="m-doc-self">RS4</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="adc71a48de8f9a1247cabbff8218c720d">
+               <a href="#adc71a48de8f9a1247cabbff8218c720d" class="m-doc-self">RS2Mean</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a2fa1071669cf4a4de996f3100a40f1bf">
+               <a href="#a2fa1071669cf4a4de996f3100a40f1bf" class="m-doc-self">RS4Mean</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a3e371690b2041dcf1974002505d90859">
+               <a href="#a3e371690b2041dcf1974002505d90859" class="m-doc-self">alphawSqrUwMean</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a85c7ef746131a772ef8ee24fa4ac88ce">
+               <a href="#a85c7ef746131a772ef8ee24fa4ac88ce" class="m-doc-self">alphasSqrUsMean</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="af35f0e2023cd008840a5294d53a9001d">
+               <a href="#af35f0e2023cd008840a5294d53a9001d" class="m-doc-self">UwPrime2MeanF</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="aed9434e38d7da0cdae0cd64227aad5f6">
+               <a href="#aed9434e38d7da0cdae0cd64227aad5f6" class="m-doc-self">UsPrime2MeanF</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a5ea5e64218af1e20611d7bc147c59c8e">
+               <a href="#a5ea5e64218af1e20611d7bc147c59c8e" class="m-doc-self">avCount</a>
+            </dt>
+            <dd><span></span></dd>
+          </dl>
+        </section>
+      </div>
+    </div>
+  </div>
+</article></main>
+<div class="m-doc-search" id="search">
+  <a href="#!" onclick="return hideSearch()"></a>
+  <div class="m-container">
+    <div class="m-row">
+      <div class="m-col-m-8 m-push-m-2">
+        <div class="m-doc-search-header m-text m-small">
+          <div><span class="m-label m-default">Tab</span> / <span class="m-label m-default">T</span> to search, <span class="m-label m-default">Esc</span> to close</div>
+          <div id="search-symbolcount">&hellip;</div>
+        </div>
+        <div class="m-doc-search-content">
+          <form>
+            <input type="search" name="q" id="search-input" placeholder="Loading &hellip;" disabled="disabled" autofocus="autofocus" autocomplete="off" spellcheck="false" />
+          </form>
+          <noscript class="m-text m-danger m-text-center">Unlike everything else in the docs, the search functionality <em>requires</em> JavaScript.</noscript>
+          <div id="search-help" class="m-text m-dim m-text-center">
+            <p class="m-noindent">Search for symbols, directories, files, pages, OpenGL, GLSL, Vulkan and OpenAL APIs. You can omit any prefix from the symbol or file path; adding a <code>:</code> or <code>/</code> suffix lists all members of given symbol or directory.</p> <p class="m-noindent">Use <span class="m-label m-dim">&darr;</span> / <span class="m-label m-dim">&uarr;</span> to navigate through the list, <span class="m-label m-dim">Enter</span> to go. <span class="m-label m-dim">Tab</span> autocompletes common prefix, you can copy a link to the result using <span class="m-label m-dim">⌘</span> <span class="m-label m-dim">L</span> while <span class="m-label m-dim">⌘</span> <span class="m-label m-dim">M</span> produces a Markdown link.</p>
+          </div>
+          <div id="search-notfound" class="m-text m-warning m-text-center">Sorry, nothing was found.</div>
+          <ul id="search-results"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="search-v2.js"></script>
+<script src="searchdata-v2.js" async="async"></script>
+<footer><nav>
+  <div class="m-container">
+    <div class="m-row">
+      <div class="m-col-l-10 m-push-l-1">
+        <p>sedInterFoam docs. Part of the <a href="https://github.com/CyrilleBonamy/sedInterFoam">sedInterFoam project</a>, copyright © <a href="mailto:cyrille.bonamy@univ-grenoble-alpes.fr">Cyrille Bonamy</a> and <a href="credits-contributors.html">contributors</a>, 2023&ndash;2026.<br />Generated by <a href="https://doxygen.org/">Doxygen</a> 1.9.3 and <a href="https://mcss.mosra.cz/">m.css</a>. Contact the team via <a href="https://github.com/CyrilleBonamy/sedInterFoam">GitHub</a> or <a href="mailto:cyrille.bonamy@univ-grenoble-alpes.fr">e-mail</a>.</p>
+      </div>
+    </div>
+  </div>
+</nav></footer>
+</body>
+</html>

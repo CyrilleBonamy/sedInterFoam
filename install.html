@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Installation | sedInterFoam Three-phase (air/water/sediment) solver with a free surface</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:400,400i,600,600i%7CSource+Code+Pro:400,400i,600&amp;subset=latin-ext" />
+  <link rel="stylesheet" href="m-dark+documentation.compiled.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#22272e" />
+</head>
+<body>
+<header><nav id="navigation">
+  <div class="m-container">
+    <div class="m-row">
+      <span id="m-navbar-brand" class="m-col-t-8 m-col-m-none m-left-m">
+        <a href="https://github.com/CyrilleBonamy/sedInterFoam">sedInterFoam</a> <span class="m-breadcrumb">|</span> <a href="index.html" class="m-thin">Three-phase (air/water/sediment) solver with a free surface</a>
+      </span>
+      <div class="m-col-t-4 m-hide-m m-text-right m-nopadr">
+        <a href="#search" class="m-doc-search-icon" title="Search" onclick="return showSearch()"><svg style="height: 0.9rem;" viewBox="0 0 16 16">
+          <path id="m-doc-search-icon-path" d="m6 0c-3.31 0-6 2.69-6 6 0 3.31 2.69 6 6 6 1.49 0 2.85-0.541 3.89-1.44-0.0164 0.338 0.147 0.759 0.5 1.15l3.22 3.79c0.552 0.614 1.45 0.665 2 0.115 0.55-0.55 0.499-1.45-0.115-2l-3.79-3.22c-0.392-0.353-0.812-0.515-1.15-0.5 0.895-1.05 1.44-2.41 1.44-3.89 0-3.31-2.69-6-6-6zm0 1.56a4.44 4.44 0 0 1 4.44 4.44 4.44 4.44 0 0 1-4.44 4.44 4.44 4.44 0 0 1-4.44-4.44 4.44 4.44 0 0 1 4.44-4.44z"/>
+        </svg></a>
+        <a id="m-navbar-show" href="#navigation" title="Show navigation"></a>
+        <a id="m-navbar-hide" href="#" title="Hide navigation"></a>
+      </div>
+      <div id="m-navbar-collapse" class="m-col-t-12 m-show-m m-col-m-none m-right-m">
+        <div class="m-row">
+          <ol class="m-col-t-6 m-col-m-none">
+            <li>
+              <a href="pages.html">Pages</a>
+              <ol>
+                <li><a href="index.html">About sedInterFoam</a></li>
+                <li><a href="install.html" id="m-navbar-current">Installation</a></li>
+                <li><a href="howtogit.html">How to work with GitHub</a></li>
+                <li><a href="faq.html">Frequently asked questions</a></li>
+                <li><a href="publicationList.html">Publications</a></li>
+              </ol>
+            </li>
+            <li>
+              <a href="pages.html">Tutorials</a>
+              <ol>
+                <li><a href="tutorials_laminar.html">Laminar tutorials</a></li>
+                <li><a href="tutorials_RAS.html">Reynolds-averaged (RAS) tutorials</a></li>
+                <li><a href="tutorials_LES.html">Large-eddy simulation tutorials</a></li>
+                <li><a href="tutorials_DyM.html">Dynamic-mesh tutorials</a></li>
+                <li><a href="inputs.html">Input parameters</a></li>
+              </ol>
+            </li>
+          </ol>
+          <ol class="m-col-t-6 m-col-m-none" start="3">
+            <li>
+              <a href="governingEq.html">Governing equations</a>
+              <ol>
+                <li><a href="governingEq.html">Governing equations</a></li>
+                <li><a href="algoSedInterFoam.html">Solution algorithm</a></li>
+              </ol>
+            </li>
+            <li><a href="annotated.html">Classes</a></li>
+            <li><a href="files.html">Files</a></li>
+            <li class="m-show-m"><a href="#search" class="m-doc-search-icon" title="Search" onclick="return showSearch()"><svg style="height: 0.9rem;" viewBox="0 0 16 16">
+              <use href="#m-doc-search-icon-path" />
+            </svg></a></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav></header>
+<main><article>
+  <div class="m-container m-container-inflatable">
+    <div class="m-row">
+      <div class="m-col-l-10 m-push-l-1">
+        <h1>
+          Installation
+        </h1>
+        <p>How to install sedInterFoam.</p>
+        <nav class="m-block m-default">
+          <h3>Contents</h3>
+          <ul>
+            <li><a href="#install_prereq">Prerequisites</a></li>
+            <li><a href="#install_src">Compiling from source</a></li>
+            <li><a href="#install_check">Checking the installation</a></li>
+            <li><a href="#install_docker">Docker and continuous integration</a></li>
+            <li><a href="#install_doc">Building this manual</a></li>
+            <li><a href="#install_trouble">Troubleshooting</a></li>
+          </ul>
+        </nav>
+<section id="install_prereq"><h2><a href="#install_prereq">Prerequisites</a></h2><p><strong>OpenFOAM.</strong> sedInterFoam is developed for the ESI version of OpenFOAM (<a href="https://openfoam.com">openfoam.com</a>). The current version targets <strong>v2606</strong>; the continuous integration builds it with the <code>opencfd/openfoam-dev:2512</code> image, which is the most recent image published when the CI was written. The OpenFOAM Foundation versions (openfoam.org, versions 7 to 12) are <strong>not</strong> supported: the source uses the ESI API (<code>getOrDefault</code>, <code>get</code>, the <code>sedIncompressibleTurbulenceModel</code> template, the <code>dynamicFvMesh</code> library...).</p><p><strong>waves2Foam</strong> (optional at compile time). The wave generation and the relaxation zones come from the <a href="https://github.com/sedfoam/waves2foam">waves2Foam</a> toolbox. It is only needed by the three wave tutorials and only when the environment of waves2Foam is sourced at compile time; without it the solver still builds and runs, the wave features being compiled out (see the <code>WITH_WAVES2FOAM</code> switch in <code>solver/Make/options</code>).</p><p>waves2Foam in turn requires the <a href="https://www.gnu.org/software/gsl/">GNU Scientific Library</a>.</p><p><strong>swak4Foam</strong> (optional). Only the three wave tutorials use <code>funkySetFields</code>, which belongs to <a href="https://sourceforge.net/p/openfoam-extend/swak4Foam/">swak4Foam</a>.</p><p><strong>Python</strong> (optional). The post-processing scripts of the tutorials use <a href="https://github.com/fluiddyn/fluidfoam">fluidfoam</a> and <code>numpy</code> (2.0 or later for <code>numpy.trapezoid</code>):</p><pre>pip3 install &quot;fluidfoam@git+https://github.com/fluiddyn/fluidfoam&quot;
+</pre><p><strong>Code style.</strong> <code>foamStyleCheck</code> is a git submodule used by the CI to check the style of the C++ sources (vera++). It is only needed when contributing code; clone the repository with <code>&ndash;recurse-submodules</code> or run <code>git submodule update &ndash;init &ndash;recursive</code> afterwards.</p></section><section id="install_src"><h2><a href="#install_src">Compiling from source</a></h2><ol><li><p>Clone the repository, with the submodules:</p><pre>git clone --recurse-submodules https://github.com/CyrilleBonamy/sedInterFoam.git
+cd sedInterFoam
+</pre></li><li><p>Load the OpenFOAM environment, and optionally the waves2Foam one:</p><pre>source $WM_PROJECT_DIR/etc/bashrc          # OpenFOAM v2606
+source /path/to/waves2foam/bin/bashrc      # optional, adds -DWITH_WAVES2FOAM
+</pre></li><li><p>Compile:</p><pre>./Allwclean
+./Allwmake
+</pre></li></ol><p>The build produces, in <code>$FOAM_USER_APPBIN</code> and <code>$FOAM_USER_LIBBIN</code> (or in the directory given by <code>FOAM_MODULE_PREFIX</code> when <code>Allwmake -prefix=...</code> is used):</p><table class="m-table"><tbody><tr><td><code>sedInterFoam</code></td><td>the solver</td></tr><tr><td><code>libtwoPhaseInterTurbulenceModels.so</code></td><td>the two-phase RANS/LES models (k-epsilon, k-omega, mixing length, dynamic Lagrangian and Smagorinsky)</td></tr><tr><td><code>libtwoPhaseModel.so</code>, <code>libEulerianInterfacialSedInterModels.so</code>, <code>libEulerianPpSedInterModels.so</code></td><td>phases, drag models, contact-pressure models</td></tr><tr><td><code>libkineticTheorySedInterModel.so</code>, <code>libgranularRheologySedInterModel.so</code></td><td>granular stress closures</td></tr></tbody></table><p>The top-level <code>Allwmake</code> calls <code>TurbulenceModels/Allwmake</code> and <code>solver/Allwmake</code>; the latter reads the OpenFOAM API number with <code>wmake -version</code> and exports it as <code>OF_VERSION</code> (passed to the code as <code>-DOFVERSION</code>, informational only).</p></section><section id="install_check"><h2><a href="#install_check">Checking the installation</a></h2><p>Run the smallest tutorial, in serial:</p><pre>cd tutorials/laminar/damBreak
+cp -f system/controlDict_CI system/controlDict
+./Allclean &amp;&amp; ./Allrun
+tail -5 log.sedInterFoam        # must end with &quot;End&quot;
+</pre><p>The seven CI cases are listed in <a href="tutorials_laminar.html" class="m-doc">Laminar tutorials</a>, <a href="tutorials_RAS.html" class="m-doc">Reynolds-averaged (RAS) tutorials</a> and <a href="tutorials_DyM.html" class="m-doc">Dynamic-mesh tutorials</a>; they can all be run at once with</p><pre>python3 tutorials/Py/runAlltutorials.py --action run
+python3 tutorials/Py/runAlltutorials.py --action check
+</pre></section><section id="install_docker"><h2><a href="#install_docker">Docker and continuous integration</a></h2><p>No official sedInterFoam image is published. The CI (<code>.github/workflows/build.yml</code>) uses the <code>opencfd/openfoam-dev:2512</code> container, installs <code>libgsl-dev</code> and clones waves2Foam before building, which is a known-good recipe for a reproducible environment:</p><pre>docker run -it --rm -v $PWD:/src opencfd/openfoam-dev:2512
+# inside the container
+apt-get update &amp;&amp; apt-get install -y git libgsl-dev gsl-bin
+cd /tmp &amp;&amp; git clone https://github.com/sedfoam/waves2foam
+cd waves2foam &amp;&amp; source /openfoam/bash.rc &amp;&amp; ./Allwmake
+cd /src &amp;&amp; source /tmp/waves2foam/bin/bashrc &amp;&amp; ./Allwmake
+</pre><p>The CI matrix builds the solver once, uploads <code>$FOAM_USER_DIR</code> as an artefact, and then runs the seven CI cases in parallel jobs, each of them in a fresh container. A style job (<code>foamStyleCheck/checkStyle</code>) and a <code>pep8</code> job on <code>tutorials/Py</code> complete the matrix.</p></section><section id="install_doc"><h2><a href="#install_doc">Building this manual</a></h2><p>The sources of the manual are the <code>.doc</code> files of the <code>doc/</code> directory. They are written for Doxygen (<code>\page</code>, <code>\section</code>, <code>\ref</code>...) and converted to static HTML by <a href="https://mcss.mosra.cz/">m.css</a>. The C++ part of the manual (classes, models, dictionaries) is extracted from the sources by Doxygen itself, so the comments of the code and the manual are always in sync. Most of the solver files carry no Doxygen comment at all: their pages (navigation bar <strong>Files</strong> and <strong>Classes</strong>) are generated anyway, because <code>conf.py</code> sets <code>SHOW_UNDOCUMENTED&nbsp;=&nbsp;True</code>. Without it m.css silently drops every compound that has neither a brief nor a detailed description, the pages of the source files are not written, and each <code>\ref</code> of the manual to a <code>.H</code> or <code>.C</code> file becomes a dead link.</p><table class="m-table"><thead><tr><th>File</th><th>Role</th></tr></thead><tbody><tr><td><code>Doxyfile</code></td><td>Doxygen configuration: input files, project name, HTML layout, extra CSS. Also used alone (<code>doxygen Doxyfile</code>) to produce the plain Doxygen HTML.</td></tr><tr><td><code>Doxyfile-mcss</code></td><td>overlay that switches Doxygen to XML output, the input of m.css</td></tr><tr><td><code>conf.py</code></td><td>m.css configuration: title, navigation bars, stylesheets, footer</td></tr><tr><td><code>Allwmake</code></td><td>build script: clones m.css, runs <code>doxygen.py</code> and leaves the result in <code>mcssout/html/</code></td></tr></tbody></table><p>Build it with</p><pre>cd doc
+./Allwmake
+# open mcssout/html/index.html
+</pre><p>The requirements are</p><ul><li><code>doxygen</code> 1.9.3: m.css is developed and tested against that release, and the <code>Generate_Doc</code> workflow pins it. Newer releases change the XML that <code>doxygen.py</code> reads and can make the build fail;</li><li><code>python3</code> with <code>jinja2</code> and <code>Pygments</code> (<code>Allwmake</code> installs them with <code>pip</code> if they are missing);</li><li>a working LaTeX installation and <code>dvisvgm</code>: m.css renders every equation of the manual to an SVG at build time. This is the most common failure: the build stops with a <code>subprocess.CalledProcessError</code> whose <code>latex</code> log names the offending formula. A minimal Debian installation is <code>texlive-latex-base</code> plus the packages used by the preamble of m.css (<code>texlive-latex-recommended</code>, <code>texlive-fonts-recommended</code> and <code>texlive-fonts-extra</code> for the NewTX fonts);</li><li>network access on the first build, to clone <a href="https://github.com/mosra/m.css">m.css</a> into <code>doc/m.css</code> (reused afterwards);</li><li>waves2Foam is <strong>not</strong> needed: if its environment is not sourced, the wave features are simply not documented.</li></ul><p>The manual is also built and published automatically. The <code>Generate_Doc</code> workflow (<code>.github/workflows/doc.yml</code>) runs <code>doc/Allwmake</code> on every push to <code>develop</code> and deploys <code>doc/mcssout/html</code> to the <code>gh-pages</code> branch, which GitHub Pages serves at <a href="https://cyrillebonamy.github.io/sedInterFoam/">cyrillebonamy.github.io/<wbr />sedInterFoam</a>. It installs <code>graphviz</code>, <code>dvisvgm</code>, the LaTeX packages listed above and <code>doxygen</code> 1.9.3 in the same <code>opencfd/openfoam-dev:2512</code> container as the test CI, and it fails if one of the pages of the manual or of the solver sources is missing, if a formula is left unrendered, if too few equations were rendered, or if a link of the manual points to a page that was not generated.</p><p><code>m.css/</code> and <code>mcssout/</code> are build artefacts and are ignored by git; only the <code>.doc</code> files, the two Doxyfiles and <code>conf.py</code> are committed. When a new page is added, add its <code>.doc</code> file to the <code>INPUT</code> list of <code>Doxyfile</code>, and add the page to <code>LINKS_NAVBAR1</code> or <code>LINKS_NAVBAR2</code> of <code>conf.py</code>.</p></section><section id="install_trouble"><h2><a href="#install_trouble">Troubleshooting</a></h2><ul><li><strong>&quot;unknown type name ...&quot; or missing <code>getOrDefault</code></strong>: an OpenFOAM Foundation version is loaded. Use an ESI release (v2xxx).</li><li><strong>The wave tutorials fail with &quot;cannot find file waveProperties&quot;</strong>: the solver was built with waves2Foam, so it reads <code>constant/waveProperties</code> unconditionally. The file must exist even for cases without waves (an empty <code>relaxationNames ();</code> is enough). Alternatively rebuild without sourcing the waves2Foam environment.</li><li><strong><code>funkySetFields: command not found</code></strong>: swak4Foam is not installed; only the three wave tutorials need it.</li><li><strong>&quot;cannot find file .../processor0/constant/motionDiffusivity&quot;</strong> in parallel: a <em>field</em> is stored in <code>constant/</code> and <code>decomposePar</code> was called without <code>-constant</code>. See <a href="tutorials_laminar.html#parallel_constant" class="m-doc">Running in parallel</a>.</li></ul>Go to the <a href="governingEq.html">next</a> section or return to the
+<a href="index.html">index</a>.</section>
+      </div>
+    </div>
+  </div>
+</article></main>
+<div class="m-doc-search" id="search">
+  <a href="#!" onclick="return hideSearch()"></a>
+  <div class="m-container">
+    <div class="m-row">
+      <div class="m-col-m-8 m-push-m-2">
+        <div class="m-doc-search-header m-text m-small">
+          <div><span class="m-label m-default">Tab</span> / <span class="m-label m-default">T</span> to search, <span class="m-label m-default">Esc</span> to close</div>
+          <div id="search-symbolcount">&hellip;</div>
+        </div>
+        <div class="m-doc-search-content">
+          <form>
+            <input type="search" name="q" id="search-input" placeholder="Loading &hellip;" disabled="disabled" autofocus="autofocus" autocomplete="off" spellcheck="false" />
+          </form>
+          <noscript class="m-text m-danger m-text-center">Unlike everything else in the docs, the search functionality <em>requires</em> JavaScript.</noscript>
+          <div id="search-help" class="m-text m-dim m-text-center">
+            <p class="m-noindent">Search for symbols, directories, files, pages, OpenGL, GLSL, Vulkan and OpenAL APIs. You can omit any prefix from the symbol or file path; adding a <code>:</code> or <code>/</code> suffix lists all members of given symbol or directory.</p> <p class="m-noindent">Use <span class="m-label m-dim">&darr;</span> / <span class="m-label m-dim">&uarr;</span> to navigate through the list, <span class="m-label m-dim">Enter</span> to go. <span class="m-label m-dim">Tab</span> autocompletes common prefix, you can copy a link to the result using <span class="m-label m-dim">⌘</span> <span class="m-label m-dim">L</span> while <span class="m-label m-dim">⌘</span> <span class="m-label m-dim">M</span> produces a Markdown link.</p>
+          </div>
+          <div id="search-notfound" class="m-text m-warning m-text-center">Sorry, nothing was found.</div>
+          <ul id="search-results"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="search-v2.js"></script>
+<script src="searchdata-v2.js" async="async"></script>
+<footer><nav>
+  <div class="m-container">
+    <div class="m-row">
+      <div class="m-col-l-10 m-push-l-1">
+        <p>sedInterFoam docs. Part of the <a href="https://github.com/CyrilleBonamy/sedInterFoam">sedInterFoam project</a>, copyright © <a href="mailto:cyrille.bonamy@univ-grenoble-alpes.fr">Cyrille Bonamy</a> and <a href="credits-contributors.html">contributors</a>, 2023&ndash;2026.<br />Generated by <a href="https://doxygen.org/">Doxygen</a> 1.9.3 and <a href="https://mcss.mosra.cz/">m.css</a>. Contact the team via <a href="https://github.com/CyrilleBonamy/sedInterFoam">GitHub</a> or <a href="mailto:cyrille.bonamy@univ-grenoble-alpes.fr">e-mail</a>.</p>
+      </div>
+    </div>
+  </div>
+</nav></footer>
+</body>
+</html>

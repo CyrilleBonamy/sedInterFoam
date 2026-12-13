@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>solver/pU/UEqns.H file | sedInterFoam Three-phase (air/water/sediment) solver with a free surface</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:400,400i,600,600i%7CSource+Code+Pro:400,400i,600&amp;subset=latin-ext" />
+  <link rel="stylesheet" href="m-dark+documentation.compiled.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#22272e" />
+</head>
+<body>
+<header><nav id="navigation">
+  <div class="m-container">
+    <div class="m-row">
+      <span id="m-navbar-brand" class="m-col-t-8 m-col-m-none m-left-m">
+        <a href="https://github.com/CyrilleBonamy/sedInterFoam">sedInterFoam</a> <span class="m-breadcrumb">|</span> <a href="index.html" class="m-thin">Three-phase (air/water/sediment) solver with a free surface</a>
+      </span>
+      <div class="m-col-t-4 m-hide-m m-text-right m-nopadr">
+        <a href="#search" class="m-doc-search-icon" title="Search" onclick="return showSearch()"><svg style="height: 0.9rem;" viewBox="0 0 16 16">
+          <path id="m-doc-search-icon-path" d="m6 0c-3.31 0-6 2.69-6 6 0 3.31 2.69 6 6 6 1.49 0 2.85-0.541 3.89-1.44-0.0164 0.338 0.147 0.759 0.5 1.15l3.22 3.79c0.552 0.614 1.45 0.665 2 0.115 0.55-0.55 0.499-1.45-0.115-2l-3.79-3.22c-0.392-0.353-0.812-0.515-1.15-0.5 0.895-1.05 1.44-2.41 1.44-3.89 0-3.31-2.69-6-6-6zm0 1.56a4.44 4.44 0 0 1 4.44 4.44 4.44 4.44 0 0 1-4.44 4.44 4.44 4.44 0 0 1-4.44-4.44 4.44 4.44 0 0 1 4.44-4.44z"/>
+        </svg></a>
+        <a id="m-navbar-show" href="#navigation" title="Show navigation"></a>
+        <a id="m-navbar-hide" href="#" title="Hide navigation"></a>
+      </div>
+      <div id="m-navbar-collapse" class="m-col-t-12 m-show-m m-col-m-none m-right-m">
+        <div class="m-row">
+          <ol class="m-col-t-6 m-col-m-none">
+            <li>
+              <a href="pages.html">Pages</a>
+              <ol>
+                <li><a href="index.html">About sedInterFoam</a></li>
+                <li><a href="install.html">Installation</a></li>
+                <li><a href="howtogit.html">How to work with GitHub</a></li>
+                <li><a href="faq.html">Frequently asked questions</a></li>
+                <li><a href="publicationList.html">Publications</a></li>
+              </ol>
+            </li>
+            <li>
+              <a href="pages.html">Tutorials</a>
+              <ol>
+                <li><a href="tutorials_laminar.html">Laminar tutorials</a></li>
+                <li><a href="tutorials_RAS.html">Reynolds-averaged (RAS) tutorials</a></li>
+                <li><a href="tutorials_LES.html">Large-eddy simulation tutorials</a></li>
+                <li><a href="tutorials_DyM.html">Dynamic-mesh tutorials</a></li>
+                <li><a href="inputs.html">Input parameters</a></li>
+              </ol>
+            </li>
+          </ol>
+          <ol class="m-col-t-6 m-col-m-none" start="3">
+            <li>
+              <a href="governingEq.html">Governing equations</a>
+              <ol>
+                <li><a href="governingEq.html">Governing equations</a></li>
+                <li><a href="algoSedInterFoam.html">Solution algorithm</a></li>
+              </ol>
+            </li>
+            <li><a href="annotated.html">Classes</a></li>
+            <li><a href="files.html">Files</a></li>
+            <li class="m-show-m"><a href="#search" class="m-doc-search-icon" title="Search" onclick="return showSearch()"><svg style="height: 0.9rem;" viewBox="0 0 16 16">
+              <use href="#m-doc-search-icon-path" />
+            </svg></a></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav></header>
+<main><article>
+  <div class="m-container m-container-inflatable">
+    <div class="m-row">
+      <div class="m-col-l-10 m-push-l-1">
+        <h1>
+          <span class="m-breadcrumb"><a href="dir_3d09adf0dd1004472234d9d9738f22d7.html">solver</a>/</span><span class="m-breadcrumb"><a href="dir_156b55d202e94f5d5116f839190dfb1d.html">pU</a>/</span>UEqns.H <span class="m-thin">file</span>
+        </h1>
+        <p><span></span></p>
+        <nav class="m-block m-default">
+          <h3>Contents</h3>
+          <ul>
+            <li>
+              Reference
+              <ul>
+                <li><a href="#func-members">Functions</a></li>
+                <li><a href="#var-members">Variables</a></li>
+              </ul>
+            </li>
+          </ul>
+        </nav>
+        <section id="func-members">
+          <h2><a href="#func-members">Functions</a></h2>
+          <dl class="m-doc">
+            <dt id="a970c26c71a3a43cb8fd570cbe1787034">
+              <span class="m-doc-wrap-bumper">auto <a href="#a970c26c71a3a43cb8fd570cbe1787034" class="m-doc-self">pi</a>(</span><span class="m-doc-wrap">constant::mathematical::pi) -&gt; scalar</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a4ecbe507f902f90c7b123988bc07df57">
+              <span class="m-doc-wrap-bumper">auto <a href="#a4ecbe507f902f90c7b123988bc07df57" class="m-doc-self">rhoff</a>(</span><span class="m-doc-wrap">fvc::interpolate(<a href="createMixingFields_8H.html#aa23fd19e071a40a934cc91a1577ebf0b" class="m-doc">rhof</a>)) -&gt; surfaceScalarField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a162f7632c1525ee91dc6c642e09b1f86">
+              <span class="m-doc-wrap-bumper"><a href="#a162f7632c1525ee91dc6c642e09b1f86" class="m-doc-self">if</a>(</span><span class="m-doc-wrap"><a href="createTwoPhaseTurbulence_8H.html#a41376459d307890a4dddeec0dcb70d9e" class="m-doc">SUSaniso</a>)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a8a45a41dadf00af34634d3378a84ef13">
+              <span class="m-doc-wrap-bumper">auto <a href="#a8a45a41dadf00af34634d3378a84ef13" class="m-doc-self">nuFrsExp</a>(</span><span class="m-doc-wrap"><a href="callGranularStress_8H.html#ae9aae0fc968d99acfbefe031cc1ae28f" class="m-doc">nuFrs</a>) -&gt; volScalarField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a411bd7b09ffb0e1675a9eb026224b69e">
+              <span class="m-doc-wrap-bumper">auto <a href="#a411bd7b09ffb0e1675a9eb026224b69e" class="m-doc-self">min</a>(</span><span class="m-doc-wrap">nuMaxExp) -&gt; <a href="#a8a45a41dadf00af34634d3378a84ef13" class="m-doc">nuFrsExp</a></span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="ac2ee3a5ce5c26dc4c2068a943e51b036">
+              <span class="m-doc-wrap-bumper">auto <a href="#ac2ee3a5ce5c26dc4c2068a943e51b036" class="m-doc-self">correctBoundaryConditions</a>(</span><span class="m-doc-wrap">) -&gt; <a href="#a8a45a41dadf00af34634d3378a84ef13" class="m-doc">nuFrsExp</a></span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a28be455e59483ad9b97f170f9e3b908e">
+              <span class="m-doc-wrap-bumper">auto <a href="#a28be455e59483ad9b97f170f9e3b908e" class="m-doc-self">Rcs</a>(</span><span class="m-doc-wrap">&quot;Rcs&quot;,
+              ((2.0/3.0)*I)*((<a href="callGranularStress_8H.html#a26e3f805675ebb3240c812214ea22bba" class="m-doc">nuEffs</a>+<a href="#a8a45a41dadf00af34634d3378a84ef13" class="m-doc">nuFrsExp</a>/(<a href="createPhaseFields_8H.html#ac33a7b79a51e413ebed8432f78866552" class="m-doc">alphas</a>+alphasSmall))*tr(<a href="callGranularStress_8H.html#a39945ad2a19b45a45942837dcdf94ea7" class="m-doc">gradUsT</a>)+spherSigmaSGSs) -(<a href="callGranularStress_8H.html#a26e3f805675ebb3240c812214ea22bba" class="m-doc">nuEffs</a>+<a href="#a8a45a41dadf00af34634d3378a84ef13" class="m-doc">nuFrsExp</a>/(<a href="createPhaseFields_8H.html#ac33a7b79a51e413ebed8432f78866552" class="m-doc">alphas</a>+alphasSmall))* gradUsT) -&gt; volTensorField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a5e7d74a563e415bf77b9aaab9a474006">
+              <span class="m-doc-wrap-bumper">auto <a href="#a5e7d74a563e415bf77b9aaab9a474006" class="m-doc-self">phiRs</a>(</span><span class="m-doc-wrap">- fvc::interpolatenuEffs) *mesh.magSf() *(fvc::snGrad(alphas))/fvc::interpolate(alphas+alphasSmall) -&gt; surfaceScalarField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a848457b5b2d5381623d4a8587624e175">
+              <span class="m-doc-wrap-bumper">auto <a href="#a848457b5b2d5381623d4a8587624e175" class="m-doc-self">UsEqn</a>(</span><span class="m-doc-wrap">(scalar(1.0)+Cvm*<a href="createMixingFields_8H.html#aa23fd19e071a40a934cc91a1577ebf0b" class="m-doc">rhof</a>*<a href="createPhaseFields_8H.html#af151b3d60ce31e025a079f1a41e43509" class="m-doc">alphaf</a>/<a href="createPhaseFields_8H.html#a86c10a5376eee47b08a3ea03bcaa8918" class="m-doc">rhos</a>)*(fvm::ddt(<a href="createPhaseFields_8H.html#a86c10a5376eee47b08a3ea03bcaa8918" class="m-doc">rhos</a>, <a href="createPhaseFields_8H.html#a9d3b982e87c9305ccf350bdd33a4e842" class="m-doc">Us</a>)+fvm::div(<a href="createPhaseFields_8H.html#a86c10a5376eee47b08a3ea03bcaa8918" class="m-doc">rhos</a>*<a href="createPhaseFields_8H.html#aa7118fd12a9f2ea05bf87709c7c1963a" class="m-doc">phis</a>, <a href="createPhaseFields_8H.html#a9d3b982e87c9305ccf350bdd33a4e842" class="m-doc">Us</a>) - fvm::Sp(<a href="createPhaseFields_8H.html#a86c10a5376eee47b08a3ea03bcaa8918" class="m-doc">rhos</a>*fvc::div(<a href="createPhaseFields_8H.html#aa7118fd12a9f2ea05bf87709c7c1963a" class="m-doc">phis</a>), <a href="createPhaseFields_8H.html#a9d3b982e87c9305ccf350bdd33a4e842" class="m-doc">Us</a>)) - scalar(1.0)/(<a href="createPhaseFields_8H.html#ac33a7b79a51e413ebed8432f78866552" class="m-doc">alphas</a>+alphasSmall)*fvm::laplacian(<a href="createPhaseFields_8H.html#a86c10a5376eee47b08a3ea03bcaa8918" class="m-doc">rhos</a>*<a href="callGranularStress_8H.html#ae9aae0fc968d99acfbefe031cc1ae28f" class="m-doc">nuFrs</a>, <a href="createPhaseFields_8H.html#a9d3b982e87c9305ccf350bdd33a4e842" class="m-doc">Us</a>) - fvm::laplacian(<a href="createPhaseFields_8H.html#a86c10a5376eee47b08a3ea03bcaa8918" class="m-doc">rhos</a>*<a href="callGranularStress_8H.html#a26e3f805675ebb3240c812214ea22bba" class="m-doc">nuEffs</a>, <a href="createPhaseFields_8H.html#a9d3b982e87c9305ccf350bdd33a4e842" class="m-doc">Us</a>)+fvm::div(<a href="createPhaseFields_8H.html#a86c10a5376eee47b08a3ea03bcaa8918" class="m-doc">rhos</a>*<a href="#a5e7d74a563e415bf77b9aaab9a474006" class="m-doc">phiRs</a>, <a href="createPhaseFields_8H.html#a9d3b982e87c9305ccf350bdd33a4e842" class="m-doc">Us</a>, &quot;div(<a href="#a5e7d74a563e415bf77b9aaab9a474006" class="m-doc">phiRs</a>,<a href="createPhaseFields_8H.html#a9d3b982e87c9305ccf350bdd33a4e842" class="m-doc">Us</a>)&quot;) - fvm::Sp(<a href="createPhaseFields_8H.html#a86c10a5376eee47b08a3ea03bcaa8918" class="m-doc">rhos</a>*fvc::div(<a href="#a5e7d74a563e415bf77b9aaab9a474006" class="m-doc">phiRs</a>), <a href="createPhaseFields_8H.html#a9d3b982e87c9305ccf350bdd33a4e842" class="m-doc">Us</a>)+fvc::div(<a href="createPhaseFields_8H.html#a86c10a5376eee47b08a3ea03bcaa8918" class="m-doc">rhos</a>*<a href="#a28be455e59483ad9b97f170f9e3b908e" class="m-doc">Rcs</a>)+<a href="createPhaseFields_8H.html#a86c10a5376eee47b08a3ea03bcaa8918" class="m-doc">rhos</a>*(fvc::grad(<a href="createPhaseFields_8H.html#ac33a7b79a51e413ebed8432f78866552" class="m-doc">alphas</a>)/(<a href="createPhaseFields_8H.html#ac33a7b79a51e413ebed8432f78866552" class="m-doc">alphas</a>+alphasSmall)&amp;<a href="#a28be455e59483ad9b97f170f9e3b908e" class="m-doc">Rcs</a>) = =- <a href="createPhaseFields_8H.html#a86c10a5376eee47b08a3ea03bcaa8918" class="m-doc">rhos</a>*<a href="createClosureFields_8H.html#a508819408ee2a1164d79ceb9b1c7f30f" class="m-doc">suss</a> - fvc::grad(<a href="createClosureFields_8H.html#a7f470619b1a905e514fc07b96ab526c9" class="m-doc">pff</a>)/(<a href="createPhaseFields_8H.html#ac33a7b79a51e413ebed8432f78866552" class="m-doc">alphas</a>+alphasSmall) - <a href="createPhaseFields_8H.html#af151b3d60ce31e025a079f1a41e43509" class="m-doc">alphaf</a>*(<a href="liftDragCoeffs_8H.html#a870f260be1580b2513abacf4199eaebc" class="m-doc">liftCoeff</a> - Cvm*<a href="createMixingFields_8H.html#aa23fd19e071a40a934cc91a1577ebf0b" class="m-doc">rhof</a>*<a href="DDtU_8H.html#a46975a42e08172e56dfa44260e360dd2" class="m-doc">DDtUf</a>)) -&gt; fvVectorMatrix</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a9997dc7688af2b77859f59ad9d6328e5">
+              <span class="m-doc-wrap-bumper">auto <a href="#a9997dc7688af2b77859f59ad9d6328e5" class="m-doc-self">relax</a>(</span><span class="m-doc-wrap">) -&gt; <a href="#a848457b5b2d5381623d4a8587624e175" class="m-doc">UsEqn</a></span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="afa8733136a4d7fb0b6475c9d9aa4b46f">
+              <span class="m-doc-wrap-bumper">auto <a href="#afa8733136a4d7fb0b6475c9d9aa4b46f" class="m-doc-self">constrain</a>(</span><span class="m-doc-wrap"><a href="#a848457b5b2d5381623d4a8587624e175" class="m-doc">UsEqn</a>) -&gt; fvOptions</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="ae7c49ed803b782e8a99c2961287c7018">
+              <span class="m-doc-wrap-bumper">auto <a href="#ae7c49ed803b782e8a99c2961287c7018" class="m-doc-self">Rcf</a>(</span><span class="m-doc-wrap">&quot;Rcf&quot;,
+              ((2.0/3.0)*I)*(<a href="callGranularStress_8H.html#a6bdacb0881cf4d0811bccaebc67ad993" class="m-doc">nuEfff</a>*tr(<a href="callGranularStress_8H.html#afbff8d018fd04994dab5901d0b9c0f11" class="m-doc">gradUfT</a>)+spherSigmaSGSf) - <a href="callGranularStress_8H.html#a6bdacb0881cf4d0811bccaebc67ad993" class="m-doc">nuEfff</a>* gradUfT) -&gt; volTensorField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a9c008321191b56d2f51bc7250a0f7d1c">
+              <span class="m-doc-wrap-bumper">auto <a href="#a9c008321191b56d2f51bc7250a0f7d1c" class="m-doc-self">phiRf</a>(</span><span class="m-doc-wrap">-  fvc::interpolaterhof *nuEfff) *mesh.magSf() *(fvc::snGrad(alphaf))/fvc::interpolate(alphafStab) -&gt; surfaceScalarField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a6ef7f6bd87ceb1912be433f8fcac60c5">
+              <span class="m-doc-wrap-bumper">auto <a href="#a6ef7f6bd87ceb1912be433f8fcac60c5" class="m-doc-self">UfEqn</a>(</span><span class="m-doc-wrap">(scalar(1.0)+Cvm*<a href="createPhaseFields_8H.html#a86c10a5376eee47b08a3ea03bcaa8918" class="m-doc">rhos</a>*<a href="createPhaseFields_8H.html#ac33a7b79a51e413ebed8432f78866552" class="m-doc">alphas</a>/<a href="createMixingFields_8H.html#aa23fd19e071a40a934cc91a1577ebf0b" class="m-doc">rhof</a>)*(fvm::ddt(<a href="createMixingFields_8H.html#aa23fd19e071a40a934cc91a1577ebf0b" class="m-doc">rhof</a>, <a href="createPhaseFields_8H.html#a17de586568216011918c2947271aa5c1" class="m-doc">Uf</a>)+fvm::div(<a href="gammaEqn_8H.html#ab975f917204f8744074a41f377f4fbd4" class="m-doc">rhoPhi</a>, <a href="createPhaseFields_8H.html#a17de586568216011918c2947271aa5c1" class="m-doc">Uf</a>) - fvm::Sp(<a href="createMixingFields_8H.html#aa23fd19e071a40a934cc91a1577ebf0b" class="m-doc">rhof</a>*fvc::div(<a href="createPhaseFields_8H.html#a5750104929d54bfa7051722015bbaa86" class="m-doc">phif</a>), <a href="createPhaseFields_8H.html#a17de586568216011918c2947271aa5c1" class="m-doc">Uf</a>)) - fvm::laplacian(<a href="createMixingFields_8H.html#aa23fd19e071a40a934cc91a1577ebf0b" class="m-doc">rhof</a>*<a href="callGranularStress_8H.html#a6bdacb0881cf4d0811bccaebc67ad993" class="m-doc">nuEfff</a>, <a href="createPhaseFields_8H.html#a17de586568216011918c2947271aa5c1" class="m-doc">Uf</a>)+fvm::div(<a href="#a9c008321191b56d2f51bc7250a0f7d1c" class="m-doc">phiRf</a>, <a href="createPhaseFields_8H.html#a17de586568216011918c2947271aa5c1" class="m-doc">Uf</a>, &quot;div(<a href="#a9c008321191b56d2f51bc7250a0f7d1c" class="m-doc">phiRf</a>,<a href="createPhaseFields_8H.html#a17de586568216011918c2947271aa5c1" class="m-doc">Uf</a>)&quot;) - fvm::Sp(fvc::div(<a href="#a9c008321191b56d2f51bc7250a0f7d1c" class="m-doc">phiRf</a>), <a href="createPhaseFields_8H.html#a17de586568216011918c2947271aa5c1" class="m-doc">Uf</a>)+fvc::div(<a href="createMixingFields_8H.html#aa23fd19e071a40a934cc91a1577ebf0b" class="m-doc">rhof</a>*<a href="#ae7c49ed803b782e8a99c2961287c7018" class="m-doc">Rcf</a>)+(<a href="createMixingFields_8H.html#aa23fd19e071a40a934cc91a1577ebf0b" class="m-doc">rhof</a>*fvc::grad(<a href="createPhaseFields_8H.html#af151b3d60ce31e025a079f1a41e43509" class="m-doc">alphaf</a>)/<a href="createPhaseFields_8H.html#a4afb3f5a3611b55b41e70f16db0035b5" class="m-doc">alphafStab</a>&amp;<a href="#ae7c49ed803b782e8a99c2961287c7018" class="m-doc">Rcf</a>) = =<a href="createMixingFields_8H.html#aa23fd19e071a40a934cc91a1577ebf0b" class="m-doc">rhof</a>*<a href="createClosureFields_8H.html#a135dc47f2418390ed5a6277e719ea969" class="m-doc">susf</a>+<a href="createPhaseFields_8H.html#ac33a7b79a51e413ebed8432f78866552" class="m-doc">alphas</a>*(<a href="liftDragCoeffs_8H.html#a870f260be1580b2513abacf4199eaebc" class="m-doc">liftCoeff</a>+Cvm*<a href="createMixingFields_8H.html#aa23fd19e071a40a934cc91a1577ebf0b" class="m-doc">rhof</a>*DDtUs)) -&gt; fvVectorMatrix</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="ae73ce0791e6b7c3949d5939e8a600760">
+              <span class="m-doc-wrap-bumper">auto <a href="#ae73ce0791e6b7c3949d5939e8a600760" class="m-doc-self">constrain</a>(</span><span class="m-doc-wrap"><a href="#a6ef7f6bd87ceb1912be433f8fcac60c5" class="m-doc">UfEqn</a>) -&gt; fvOptions</span>
+            </dt>
+            <dd><span></span></dd>
+          </dl>
+        </section>
+        <section id="var-members">
+          <h2><a href="#var-members">Variables</a></h2>
+          <dl class="m-doc">
+            <dt id="ac1d37f0549814d0787b2b308397fb9b8">
+               <a href="#ac1d37f0549814d0787b2b308397fb9b8" class="m-doc-self">gradPOSC</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="af095d94500ef9307c3ec6fee25bb9ad5">
+               <a href="#af095d94500ef9307c3ec6fee25bb9ad5" class="m-doc-self">UsEqn</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a99e06d220da42546257cda523b680c43">
+               <a href="#a99e06d220da42546257cda523b680c43" class="m-doc-self">UfEqn</a>
+            </dt>
+            <dd><span></span></dd>
+          </dl>
+        </section>
+      </div>
+    </div>
+  </div>
+</article></main>
+<div class="m-doc-search" id="search">
+  <a href="#!" onclick="return hideSearch()"></a>
+  <div class="m-container">
+    <div class="m-row">
+      <div class="m-col-m-8 m-push-m-2">
+        <div class="m-doc-search-header m-text m-small">
+          <div><span class="m-label m-default">Tab</span> / <span class="m-label m-default">T</span> to search, <span class="m-label m-default">Esc</span> to close</div>
+          <div id="search-symbolcount">&hellip;</div>
+        </div>
+        <div class="m-doc-search-content">
+          <form>
+            <input type="search" name="q" id="search-input" placeholder="Loading &hellip;" disabled="disabled" autofocus="autofocus" autocomplete="off" spellcheck="false" />
+          </form>
+          <noscript class="m-text m-danger m-text-center">Unlike everything else in the docs, the search functionality <em>requires</em> JavaScript.</noscript>
+          <div id="search-help" class="m-text m-dim m-text-center">
+            <p class="m-noindent">Search for symbols, directories, files, pages, OpenGL, GLSL, Vulkan and OpenAL APIs. You can omit any prefix from the symbol or file path; adding a <code>:</code> or <code>/</code> suffix lists all members of given symbol or directory.</p> <p class="m-noindent">Use <span class="m-label m-dim">&darr;</span> / <span class="m-label m-dim">&uarr;</span> to navigate through the list, <span class="m-label m-dim">Enter</span> to go. <span class="m-label m-dim">Tab</span> autocompletes common prefix, you can copy a link to the result using <span class="m-label m-dim">⌘</span> <span class="m-label m-dim">L</span> while <span class="m-label m-dim">⌘</span> <span class="m-label m-dim">M</span> produces a Markdown link.</p>
+          </div>
+          <div id="search-notfound" class="m-text m-warning m-text-center">Sorry, nothing was found.</div>
+          <ul id="search-results"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="search-v2.js"></script>
+<script src="searchdata-v2.js" async="async"></script>
+<footer><nav>
+  <div class="m-container">
+    <div class="m-row">
+      <div class="m-col-l-10 m-push-l-1">
+        <p>sedInterFoam docs. Part of the <a href="https://github.com/CyrilleBonamy/sedInterFoam">sedInterFoam project</a>, copyright © <a href="mailto:cyrille.bonamy@univ-grenoble-alpes.fr">Cyrille Bonamy</a> and <a href="credits-contributors.html">contributors</a>, 2023&ndash;2026.<br />Generated by <a href="https://doxygen.org/">Doxygen</a> 1.9.3 and <a href="https://mcss.mosra.cz/">m.css</a>. Contact the team via <a href="https://github.com/CyrilleBonamy/sedInterFoam">GitHub</a> or <a href="mailto:cyrille.bonamy@univ-grenoble-alpes.fr">e-mail</a>.</p>
+      </div>
+    </div>
+  </div>
+</nav></footer>
+</body>
+</html>

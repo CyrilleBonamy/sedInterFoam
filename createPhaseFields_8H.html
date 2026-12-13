@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>solver/createPhaseFields.H file | sedInterFoam Three-phase (air/water/sediment) solver with a free surface</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:400,400i,600,600i%7CSource+Code+Pro:400,400i,600&amp;subset=latin-ext" />
+  <link rel="stylesheet" href="m-dark+documentation.compiled.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#22272e" />
+</head>
+<body>
+<header><nav id="navigation">
+  <div class="m-container">
+    <div class="m-row">
+      <span id="m-navbar-brand" class="m-col-t-8 m-col-m-none m-left-m">
+        <a href="https://github.com/CyrilleBonamy/sedInterFoam">sedInterFoam</a> <span class="m-breadcrumb">|</span> <a href="index.html" class="m-thin">Three-phase (air/water/sediment) solver with a free surface</a>
+      </span>
+      <div class="m-col-t-4 m-hide-m m-text-right m-nopadr">
+        <a href="#search" class="m-doc-search-icon" title="Search" onclick="return showSearch()"><svg style="height: 0.9rem;" viewBox="0 0 16 16">
+          <path id="m-doc-search-icon-path" d="m6 0c-3.31 0-6 2.69-6 6 0 3.31 2.69 6 6 6 1.49 0 2.85-0.541 3.89-1.44-0.0164 0.338 0.147 0.759 0.5 1.15l3.22 3.79c0.552 0.614 1.45 0.665 2 0.115 0.55-0.55 0.499-1.45-0.115-2l-3.79-3.22c-0.392-0.353-0.812-0.515-1.15-0.5 0.895-1.05 1.44-2.41 1.44-3.89 0-3.31-2.69-6-6-6zm0 1.56a4.44 4.44 0 0 1 4.44 4.44 4.44 4.44 0 0 1-4.44 4.44 4.44 4.44 0 0 1-4.44-4.44 4.44 4.44 0 0 1 4.44-4.44z"/>
+        </svg></a>
+        <a id="m-navbar-show" href="#navigation" title="Show navigation"></a>
+        <a id="m-navbar-hide" href="#" title="Hide navigation"></a>
+      </div>
+      <div id="m-navbar-collapse" class="m-col-t-12 m-show-m m-col-m-none m-right-m">
+        <div class="m-row">
+          <ol class="m-col-t-6 m-col-m-none">
+            <li>
+              <a href="pages.html">Pages</a>
+              <ol>
+                <li><a href="index.html">About sedInterFoam</a></li>
+                <li><a href="install.html">Installation</a></li>
+                <li><a href="howtogit.html">How to work with GitHub</a></li>
+                <li><a href="faq.html">Frequently asked questions</a></li>
+                <li><a href="publicationList.html">Publications</a></li>
+              </ol>
+            </li>
+            <li>
+              <a href="pages.html">Tutorials</a>
+              <ol>
+                <li><a href="tutorials_laminar.html">Laminar tutorials</a></li>
+                <li><a href="tutorials_RAS.html">Reynolds-averaged (RAS) tutorials</a></li>
+                <li><a href="tutorials_LES.html">Large-eddy simulation tutorials</a></li>
+                <li><a href="tutorials_DyM.html">Dynamic-mesh tutorials</a></li>
+                <li><a href="inputs.html">Input parameters</a></li>
+              </ol>
+            </li>
+          </ol>
+          <ol class="m-col-t-6 m-col-m-none" start="3">
+            <li>
+              <a href="governingEq.html">Governing equations</a>
+              <ol>
+                <li><a href="governingEq.html">Governing equations</a></li>
+                <li><a href="algoSedInterFoam.html">Solution algorithm</a></li>
+              </ol>
+            </li>
+            <li><a href="annotated.html">Classes</a></li>
+            <li><a href="files.html">Files</a></li>
+            <li class="m-show-m"><a href="#search" class="m-doc-search-icon" title="Search" onclick="return showSearch()"><svg style="height: 0.9rem;" viewBox="0 0 16 16">
+              <use href="#m-doc-search-icon-path" />
+            </svg></a></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav></header>
+<main><article>
+  <div class="m-container m-container-inflatable">
+    <div class="m-row">
+      <div class="m-col-l-10 m-push-l-1">
+        <h1>
+          <span class="m-breadcrumb"><a href="dir_3d09adf0dd1004472234d9d9738f22d7.html">solver</a>/</span>createPhaseFields.H <span class="m-thin">file</span>
+        </h1>
+        <p><span></span></p>
+        <nav class="m-block m-default">
+          <h3>Contents</h3>
+          <ul>
+            <li>
+              Reference
+              <ul>
+                <li><a href="#func-members">Functions</a></li>
+                <li><a href="#var-members">Variables</a></li>
+              </ul>
+            </li>
+          </ul>
+        </nav>
+        <section id="func-members">
+          <h2><a href="#func-members">Functions</a></h2>
+          <dl class="m-doc">
+            <dt id="af151b3d60ce31e025a079f1a41e43509">
+              <span class="m-doc-wrap-bumper">auto <a href="#af151b3d60ce31e025a079f1a41e43509" class="m-doc-self">alphaf</a>(</span><span class="m-doc-wrap">IOobject(IOobject::groupName(&quot;alpha&quot;, &quot;fluid&quot;), runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE),
+              1.0- alphas) -&gt; volScalarField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a25e7ac9636996685928c2aedf36536df">
+              <span class="m-doc-wrap-bumper">auto <a href="#a25e7ac9636996685928c2aedf36536df" class="m-doc-self">alphafSmall</a>(</span><span class="m-doc-wrap">dimensionedScalar::getOrDefault(&quot;alphafSmall&quot;, transportProperties, dimless, 1e-6)) -&gt; dimensionedScalar</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a4afb3f5a3611b55b41e70f16db0035b5">
+              <span class="m-doc-wrap-bumper">auto <a href="#a4afb3f5a3611b55b41e70f16db0035b5" class="m-doc-self">alphafStab</a>(</span><span class="m-doc-wrap">IOobject(&quot;alphafStab&quot;, runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE),
+              max(<a href="#af151b3d60ce31e025a079f1a41e43509" class="m-doc">alphaf</a>, <a href="#a25e7ac9636996685928c2aedf36536df" class="m-doc">alphafSmall</a>)) -&gt; volScalarField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="adf1e109d7b0b700e0a2e498c24451574">
+              <span class="m-doc-wrap-bumper">auto <a href="#adf1e109d7b0b700e0a2e498c24451574" class="m-doc-self">gamma</a>(</span><span class="m-doc-wrap">IOobject(&quot;gamma&quot;, runTime.timeName(), mesh, IOobject::MUST_READ, IOobject::AUTO_WRITE),
+              mesh) -&gt; volScalarField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="aa0f91e2ecb4b441adc624dc8659bbb1f">
+              <span class="m-doc-wrap-bumper">auto <a href="#aa0f91e2ecb4b441adc624dc8659bbb1f" class="m-doc-self">voidFrac</a>(</span><span class="m-doc-wrap">IOobject(&quot;voidFrac&quot;, runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE),
+              1.0- gamma) -&gt; volScalarField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a17de586568216011918c2947271aa5c1">
+              <span class="m-doc-wrap-bumper">auto <a href="#a17de586568216011918c2947271aa5c1" class="m-doc-self">Uf</a>(</span><span class="m-doc-wrap">IOobject(IOobject::groupName(&quot;U&quot;, &quot;fluid&quot;), runTime.timeName(), mesh, IOobject::MUST_READ, IOobject::AUTO_WRITE),
+              mesh) -&gt; volVectorField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a5750104929d54bfa7051722015bbaa86">
+              <span class="m-doc-wrap-bumper">auto <a href="#a5750104929d54bfa7051722015bbaa86" class="m-doc-self">phif</a>(</span><span class="m-doc-wrap">IOobject(IOobject::groupName(&quot;phi&quot;, &quot;fluid&quot;), runTime.timeName(), mesh, IOobject::READ_IF_PRESENT, IOobject::AUTO_WRITE),
+              fvc::flux(<a href="#a17de586568216011918c2947271aa5c1" class="m-doc">Uf</a>)) -&gt; surfaceScalarField</span>
+            </dt>
+            <dd><span></span></dd>
+          </dl>
+        </section>
+        <section id="var-members">
+          <h2><a href="#var-members">Variables</a></h2>
+          <dl class="m-doc">
+            <dt id="af61d60ec3df4a5673a6f0a351c9937c0">
+              Info&lt;&lt;&quot;Reading transportProperties\n&quot;&lt;&lt;endl;IOdictionary transportProperties(IOobject(&quot;transportProperties&quot;, runTime.constant(), mesh, IOobject::MUST_READ, IOobject::NO_WRITE));IOdictionary twophaseRASProperties(IOobject(&quot;twophaseRASProperties&quot;, runTime.constant(), mesh, IOobject::MUST_READ, IOobject::NO_WRITE));IOdictionary ppProperties(IOobject(&quot;ppProperties&quot;, runTime.constant(), mesh, IOobject::MUST_READ, IOobject::NO_WRITE));dimensionedScalar alphasMax(dimensionedScalar::getOrDefault(&quot;alphasMax&quot;, ppProperties, dimless, 0.635));dimensionedScalar alphasMinFriction(dimensionedScalar::getOrDefault(&quot;alphasMinFriction&quot;, ppProperties, dimless, 0.57));dimensionedScalar Fr_(dimensionedScalar::getOrDefault(&quot;Fr&quot;, ppProperties, dimensionSet(1, -1, -2, 0, 0, 0, 0), 5e-2));dimensionedScalar eta0_(dimensionedScalar::getOrDefault(&quot;eta0&quot;, ppProperties, dimless, 3));dimensionedScalar eta1_(dimensionedScalar::getOrDefault(&quot;eta1&quot;, ppProperties, dimless, 5));Switch packingLimiter(ppProperties.get&lt;Switch&gt;(&quot;packingLimiter&quot;));dimensionedScalar packingLimiterDelta(dimensionedScalar::getOrDefault(&quot;packingLimiterDelta&quot;, ppProperties, dimless, 5e-3));dimensionedScalar alphaDiffusion(dimensionedScalar::getOrDefault(&quot;alphaDiffusion&quot;, transportProperties, dimensionSet(0, 2, -1, 0, 0, 0, 0), 0e0));dimensionedScalar alphasSmall(dimensionedScalar::getOrDefault(&quot;alphasSmall&quot;, transportProperties, dimless, 1e-6));dimensionedScalar nuMax(dimensionedScalar::getOrDefault(&quot;nuMax&quot;, transportProperties, dimensionSet(0, 2, -1, 0, 0, 0, 0), 1e0));dimensionedScalar Dsmall(dimensionedScalar::getOrDefault(&quot;Dsmall&quot;, transportProperties, dimensionSet(0, 0, -1, 0, 0, 0, 0), 1e-6));dimensionedScalar nuMaxExp(dimensionedScalar::getOrDefault(&quot;nuMaxExp&quot;, transportProperties, dimensionSet(0, 2, -1, 0, 0, 0, 0), 1e0));autoPtr&lt;phaseModel&gt; <a href="#af61d60ec3df4a5673a6f0a351c9937c0" class="m-doc-self">phases</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="ab2ce6d494c73ed51cc49eca71a72e672">
+              autoPtr&lt;phaseModel&gt; <a href="#ab2ce6d494c73ed51cc49eca71a72e672" class="m-doc-self">phasew</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a372cca768bbcc21d9705ab4432f2dfb6">
+              autoPtr&lt;phaseModel&gt; <a href="#a372cca768bbcc21d9705ab4432f2dfb6" class="m-doc-self">phaseg</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a9d3b982e87c9305ccf350bdd33a4e842">
+              volVectorField&amp; <a href="#a9d3b982e87c9305ccf350bdd33a4e842" class="m-doc-self">Us</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="ac33a7b79a51e413ebed8432f78866552">
+              volScalarField&amp; <a href="#ac33a7b79a51e413ebed8432f78866552" class="m-doc-self">alphas</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="aa7118fd12a9f2ea05bf87709c7c1963a">
+              surfaceScalarField&amp; <a href="#aa7118fd12a9f2ea05bf87709c7c1963a" class="m-doc-self">phis</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a86c10a5376eee47b08a3ea03bcaa8918">
+              const dimensionedScalar&amp; <a href="#a86c10a5376eee47b08a3ea03bcaa8918" class="m-doc-self">rhos</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="afd04fb0d897920c997b8d0cef4afa7ec">
+              const dimensionedScalar&amp; <a href="#afd04fb0d897920c997b8d0cef4afa7ec" class="m-doc-self">nus</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a43081ab5a0e9c32cfea764cead7f6b8c">
+              volVectorField&amp; <a href="#a43081ab5a0e9c32cfea764cead7f6b8c" class="m-doc-self">Uw</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a757b7af38e6eb3ae9d5e8e193c3f607b">
+              volScalarField&amp; <a href="#a757b7af38e6eb3ae9d5e8e193c3f607b" class="m-doc-self">alphaw</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a3b74b452c72b4c4d26ef576e945a982b">
+              const dimensionedScalar&amp; <a href="#a3b74b452c72b4c4d26ef576e945a982b" class="m-doc-self">rhow</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a4370bb7f08d8162abb4942c49fdba125">
+              const dimensionedScalar&amp; <a href="#a4370bb7f08d8162abb4942c49fdba125" class="m-doc-self">nuw</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="ad7468708f9be14aa1f82f85a95792eb3">
+              volVectorField&amp; <a href="#ad7468708f9be14aa1f82f85a95792eb3" class="m-doc-self">Ug</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a1f93ab0256e1a0709f3c8a8640864320">
+              volScalarField&amp; <a href="#a1f93ab0256e1a0709f3c8a8640864320" class="m-doc-self">alphag</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a679fe432d5b3e46648b2574130b56dcc">
+              const dimensionedScalar&amp; <a href="#a679fe432d5b3e46648b2574130b56dcc" class="m-doc-self">rhog</a>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a7eb0bebadcc84117647ef09c602c1a6f">
+              const dimensionedScalar&amp; <a href="#a7eb0bebadcc84117647ef09c602c1a6f" class="m-doc-self">nug</a>
+            </dt>
+            <dd><span></span></dd>
+          </dl>
+        </section>
+      </div>
+    </div>
+  </div>
+</article></main>
+<div class="m-doc-search" id="search">
+  <a href="#!" onclick="return hideSearch()"></a>
+  <div class="m-container">
+    <div class="m-row">
+      <div class="m-col-m-8 m-push-m-2">
+        <div class="m-doc-search-header m-text m-small">
+          <div><span class="m-label m-default">Tab</span> / <span class="m-label m-default">T</span> to search, <span class="m-label m-default">Esc</span> to close</div>
+          <div id="search-symbolcount">&hellip;</div>
+        </div>
+        <div class="m-doc-search-content">
+          <form>
+            <input type="search" name="q" id="search-input" placeholder="Loading &hellip;" disabled="disabled" autofocus="autofocus" autocomplete="off" spellcheck="false" />
+          </form>
+          <noscript class="m-text m-danger m-text-center">Unlike everything else in the docs, the search functionality <em>requires</em> JavaScript.</noscript>
+          <div id="search-help" class="m-text m-dim m-text-center">
+            <p class="m-noindent">Search for symbols, directories, files, pages, OpenGL, GLSL, Vulkan and OpenAL APIs. You can omit any prefix from the symbol or file path; adding a <code>:</code> or <code>/</code> suffix lists all members of given symbol or directory.</p> <p class="m-noindent">Use <span class="m-label m-dim">&darr;</span> / <span class="m-label m-dim">&uarr;</span> to navigate through the list, <span class="m-label m-dim">Enter</span> to go. <span class="m-label m-dim">Tab</span> autocompletes common prefix, you can copy a link to the result using <span class="m-label m-dim">⌘</span> <span class="m-label m-dim">L</span> while <span class="m-label m-dim">⌘</span> <span class="m-label m-dim">M</span> produces a Markdown link.</p>
+          </div>
+          <div id="search-notfound" class="m-text m-warning m-text-center">Sorry, nothing was found.</div>
+          <ul id="search-results"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="search-v2.js"></script>
+<script src="searchdata-v2.js" async="async"></script>
+<footer><nav>
+  <div class="m-container">
+    <div class="m-row">
+      <div class="m-col-l-10 m-push-l-1">
+        <p>sedInterFoam docs. Part of the <a href="https://github.com/CyrilleBonamy/sedInterFoam">sedInterFoam project</a>, copyright © <a href="mailto:cyrille.bonamy@univ-grenoble-alpes.fr">Cyrille Bonamy</a> and <a href="credits-contributors.html">contributors</a>, 2023&ndash;2026.<br />Generated by <a href="https://doxygen.org/">Doxygen</a> 1.9.3 and <a href="https://mcss.mosra.cz/">m.css</a>. Contact the team via <a href="https://github.com/CyrilleBonamy/sedInterFoam">GitHub</a> or <a href="mailto:cyrille.bonamy@univ-grenoble-alpes.fr">e-mail</a>.</p>
+      </div>
+    </div>
+  </div>
+</nav></footer>
+</body>
+</html>

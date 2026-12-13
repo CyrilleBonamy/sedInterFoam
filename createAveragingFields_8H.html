@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>solver/createAveragingFields.H file | sedInterFoam Three-phase (air/water/sediment) solver with a free surface</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:400,400i,600,600i%7CSource+Code+Pro:400,400i,600&amp;subset=latin-ext" />
+  <link rel="stylesheet" href="m-dark+documentation.compiled.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#22272e" />
+</head>
+<body>
+<header><nav id="navigation">
+  <div class="m-container">
+    <div class="m-row">
+      <span id="m-navbar-brand" class="m-col-t-8 m-col-m-none m-left-m">
+        <a href="https://github.com/CyrilleBonamy/sedInterFoam">sedInterFoam</a> <span class="m-breadcrumb">|</span> <a href="index.html" class="m-thin">Three-phase (air/water/sediment) solver with a free surface</a>
+      </span>
+      <div class="m-col-t-4 m-hide-m m-text-right m-nopadr">
+        <a href="#search" class="m-doc-search-icon" title="Search" onclick="return showSearch()"><svg style="height: 0.9rem;" viewBox="0 0 16 16">
+          <path id="m-doc-search-icon-path" d="m6 0c-3.31 0-6 2.69-6 6 0 3.31 2.69 6 6 6 1.49 0 2.85-0.541 3.89-1.44-0.0164 0.338 0.147 0.759 0.5 1.15l3.22 3.79c0.552 0.614 1.45 0.665 2 0.115 0.55-0.55 0.499-1.45-0.115-2l-3.79-3.22c-0.392-0.353-0.812-0.515-1.15-0.5 0.895-1.05 1.44-2.41 1.44-3.89 0-3.31-2.69-6-6-6zm0 1.56a4.44 4.44 0 0 1 4.44 4.44 4.44 4.44 0 0 1-4.44 4.44 4.44 4.44 0 0 1-4.44-4.44 4.44 4.44 0 0 1 4.44-4.44z"/>
+        </svg></a>
+        <a id="m-navbar-show" href="#navigation" title="Show navigation"></a>
+        <a id="m-navbar-hide" href="#" title="Hide navigation"></a>
+      </div>
+      <div id="m-navbar-collapse" class="m-col-t-12 m-show-m m-col-m-none m-right-m">
+        <div class="m-row">
+          <ol class="m-col-t-6 m-col-m-none">
+            <li>
+              <a href="pages.html">Pages</a>
+              <ol>
+                <li><a href="index.html">About sedInterFoam</a></li>
+                <li><a href="install.html">Installation</a></li>
+                <li><a href="howtogit.html">How to work with GitHub</a></li>
+                <li><a href="faq.html">Frequently asked questions</a></li>
+                <li><a href="publicationList.html">Publications</a></li>
+              </ol>
+            </li>
+            <li>
+              <a href="pages.html">Tutorials</a>
+              <ol>
+                <li><a href="tutorials_laminar.html">Laminar tutorials</a></li>
+                <li><a href="tutorials_RAS.html">Reynolds-averaged (RAS) tutorials</a></li>
+                <li><a href="tutorials_LES.html">Large-eddy simulation tutorials</a></li>
+                <li><a href="tutorials_DyM.html">Dynamic-mesh tutorials</a></li>
+                <li><a href="inputs.html">Input parameters</a></li>
+              </ol>
+            </li>
+          </ol>
+          <ol class="m-col-t-6 m-col-m-none" start="3">
+            <li>
+              <a href="governingEq.html">Governing equations</a>
+              <ol>
+                <li><a href="governingEq.html">Governing equations</a></li>
+                <li><a href="algoSedInterFoam.html">Solution algorithm</a></li>
+              </ol>
+            </li>
+            <li><a href="annotated.html">Classes</a></li>
+            <li><a href="files.html">Files</a></li>
+            <li class="m-show-m"><a href="#search" class="m-doc-search-icon" title="Search" onclick="return showSearch()"><svg style="height: 0.9rem;" viewBox="0 0 16 16">
+              <use href="#m-doc-search-icon-path" />
+            </svg></a></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav></header>
+<main><article>
+  <div class="m-container m-container-inflatable">
+    <div class="m-row">
+      <div class="m-col-l-10 m-push-l-1">
+        <h1>
+          <span class="m-breadcrumb"><a href="dir_3d09adf0dd1004472234d9d9738f22d7.html">solver</a>/</span>createAveragingFields.H <span class="m-thin">file</span>
+        </h1>
+        <p><span></span></p>
+        <nav class="m-block m-default">
+          <h3>Contents</h3>
+          <ul>
+            <li>
+              Reference
+              <ul>
+                <li><a href="#func-members">Functions</a></li>
+                <li><a href="#var-members">Variables</a></li>
+              </ul>
+            </li>
+          </ul>
+        </nav>
+        <section id="func-members">
+          <h2><a href="#func-members">Functions</a></h2>
+          <dl class="m-doc">
+            <dt id="a3252fc7f419a19f8ce9450b21d9bcabb">
+              <span class="m-doc-wrap-bumper">auto <a href="#a3252fc7f419a19f8ce9450b21d9bcabb" class="m-doc-self">UwPrimeF</a>(</span><span class="m-doc-wrap">IOobject(&quot;UwPrimeF&quot;, runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE),
+              mesh,
+              dimensionedVector(&quot;UwPrimeF&quot;, dimVelocity, vector(0, 0, 0))) -&gt; volVectorField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a2da27d25496b4d63a60d6cc8b38782f9">
+              <span class="m-doc-wrap-bumper">auto <a href="#a2da27d25496b4d63a60d6cc8b38782f9" class="m-doc-self">UsPrimeF</a>(</span><span class="m-doc-wrap">IOobject(&quot;UsPrimeF&quot;, runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE),
+              mesh,
+              dimensionedVector(&quot;UsPrimeF&quot;, dimVelocity, vector(0, 0, 0))) -&gt; volVectorField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a19c0cc9ee009dc75952f60511cc4d337">
+              <span class="m-doc-wrap-bumper">auto <a href="#a19c0cc9ee009dc75952f60511cc4d337" class="m-doc-self">pMeanF</a>(</span><span class="m-doc-wrap">IOobject(&quot;pMeanF&quot;, runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE),
+              mesh,
+              dimensionedScalar(&quot;pMeanF&quot;, dimPressure, 0)) -&gt; volScalarField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="abcbb46d02028cea5cc428560e9a554be">
+              <span class="m-doc-wrap-bumper">auto <a href="#abcbb46d02028cea5cc428560e9a554be" class="m-doc-self">pPrimeF</a>(</span><span class="m-doc-wrap">IOobject(&quot;pPrimeF&quot;, runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE),
+              mesh,
+              dimensionedScalar(&quot;pPrimeF&quot;, dimPressure, 0)) -&gt; volScalarField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="adf7bfd8c9bcb38ff3ca4cf11e6efee1e">
+              <span class="m-doc-wrap-bumper">auto <a href="#adf7bfd8c9bcb38ff3ca4cf11e6efee1e" class="m-doc-self">RS2</a>(</span><span class="m-doc-wrap">IOobject(&quot;RS2&quot;, runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE),
+              mesh,
+              dimensionedScalar(&quot;RS2&quot;, dimensionSet(0, 2, -2, 0, 0, 0, 0), 0.0)) -&gt; volScalarField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a95aa4ad2816cc256cd6ae5a7a45f13d4">
+              <span class="m-doc-wrap-bumper">auto <a href="#a95aa4ad2816cc256cd6ae5a7a45f13d4" class="m-doc-self">RS4</a>(</span><span class="m-doc-wrap">IOobject(&quot;RS4&quot;, runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE),
+              mesh,
+              dimensionedScalar(&quot;RS4&quot;, dimensionSet(0, 2, -2, 0, 0, 0, 0), 0.0)) -&gt; volScalarField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="aae4a11da0b5a23d44d2004532bab8b98">
+              <span class="m-doc-wrap-bumper">auto <a href="#aae4a11da0b5a23d44d2004532bab8b98" class="m-doc-self">RS2Mean</a>(</span><span class="m-doc-wrap">IOobject(&quot;RS2Mean&quot;, runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE),
+              mesh,
+              dimensionedScalar(&quot;RS2Mean&quot;, dimensionSet(0, 2, -2, 0, 0, 0, 0), 0.0)) -&gt; volScalarField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="ad5c01e8c00e5c6d3e94753d17d8be27e">
+              <span class="m-doc-wrap-bumper">auto <a href="#ad5c01e8c00e5c6d3e94753d17d8be27e" class="m-doc-self">RS4Mean</a>(</span><span class="m-doc-wrap">IOobject(&quot;RS4Mean&quot;, runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE),
+              mesh,
+              dimensionedScalar(&quot;RS4Mean&quot;, dimensionSet(0, 2, -2, 0, 0, 0, 0), 0.0)) -&gt; volScalarField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a5cac663a94f4223f93af1e5116d8150f">
+              <span class="m-doc-wrap-bumper">auto <a href="#a5cac663a94f4223f93af1e5116d8150f" class="m-doc-self">alphasSqrUsMean</a>(</span><span class="m-doc-wrap">IOobject(&quot;alphasSqrUsMean&quot;, runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE),
+              mesh,
+              dimensionedTensor(&quot;alphasSqrUsMean&quot;, dimVelocity*dimVelocity, tensor::zero)) -&gt; volTensorField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a333b4115ac29dc2a2a47c74b5c5f5204">
+              <span class="m-doc-wrap-bumper">auto <a href="#a333b4115ac29dc2a2a47c74b5c5f5204" class="m-doc-self">alphawSqrUwMean</a>(</span><span class="m-doc-wrap">IOobject(&quot;alphawSqrUwMean&quot;, runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE),
+              mesh,
+              dimensionedTensor(&quot;alphawSqrUwMean&quot;, dimVelocity*dimVelocity, tensor::zero)) -&gt; volTensorField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="adeeaed6315df57da1d0596c73ad02d43">
+              <span class="m-doc-wrap-bumper">auto <a href="#adeeaed6315df57da1d0596c73ad02d43" class="m-doc-self">alphawUwMean</a>(</span><span class="m-doc-wrap">IOobject(&quot;alphawUwMean&quot;, runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE),
+              mesh,
+              dimensionedVector(&quot;alphawUwMean&quot;, dimVelocity, vector(0, 0, 0))) -&gt; volVectorField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a541ccccca557b2a19e64a9ae5f68d7ce">
+              <span class="m-doc-wrap-bumper">auto <a href="#a541ccccca557b2a19e64a9ae5f68d7ce" class="m-doc-self">alphasUsMean</a>(</span><span class="m-doc-wrap">IOobject(&quot;alphasUsMean&quot;, runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE),
+              mesh,
+              dimensionedVector(&quot;alphasUsMean&quot;, dimVelocity, vector(0, 0, 0))) -&gt; volVectorField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a96a9688b564dbc6e6624d1edf05452a2">
+              <span class="m-doc-wrap-bumper">auto <a href="#a96a9688b564dbc6e6624d1edf05452a2" class="m-doc-self">alpha_sMean</a>(</span><span class="m-doc-wrap">IOobject(&quot;alpha_sMean&quot;, runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE),
+              mesh,
+              dimensionedScalar(&quot;alphasUsMean&quot;, dimensionSet(0, 0, 0, 0, 0, 0, 0), 0.0)) -&gt; volScalarField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a043d69d6bee95bc86890499db18854c8">
+              <span class="m-doc-wrap-bumper">auto <a href="#a043d69d6bee95bc86890499db18854c8" class="m-doc-self">UwMeanF</a>(</span><span class="m-doc-wrap">IOobject(&quot;UwMeanF&quot;, runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE),
+              mesh,
+              dimensionedVector(&quot;UwMeanF&quot;, dimVelocity, vector(0, 0, 0))) -&gt; volVectorField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="adcfd9c0f4354d321a391f5ed72162557">
+              <span class="m-doc-wrap-bumper">auto <a href="#adcfd9c0f4354d321a391f5ed72162557" class="m-doc-self">UsMeanF</a>(</span><span class="m-doc-wrap">IOobject(&quot;UsMeanF&quot;, runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE),
+              mesh,
+              dimensionedVector(&quot;UsMeanF&quot;, dimVelocity, vector(0, 0, 0))) -&gt; volVectorField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a4a560fffd46570a6782f398d8aebf054">
+              <span class="m-doc-wrap-bumper">auto <a href="#a4a560fffd46570a6782f398d8aebf054" class="m-doc-self">UwPrime2MeanF</a>(</span><span class="m-doc-wrap">IOobject(&quot;UwPrime2MeanF&quot;, runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE),
+              mesh,
+              dimensionedTensor(&quot;UwPrime2MeanF&quot;, dimVelocity*dimVelocity, tensor::zero)) -&gt; volTensorField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="affe3283742e2102d482feb26b61b66af">
+              <span class="m-doc-wrap-bumper">auto <a href="#affe3283742e2102d482feb26b61b66af" class="m-doc-self">UsPrime2MeanF</a>(</span><span class="m-doc-wrap">IOobject(&quot;UsPrime2MeanF&quot;, runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE),
+              mesh,
+              dimensionedTensor(&quot;UsPrime2MeanF&quot;, dimVelocity*dimVelocity, tensor::zero)) -&gt; volTensorField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a52d3aa553fbc40cf7540aa4ee4a67178">
+              <span class="m-doc-wrap-bumper">auto <a href="#a52d3aa553fbc40cf7540aa4ee4a67178" class="m-doc-self">TKEMean</a>(</span><span class="m-doc-wrap">IOobject(&quot;TKEMean&quot;, runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE),
+              mesh,
+              dimensionedScalar(&quot;TKEMean&quot;, dimVelocity*dimVelocity, 0)) -&gt; volScalarField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a90cfae44d1ed10563373a39a534041c7">
+              <span class="m-doc-wrap-bumper">auto <a href="#a90cfae44d1ed10563373a39a534041c7" class="m-doc-self">TKEMeanProd</a>(</span><span class="m-doc-wrap">IOobject(&quot;TKEMeanProd&quot;, runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE),
+              mesh,
+              dimensionedScalar(&quot;TKEMeanProd&quot;, dimVelocity*dimVelocity*dimVelocity/dimLength, 0)) -&gt; volScalarField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a8af85551f8be5bd0bdd7d8ad95e4a6db">
+              <span class="m-doc-wrap-bumper">auto <a href="#a8af85551f8be5bd0bdd7d8ad95e4a6db" class="m-doc-self">SGSstrainTensor</a>(</span><span class="m-doc-wrap">IOobject(&quot;SGSstrainTensor&quot;, runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE),
+              mesh,
+              dimensionedSymmTensor(&quot;SGSstrainTensor&quot;, dimVelocity/dimLength, symmTensor::zero)) -&gt; volSymmTensorField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a65147749269551c8b92183ae27d03114">
+              <span class="m-doc-wrap-bumper">auto <a href="#a65147749269551c8b92183ae27d03114" class="m-doc-self">BB</a>(</span><span class="m-doc-wrap">IOobject(&quot;BB&quot;, runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE),
+              mesh,
+              dimensionedSymmTensor(&quot;BB&quot;, dimVelocity/dimLength, symmTensor::zero)) -&gt; volSymmTensorField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a7ddd64f4bb1e6e8d3fb7a3c47a15476f">
+              <span class="m-doc-wrap-bumper">auto <a href="#a7ddd64f4bb1e6e8d3fb7a3c47a15476f" class="m-doc-self">turbDiffusionMean</a>(</span><span class="m-doc-wrap">IOobject(&quot;turbDiffusionMean&quot;, runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE),
+              mesh,
+              dimensionedScalar(&quot;turbDiffusionMean&quot;, dimVelocity*dimVelocity*dimVelocity/dimLength, 0.0)) -&gt; volScalarField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a23ed68bc9d07587db6dc69dfe7481c87">
+              <span class="m-doc-wrap-bumper">auto <a href="#a23ed68bc9d07587db6dc69dfe7481c87" class="m-doc-self">turbDiffMean</a>(</span><span class="m-doc-wrap">IOobject(&quot;turbDiffMean&quot;, runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE),
+              mesh,
+              dimensionedVector(&quot;turbDiffMean&quot;, dimVelocity*dimVelocity*dimVelocity, vector::zero)) -&gt; volVectorField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="ac97ac470478761374cab54c8852a875f">
+              <span class="m-doc-wrap-bumper">auto <a href="#ac97ac470478761374cab54c8852a875f" class="m-doc-self">pressDiffusionMean</a>(</span><span class="m-doc-wrap">IOobject(&quot;pressDiffusionMean&quot;, runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE),
+              mesh,
+              dimensionedScalar(&quot;pressDiffusionMean&quot;, dimVelocity*dimVelocity*dimVelocity/dimLength, 0.0)) -&gt; volScalarField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="ac4e372fb55db15191b4976bfe3122102">
+              <span class="m-doc-wrap-bumper">auto <a href="#ac4e372fb55db15191b4976bfe3122102" class="m-doc-self">strainTensor</a>(</span><span class="m-doc-wrap">IOobject(&quot;strainTensor&quot;, runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE),
+              mesh,
+              dimensionedSymmTensor(&quot;strainTensor&quot;, dimVelocity/dimLength, symmTensor::zero)) -&gt; volSymmTensorField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a03627e05a8b2d4e473039549677250b8">
+              <span class="m-doc-wrap-bumper">auto <a href="#a03627e05a8b2d4e473039549677250b8" class="m-doc-self">viscDissMean</a>(</span><span class="m-doc-wrap">IOobject(&quot;viscDissMean&quot;, runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE),
+              mesh,
+              dimensionedScalar(&quot;viscDissMean&quot;, dimVelocity*dimVelocity*dimVelocity/dimLength, 0.0)) -&gt; volScalarField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a32486b4eb99397d38b14ac4518fda725">
+              <span class="m-doc-wrap-bumper">auto <a href="#a32486b4eb99397d38b14ac4518fda725" class="m-doc-self">viscDiffMean</a>(</span><span class="m-doc-wrap">IOobject(&quot;viscDiffMean&quot;, runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE),
+              mesh,
+              dimensionedScalar(&quot;viscDiffMean&quot;, dimVelocity*dimVelocity*dimVelocity/dimLength, 0.0)) -&gt; volScalarField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a7756d31f3592336ad7e30b5aa3f6f3f2">
+              <span class="m-doc-wrap-bumper">auto <a href="#a7756d31f3592336ad7e30b5aa3f6f3f2" class="m-doc-self">SGSStrainTensor</a>(</span><span class="m-doc-wrap">IOobject(&quot;SGSstrainTensor&quot;, runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE),
+              mesh,
+              dimensionedSymmTensor(&quot;SGSStrainTensor&quot;, dimVelocity/dimLength, symmTensor::zero)) -&gt; volSymmTensorField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a50958623de6a0d9cc0882e8a2516084c">
+              <span class="m-doc-wrap-bumper">auto <a href="#a50958623de6a0d9cc0882e8a2516084c" class="m-doc-self">SGSDissMean</a>(</span><span class="m-doc-wrap">IOobject(&quot;SGSDissMean&quot;, runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE),
+              mesh,
+              dimensionedScalar(&quot;SGSDissMean&quot;, dimVelocity*dimVelocity*dimVelocity/dimLength, 0.0)) -&gt; volScalarField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a43f50adc5bd40e3354f8406a4b9601f0">
+              <span class="m-doc-wrap-bumper">auto <a href="#a43f50adc5bd40e3354f8406a4b9601f0" class="m-doc-self">SGSDiffMean</a>(</span><span class="m-doc-wrap">IOobject(&quot;SGSDiffMean&quot;, runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE),
+              mesh,
+              dimensionedVector(&quot;SGSDiffMean&quot;, dimVelocity*dimVelocity*dimVelocity, vector::zero)) -&gt; volVectorField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="abf931412dc2410f2a4e346aa1e9475d3">
+              <span class="m-doc-wrap-bumper">auto <a href="#abf931412dc2410f2a4e346aa1e9475d3" class="m-doc-self">SGSDiffusionMean</a>(</span><span class="m-doc-wrap">IOobject(&quot;SGSDiffusionMean&quot;, runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE),
+              mesh,
+              dimensionedScalar(&quot;SGSDiffusionMean&quot;, dimVelocity*dimVelocity*dimVelocity/dimLength, 0.0)) -&gt; volScalarField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="ae46526ce60af80d774f98eb8336a52ae">
+              <span class="m-doc-wrap-bumper">auto <a href="#ae46526ce60af80d774f98eb8336a52ae" class="m-doc-self">dragContwMean</a>(</span><span class="m-doc-wrap">IOobject(&quot;dragContwMean&quot;, runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE),
+              mesh,
+              dimensionedScalar(&quot;dragContwMean&quot;, dimVelocity*dimVelocity*dimVelocity/dimLength, 0.0)) -&gt; volScalarField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a6219eec0e933708ca394a6b7d2e57403">
+              <span class="m-doc-wrap-bumper">auto <a href="#a6219eec0e933708ca394a6b7d2e57403" class="m-doc-self">alphawFluct</a>(</span><span class="m-doc-wrap">IOobject(&quot;alphawFluct&quot;, runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE),
+              mesh,
+              dimensionedVector(&quot;alphawFluct&quot;, dimVelocity*dimVelocity*dimVelocity, vector::zero)) -&gt; volVectorField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="aa7eb074ffccdf02c0d509e25a525b5b3">
+              <span class="m-doc-wrap-bumper">auto <a href="#aa7eb074ffccdf02c0d509e25a525b5b3" class="m-doc-self">alphawFluctMean</a>(</span><span class="m-doc-wrap">IOobject(&quot;alphawFluctMean&quot;, runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE),
+              mesh,
+              dimensionedVector(&quot;alphawFluctMean&quot;, dimVelocity*dimVelocity*dimVelocity, vector::zero)) -&gt; volVectorField</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a943ab007999c21149d2f956a83e1b4b2">
+              <span class="m-doc-wrap-bumper">auto <a href="#a943ab007999c21149d2f956a83e1b4b2" class="m-doc-self">alphawFluctMeanHeader</a>(</span><span class="m-doc-wrap">&quot;alphawFluctMean&quot;,
+              runTime. timeName(),
+              mesh,
+              IOobject::NO_READ) -&gt; IOobject</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a8faa9e8bf78adcb2106bec77bea47325">
+              <span class="m-doc-wrap-bumper"><a href="#a8faa9e8bf78adcb2106bec77bea47325" class="m-doc-self">if</a>(</span><span class="m-doc-wrap">alphawFluctMeanHeader.typeHeaderOk&lt;volVectorField&gt;true)</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="adf1199649b7c39da82a7751a4b96525d">
+              <span class="m-doc-wrap-bumper">auto <a href="#adf1199649b7c39da82a7751a4b96525d" class="m-doc-self">alpha_sMeanHeader</a>(</span><span class="m-doc-wrap">&quot;alpha_sMean&quot;,
+              runTime. timeName(),
+              mesh,
+              IOobject::NO_READ) -&gt; IOobject</span>
+            </dt>
+            <dd><span></span></dd>
+            <dt id="a08c302ff0e3b36a38c0acb8f4b826981">
+              <span class="m-doc-wrap-bumper"><a href="#a08c302ff0e3b36a38c0acb8f4b826981" class="m-doc-self">if</a>(</span><span class="m-doc-wrap">alpha_sMeanHeader.typeHeaderOk&lt;volScalarField&gt;true)</span>
+            </dt>
+            <dd><span></span></dd>
+          </dl>
+        </section>
+        <section id="var-members">
+          <h2><a href="#var-members">Variables</a></h2>
+          <dl class="m-doc">
+            <dt id="ac5c57b92cf15a77bb9ee9f03d4612091">
+              scalar <a href="#ac5c57b92cf15a77bb9ee9f03d4612091" class="m-doc-self">avCount</a>
+            </dt>
+            <dd><span></span></dd>
+          </dl>
+        </section>
+      </div>
+    </div>
+  </div>
+</article></main>
+<div class="m-doc-search" id="search">
+  <a href="#!" onclick="return hideSearch()"></a>
+  <div class="m-container">
+    <div class="m-row">
+      <div class="m-col-m-8 m-push-m-2">
+        <div class="m-doc-search-header m-text m-small">
+          <div><span class="m-label m-default">Tab</span> / <span class="m-label m-default">T</span> to search, <span class="m-label m-default">Esc</span> to close</div>
+          <div id="search-symbolcount">&hellip;</div>
+        </div>
+        <div class="m-doc-search-content">
+          <form>
+            <input type="search" name="q" id="search-input" placeholder="Loading &hellip;" disabled="disabled" autofocus="autofocus" autocomplete="off" spellcheck="false" />
+          </form>
+          <noscript class="m-text m-danger m-text-center">Unlike everything else in the docs, the search functionality <em>requires</em> JavaScript.</noscript>
+          <div id="search-help" class="m-text m-dim m-text-center">
+            <p class="m-noindent">Search for symbols, directories, files, pages, OpenGL, GLSL, Vulkan and OpenAL APIs. You can omit any prefix from the symbol or file path; adding a <code>:</code> or <code>/</code> suffix lists all members of given symbol or directory.</p> <p class="m-noindent">Use <span class="m-label m-dim">&darr;</span> / <span class="m-label m-dim">&uarr;</span> to navigate through the list, <span class="m-label m-dim">Enter</span> to go. <span class="m-label m-dim">Tab</span> autocompletes common prefix, you can copy a link to the result using <span class="m-label m-dim">⌘</span> <span class="m-label m-dim">L</span> while <span class="m-label m-dim">⌘</span> <span class="m-label m-dim">M</span> produces a Markdown link.</p>
+          </div>
+          <div id="search-notfound" class="m-text m-warning m-text-center">Sorry, nothing was found.</div>
+          <ul id="search-results"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="search-v2.js"></script>
+<script src="searchdata-v2.js" async="async"></script>
+<footer><nav>
+  <div class="m-container">
+    <div class="m-row">
+      <div class="m-col-l-10 m-push-l-1">
+        <p>sedInterFoam docs. Part of the <a href="https://github.com/CyrilleBonamy/sedInterFoam">sedInterFoam project</a>, copyright © <a href="mailto:cyrille.bonamy@univ-grenoble-alpes.fr">Cyrille Bonamy</a> and <a href="credits-contributors.html">contributors</a>, 2023&ndash;2026.<br />Generated by <a href="https://doxygen.org/">Doxygen</a> 1.9.3 and <a href="https://mcss.mosra.cz/">m.css</a>. Contact the team via <a href="https://github.com/CyrilleBonamy/sedInterFoam">GitHub</a> or <a href="mailto:cyrille.bonamy@univ-grenoble-alpes.fr">e-mail</a>.</p>
+      </div>
+    </div>
+  </div>
+</nav></footer>
+</body>
+</html>
