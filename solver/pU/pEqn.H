@@ -191,7 +191,12 @@ License
             alphasf*rUsAf + alphaff*rUfAf
         );
 
-        // Update the fixedFluxPressure BCs to ensure flux consistency
+        // Update the fixedFluxPressure BCs to ensure flux consistency.
+        // Both phase fluxes must be subtracted (mixture wall flux =
+        // alphas*phi_s + alphaf*phi_f): on a moving wall this is essential,
+        // otherwise the wall velocity leaks into the pressure BC and drives a
+        // spurious wall-normal flow. On a static wall Us = Uf = 0 and the
+        // expression is unchanged.
         setSnGrad<fixedFluxPressureFvPatchScalarField>
         (
             p_rgh.boundaryFieldRef(),
@@ -199,7 +204,7 @@ License
                 phiHbyA.boundaryField()
               - alphasf.boundaryField()
                *(mesh.Sf().boundaryField() & Us.boundaryField())
-              + alphaff.boundaryField()
+              - alphaff.boundaryField()
                *(mesh.Sf().boundaryField() & Uf.boundaryField())
              )
             /(mesh.magSf().boundaryField()*Dp.boundaryField())
