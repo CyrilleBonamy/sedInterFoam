@@ -78,8 +78,8 @@ Five choices keep the case within what SedFoam can model:
   settling velocity of the sand and drives `pff` to its singular value at
   `alphasMax`.
 - The beach is **submerged** and the wave does not break on it: it arrives
-  at the crest with `H = 8.5 cm` in 0.29 m of water, i.e. `H/h = 0.3`, below
-  the breaking limit of about 0.5.  A breaking wave throws a sand plume into
+  at the crest with a peak-to-peak range of 14 cm in 0.30 m of water, i.e.
+  `H/h = 0.45`, just below the breaking limit of about 0.5.  A breaking wave throws a sand plume into
   the air, and SedFoam does not model the air/sediment interaction: sand in
   air falls at the air terminal velocity, compacts and makes the same `pff`
   blow-up.  For the same reason an emerged (dry) beach cannot be used.
@@ -92,28 +92,38 @@ cells; the first wave resets it to a continuous surface without moving the
 bed mass.
 
 The mesh is coarse on purpose (21 600 cells, `dx = 5 cm`, `dy = 2 cm`): the
-full 20 s run (13 wave periods, 4000 time steps at `dt = 5 ms`; the wave needs
-7.5 s to reach the beach) takes about 33 minutes in serial, while still
-resolving the wave, its shoaling on the beach and the bed evolution.
+full 20 s run (13 wave periods, 4000 time steps at `dt = 5 ms`; the front
+needs 5.7 s to reach `x = 12 m` and the wave is settled on the beach after
+about 11 s) takes about 33 minutes in serial, while still resolving the
+wave, its shoaling on the beach and the bed evolution.
 
-The wave is characterised by fitting the free-surface elevation at the wave
-frequency over the last periods of the run (`writeInterval 0.5 s`):
+The wave is characterised on its last period (18.5 to 20 s), when it is
+settled over the whole flume.  The tutorial writes every 0.5 s, i.e. three
+samples per period: the harmonics of the wave then fold onto the fundamental,
+so the statistics below come from the same case rerun with `writeInterval
+0.1`; the wave height at a station is the peak-to-peak
+range of the free surface over the period, and the incident and reflected
+waves are separated by a least-squares fit of `I exp(ikx) + R exp(-ikx)` on
+the rigid floor:
 
-- wavelength `L = 3.05 m` against `2.98 m` for the linear dispersion relation
+- wavelength `L = 3.04 m` against `2.98 m` for the linear dispersion relation
   of `T = 1.5 s` in `h = 0.59 m` -- the wave travels at the correct speed over
   the whole 20 m;
-- incident wave height `H = 11.1 cm` for a 4.18 cm stroke, i.e. 11 % above
+- incident wave height `H = 11.4 cm` for a 4.18 cm stroke, i.e. 14 % above
   the linear wave-maker estimate of 10 cm (normal at `kH/2 = 0.12`), and a
-  reflection coefficient of only 0.09 on the beach;
-- local wave height 11.9 cm at `x = 5 m`, 11.4 cm at `x = 13.5 m` and 8.5 cm
-  over the beach crest, where the depth has halved.
+  reflected wave of 1.0 cm, i.e. a reflection coefficient of 0.09 on the
+  beach;
+- local range 12.4 cm at `x = 5 m`, 12.1 cm at `x = 12 m` and 14.0 cm over
+  the beach crest, where the depth has halved and the wave shoals.
 
-After 13 periods the beach has moved: the upper beach and the crest have
-eroded by up to 3.5 cm, the toe has gained up to 3.9 cm, and sand has been
-carried 1.8 m upstream of the toe by the undertow.  The sand mass is
-conserved to `1e-6` (`sum(alpha.solid*V) = 0.596448` from the first to the
-last time step) and the contact pressure stays at its hydrostatic value
-(`max(pff) = 4.4 kPa`).
+After 13 periods the beach has moved: the crest edge is eroded by 6.1 cm at
+`x = 17.4 m`, the foot of the slope has gained 6.4 cm at `x = 15.3 m`, and
+the sand eroded at the crest edge is carried down the slope by the undertow
+and deposited there -- the classical two-dimensional beach profile.  The
+sand mass is conserved to `1e-6` (`sum(alpha.solid*V) = 0.596449` from the
+first to the last time step) and the contact pressure stays at its
+hydrostatic value (`max(pff) = 4.4 kPa`, against 4.5 kPa for the initial
+column).
 
 ## Running a case
 

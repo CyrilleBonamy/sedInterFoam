@@ -7,6 +7,8 @@
 /*!
 \mainpage
 <!--sedInterFoam Manual-->
+@image html "pistonBeachBanner.png" "The pistonBeach tutorial at t = 17.5 s: the last 6 m of the flume, where the wave shoals on the 1:8 erodible beach.  Colour: streamwise water velocity (red onshore, blue offshore); yellow: sand; black line: free surface; dashed line: initial beach, with the sand deposited at the foot of the slope and eroded at the crest edge." width=1000px
+
 <h2>Introduction</h2>
 
 This documentation describes <b>sedInterFoam</b>, a three-dimensional

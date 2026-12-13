@@ -167,6 +167,10 @@ erodible 1:8 beach, where it moves the sand.  It is the only case that
 combines a <b>moving wall</b>, a <b>free surface</b> and an <b>erodible
 bed</b>.
 
+@image html "pistonBeachScheme.png" "Figure 1: (a) geometry of the case and (b) the wave maker.  The mesh-motion buffer (grey) is the zone where the diffusivity of constant/motionDiffusivity has dropped to 1e-4: it absorbs the 4.18 cm stroke of the piston, while the rest of the mesh (white) is carried rigidly and does not stretch." width=800px
+
+@image html "pistonBeachMesh.png" "Figure 2: the 21 600-cell mesh, one face in five (left), and a zoom on the beach toe with alpha.solid in colour (right).  The 1:8 slope cannot follow the cell faces: it cuts through them, so the bed is a staircase, and the 98 cells crossed by the slope are loose (alpha.solid = 0.58 to 0.60 instead of 0.61 in the full bed): their contact pressure does not exceed 7 Pa, against 2.8 kPa at the bottom of the beach block." width=900px
+
 \subsection pistonBeachWave The wave maker
 
 The piston is the whole inlet wall (from the floor at \f$y=0.16\f$ m up to
@@ -256,38 +260,67 @@ the case must be decomposed with <code>decomposePar -constant</code>
 <li>The flat parts of the bed (the toe and the crest) are placed on mesh
     <b>faces</b>, never on a cell centre.
 <li>The beach is <b>submerged</b> and the wave does not break on it
-    (\f$H/h=0.3\f$ at the crest, below the breaking limit of about 0.5).  A
+    (\f$H/h=0.45\f$ at the crest, just below the breaking limit of about
+    0.5).  A
     breaking wave throws a sand plume into the air, and the air/sediment
     interaction is not modelled.
 </ul>
 
 \subsection pistonBeachResults Validation
 
-The full 20 s run (13 periods, 4000 time steps at \f$\Delta t=5\f$ ms; the
-wave needs 7.5 s to reach the beach) takes about 33 minutes in serial.  The
-wave is measured on the last period by fitting the free surface at the wave
-frequency:
+The full 20 s run (13 periods, 4000 time steps at \f$\Delta t=5\f$ ms)
+takes about 33 minutes in serial.  The wave front reaches \f$x=12\f$ m at
+\f$t=5.7\f$ s, but the wave has not reached its steady amplitude on the
+beach before \f$t\approx11\f$ s, so every measurement below is made on the
+last period, 18.5 to 20 s.  The wavelength and the reflection are obtained
+by fitting the free surface at the wave frequency on that period, the
+incident and reflected waves being separated by a least squares fit of
+\f$Ie^{ikx}+Re^{-ikx}\f$ on the rigid floor.  The wave height at a station
+is the peak-to-peak range over the period: the wave is not a pure sinusoid
+(the crest is sharper than the trough), so a single-harmonic fit would
+leak.
 
 <table>
 <tr><th>Quantity</th><th>Measured</th><th>Reference</th></tr>
-<tr><td>wavelength</td><td>3.05 m</td>
+<tr><td>wavelength</td><td>3.04 m</td>
     <td>2.98 m (linear dispersion, \f$T=1.5\f$ s, \f$h=0.59\f$ m)</td></tr>
-<tr><td>incident wave height</td><td>11.1 cm</td>
+<tr><td>incident wave height</td><td>11.4 cm</td>
     <td>10 cm (linear wave-maker estimate)</td></tr>
+<tr><td>reflected wave height</td><td>1.0 cm</td><td>&mdash;</td></tr>
 <tr><td>reflection coefficient</td><td>0.09</td><td>&mdash;</td></tr>
-<tr><td>wave height at \f$x=5\f$ m</td><td>11.9 cm</td><td>&mdash;</td></tr>
-<tr><td>wave height on the crest</td><td>8.5 cm</td><td>&mdash;</td></tr>
-<tr><td>erosion / deposition</td><td>up to 3.5 cm / 3.9 cm</td><td>&mdash;</td></tr>
-<tr><td>sand mass</td><td><code>sum(alpha.solid*V) = 0.596448</code></td>
+<tr><td>wave height at \f$x=5\f$ m</td><td>12.4 cm</td><td>&mdash;</td></tr>
+<tr><td>wave height at \f$x=12\f$ m</td><td>12.1 cm</td><td>&mdash;</td></tr>
+<tr><td>free-surface range on the crest</td><td>14.0 cm</td>
+    <td>&mdash; (shoaling on the 1:8 slope)</td></tr>
+<tr><td>erosion / deposition</td><td>6.1 cm / 6.4 cm</td><td>&mdash;</td></tr>
+<tr><td>sand mass</td><td><code>sum(alpha.solid*V) = 0.596449</code></td>
     <td>constant to \f$10^{-6}\f$</td></tr>
-<tr><td>max contact pressure</td><td>4.4 kPa</td>
-    <td>hydrostatic value</td></tr>
+<tr><td>max contact pressure</td><td>4.5 kPa</td>
+    <td>\f$a_{ref}(\rho_s-\rho_w)gh_s=4.5\f$ kPa, with
+    \f$a_{ref}=0.60\f$ and \f$h_s=0.46\f$ m of sand</td></tr>
 </table>
 
-The wave travels at the correct speed over the whole 20 m, the reflection on
-the beach is small, and after 13 periods the upper beach and the crest have
-eroded by up to 3.5 cm while the toe has gained up to 3.9 cm; sand has been
-carried 1.8 m upstream of the toe by the undertow.
+@image html "pistonBeachWave.png" "Figure 3: piston displacement, imposed by oscillatingDisplacement and read back from pointDisplacement (top), and free-surface elevation at three stations (bottom).  This figure needs a finer output than the 0.5 s of the tutorial, which gives three samples per period and folds the harmonics of the wave onto the fundamental: the case was run again with writeInterval 0.1 s.  The piston follows a sin(wt) exactly; the front reaches x = 5 m at t = 2.7 s and x = 12 m at t = 5.7 s, i.e. 2.3 m/s, close to sqrt(gh) = 2.4 m/s." width=700px
+
+@image html "pistonBeachProfile.png" "Figure 4: bed and free surface at t = 20 s against the initial bed, on the beach.  The bed is eroded by 6.1 cm at x = 17.4 m, where the slope meets the flat crest and the wave shoals; the sand is carried down the slope by the undertow and deposited at its foot (6.4 cm at x = 15.3 m).  The staircase is the discretisation of figure 2, and the total sand mass is conserved." width=700px
+
+The wave travels at the correct speed over the whole 20 m and the reflection
+on the beach is small.  After 13 periods the bed has moved by at most 6 cm:
+the crest edge is eroded where the wave shoals and the foot of the slope is
+the only place that gains sand: the classical two-dimensional erosion
+profile.  The sand mass is constant over the whole run, to
+\f$10^{-6}\f$ of its 0.596 m<sup>3</sup>: the mesh motion carries the sand
+without
+diffusing it, which is the property the buffer of section
+\ref pistonBeachDiffusivity is designed for.
+
+The four figures of this page and the banner of the front page are produced
+by <code>tutorials/Py/plot_pistonBeach.py</code>, which reads the time
+directories with <code>fluidfoam</code> and plots them with matplotlib:
+
+\verbatim
+python3 tutorials/Py/plot_pistonBeach.py <case> <figdir> [<fine case>]
+\endverbatim
 
 \subsection pistonBeachRun Running the case
 

@@ -108,3 +108,20 @@ must stay upstream of the sand (the bed starts at `x = 15 m`), and it must be
 long enough to absorb `a = 4.18 cm` with a few percent of compression per
 cell.  Whatever the width, check that the beach does not move:
 `sum(alpha.solid*V)` must stay constant to `1e-6` over the whole run.
+
+Figures
+-------
+
+`tutorials/Py/plot_pistonBeach.py` post-processes a finished run with
+`fluidfoam` and writes the figures of the manual (scheme, mesh, beach
+picture, bed profile):
+
+```bash
+python3 ../../Py/plot_pistonBeach.py . ../../../doc/images
+```
+
+The free-surface time series is the exception: sampling a 1.5 s wave every
+0.5 s (the `writeInterval` of `system/controlDict`) gives three samples per
+period, which folds the harmonics of the wave onto the fundamental, so the
+script takes an optional third argument, a copy of the case run with
+`writeInterval 0.1`.
