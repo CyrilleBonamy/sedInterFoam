@@ -4,7 +4,8 @@ DOXYFILE = 'Doxyfile-mcss'
 
 STYLESHEETS = [
     'https://fonts.googleapis.com/css?family=Source+Sans+Pro:400,400i,600,600i%7CSource+Code+Pro:400,400i,600&subset=latin-ext',
-    '../css/m-dark+documentation.compiled.css'
+    '../css/m-dark+documentation.compiled.css',
+    'extra.css'
 ]
 
 MAIN_PROJECT_URL = 'https://github.com/CyrilleBonamy/sedInterFoam'
@@ -38,7 +39,7 @@ FINE_PRINT = """<p>sedInterFoam docs. Part of the <a href="https://github.com/Cy
 
 SEARCH_HELP = """<p class="m-noindent">Search for symbols, directories, files, pages, OpenGL, GLSL, Vulkan and OpenAL APIs. You can omit any prefix from the symbol or file path; adding a <code>:</code> or <code>/</code> suffix lists all members of given symbol or directory.</p> <p class="m-noindent">Use <span class="m-label m-dim">&darr;</span> / <span class="m-label m-dim">&uarr;</span> to navigate through the list, <span class="m-label m-dim">Enter</span> to go. <span class="m-label m-dim">Tab</span> autocompletes common prefix, you can copy a link to the result using <span class="m-label m-dim">⌘</span> <span class="m-label m-dim">L</span> while <span class="m-label m-dim">⌘</span> <span class="m-label m-dim">M</span> produces a Markdown link.</p>"""
 
-FAVICON = ''
+FAVICON = 'images/sedInterFoam_icon.png'
 
 VERSION_LABELS = True
 

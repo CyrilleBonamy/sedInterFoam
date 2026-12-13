@@ -1,4 +1,4 @@
-# sedInterFoam
+<p align="center"><img src="doc/images/sedinterfoam_logo.png" alt="sedInterFoam" width="420"></p>
 
 [![Release](https://img.shields.io/badge/release-2606-blue.svg)](http://github.com/SedFoam/sedInterFoam)
 [![OpenFOAM v2606](https://img.shields.io/badge/OpenFOAM-v2606-brightgreen.svg)](https://openfoam.com/)

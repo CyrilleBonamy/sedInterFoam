@@ -2,5 +2,5 @@
 GENERATE_HTML           = NO
 GENERATE_XML            = YES
 XML_PROGRAMLISTING      = NO
-FAVICON =
+FAVICON = images/sedInterFoam_icon.png
 XML_NS_MEMB_FILE_SCOPE = YES
