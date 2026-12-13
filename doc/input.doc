@@ -47,9 +47,11 @@ constant/motionDiffusivity             (optional, moving mesh)
 
 All the parameters of the physical dictionaries are read with
 <code>getOrDefault</code> (or <code>lookupOrDefault</code> for the switches in
-<code>controlDict</code>): every key is optional and has a default value
-given in the tables below, so a minimal dictionary only needs the phases of
-<code>transportProperties</code> and one drag model.
+<code>controlDict</code>): the keys are optional and take the default value of
+the tables below, except the few mandatory ones that are marked
+<code>- (required)</code>.  A minimal case therefore only needs the phases and
+the physical keys of <code>transportProperties</code>, one drag model and the
+<code>ppProperties</code> dictionary.
 
 \section inputPhases The phases and the volume fractions
 
@@ -97,8 +99,12 @@ The optional initial fields <code>pff</code>, <code>Theta</code>,
     <td>2.65</td><td>-</td></tr>
 <tr><td colspan="4"><b>global</b></td></tr>
 <tr><td><code>transportModel</code></td><td>only <code>Newtonian</code></td><td>-</td><td>-</td></tr>
-<tr><td><code>sigmagf</code></td><td>air&ndash;water surface tension \f$\sigma\f$</td>
-    <td>0.07</td><td>kg/s2</td></tr>
+<tr><td><code>sigmagf</code></td><td>surface tension between the fluid mixture
+    and the void (\f$\gamma\f$, i.e. air&ndash;water) \f$\sigma\f$</td>
+    <td>0.05</td><td>kg/s2</td></tr>
+<tr><td><code>sigmags</code></td><td>legacy companion of <code>sigmagf</code>
+    (read at start-up but not used by the equations)</td>
+    <td>0.04</td><td>kg/s2</td></tr>
 <tr><td><code>alphasSmall</code></td><td>minimum sediment fraction used in
     divisions (\f$\alpha_{small}\f$)</td><td>1e-6</td><td>-</td></tr>
 <tr><td><code>alphafSmall</code></td><td>minimum fluid fraction used in
@@ -212,9 +218,9 @@ SyamlalOBrien and WenYu; their expressions are given in \ref dragModels.
 
 <table>
 <tr><th>Parameter</th><th>Description</th><th>Default</th><th>Unit</th></tr>
-<tr><td><code>ppModel</code></td><td><code>JohnsonJackson</code> (default),
+<tr><td><code>ppModel</code></td><td><code>JohnsonJackson</code>,
     <code>Chauchat</code>, <code>Hsu</code> or
-    <code>MerckelbachKranenburg</code></td>
+    <code>MerckelbachKranenburg</code> (the key is mandatory)</td>
     <td>-</td><td>-</td></tr>
 <tr><td><code>alphasMax</code></td><td>maximum packing fraction
     \f$\alpha_{max}\f$ (also clips <code>alpha.solid</code>)</td>
@@ -245,28 +251,28 @@ Only read when the rheology is used; the model is switched on with
 <tr><td><code>granularDilatancy</code></td><td>enables the dilatancy model
     (transport of a plastic fraction)</td><td>- (required)</td><td>-</td></tr>
 <tr><td><code>alphasMaxG</code></td><td>maximum packing fraction of the
-    rheology \f$\alpha^G_{max}\f$</td><td>alphasMax</td><td>-</td></tr>
+    rheology \f$\alpha^G_{max}\f$</td><td>0.6</td><td>-</td></tr>
 <tr><td><code>muss</code></td><td>static friction coefficient \f$\mu_s\f$</td>
-    <td>0.32</td><td>-</td></tr>
+    <td>0.38</td><td>-</td></tr>
 <tr><td><code>mu2</code></td><td>limit friction coefficient \f$\mu_2\f$</td>
-    <td>0.85</td><td>-</td></tr>
+    <td>0.64</td><td>-</td></tr>
 <tr><td><code>I0</code></td><td>rheological number \f$I_0\f$</td>
-    <td>0.0077</td><td>-</td></tr>
+    <td>0.3</td><td>-</td></tr>
 <tr><td><code>Bphi</code></td><td>coefficient \f$B_\phi\f$ of the pressure
-    law</td><td>1</td><td>-</td></tr>
+    law</td><td>0.31</td><td>-</td></tr>
 <tr><td><code>n</code></td><td>exponent of the Krieger&ndash;Dougherty
     viscosity</td><td>2.5</td><td>-</td></tr>
 <tr><td><code>BulkFactor</code></td><td>factor of the bulk viscosity</td>
     <td>0</td><td>-</td></tr>
 <tr><td><code>relaxPs</code></td><td>relaxation coefficient of the shear
-    pressure</td><td>0 (no relaxation)</td><td>-</td></tr>
-<tr><td><code>PsMin</code></td><td>minimum shear pressure</td><td>0</td>
+    pressure (1 means no relaxation)</td><td>1</td><td>-</td></tr>
+<tr><td><code>PsMin</code></td><td>minimum shear pressure</td><td>1e-6</td>
     <td>kg/(m s2)</td></tr>
 <tr><td><code>tau_inv_min</code></td><td>lower bound of the inverse time
-    scale</td><td>0</td><td>1/s</td></tr>
+    scale</td><td>1e-12</td><td>1/s</td></tr>
 <tr><td><code>alphas_c</code>, <code>K_dila</code></td><td>critical fraction
     and relaxation coefficient of the dilatancy model</td>
-    <td>alphasMinFriction, 0</td><td>-</td></tr>
+    <td>0.585, 0</td><td>-</td></tr>
 <tr><td><code>FrictionModel</code></td><td><code>Coulomb</code>,
     <code>MuI</code>, <code>MuIv</code>, <code>MuIdimLess</code>,
     <code>MuIvdimLess</code> or <code>none</code></td><td>-</td><td>-</td></tr>
@@ -288,17 +294,21 @@ exclusive with the granular rheology.
     <td>- (required)</td></tr>
 <tr><td><code>e</code></td><td>restitution coefficient</td><td>0.9</td></tr>
 <tr><td><code>muPart</code></td><td>particle&ndash;wall restitution</td>
-    <td>0.4</td></tr>
+    <td>0</td></tr>
 <tr><td><code>alphasMax</code></td><td>maximum packing fraction of the theory</td>
     <td>0.6</td></tr>
 <tr><td><code>MaxTheta</code></td><td>maximum granular temperature</td>
-    <td>1e-3 m2/s2</td></tr>
+    <td>1e3 m2/s2</td></tr>
 <tr><td><code>phi</code></td><td>internal friction angle (degrees), used by the
-    frictional stress of the theory</td><td>20.487</td></tr>
-<tr><td><code>psi</code></td><td>specularity coefficient</td><td>0</td></tr>
+    frictional stress of the theory</td><td>32</td></tr>
+<tr><td><code>psi</code></td><td>specularity coefficient, kept for
+    compatibility with the sedFoam inputs but <i>not read</i> by
+    sedInterFoam</td><td>0</td></tr>
 <tr><td><code>limitProduction</code>, <code>extended</code>,
-    <code>killJ2_</code>, <code>quadraticCorrectionJ1_</code></td>
-    <td>switches of the collisional model</td><td>off / 0</td></tr>
+    <code>writeTBudget</code></td><td>switches of the collisional model and of
+    the granular-temperature budget output</td><td>off</td></tr>
+<tr><td><code>killJ2_</code>, <code>quadraticCorrectionJ1_</code></td>
+    <td>coefficients of the frictional-stress corrections</td><td>1, 1</td></tr>
 <tr><td><code>viscosityModel</code></td><td><code>GarzoDufty</code>,
     <code>GarzoDuftyMod</code>, <code>Gidaspow</code>,
     <code>HrenyaSinclair</code>, <code>Syamlal</code> or <code>none</code></td>
@@ -360,7 +370,9 @@ from the time directory when the corresponding model is active.
 <tr><td><code>B</code></td><td>turbulence-modulation coefficient (energy
     extracted by the particles)</td><td>0.25</td></tr>
 <tr><td><code>Tpsmall</code></td><td>lower bound of the particle time scale
-    \f$T_p\f$</td><td>1e-6 kg/(m3 s)</td></tr>
+    \f$T_p\f$</td><td>1e-6 s</td></tr>
+<tr><td><code>Usmall</code></td><td>lower bound of the velocity scale used in
+    the two-phase turbulence source terms</td><td>1e-6 m/s</td></tr>
 </table>
 
 \section inputFilter File filterProperties
@@ -495,7 +507,7 @@ Besides the standard keys, <code>system/controlDict</code> may contain:
 <tr><td><code>limitTimeStepUr</code></td><td>includes the relative velocity of
     the phases in the Courant number</td><td>true</td></tr>
 <tr><td><code>maxAlphaCo</code></td><td>maximum interface Courant number
-    (used by <code>setDeltaT.H</code>)</td><td>1</td></tr>
+    (used by <code>setDeltaT.H</code>)</td><td>- (required)</td></tr>
 <tr><td><code>favreAveraging</code></td><td>writes the Favre-averaged
     statistics of the LES runs</td><td>false</td></tr>
 <tr><td><code>TKEBudgetLES</code></td><td>writes the subgrid kinetic-energy

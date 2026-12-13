@@ -191,39 +191,46 @@ velocity fluctuations with a gradient-transport assumption.
 
 The drag parameter \f$K\f$ is computed with one of the models of
 \ref dragModels, from the relative velocity
-\f$U_r=\|u^f_i-u^s_i\|\f$, the particle diameter \f$d_{eff}=s_F d\f$ and the
-fluid fraction \f$(1-\phi)\f$.
+\f$U_r=\|u^f_i-u^s_i\|\f$, the particle diameter (\f$d\f$ or the effective
+diameter \f$d_{eff}=s_F d\f$, depending on the model) and the fluid fraction
+\f$(1-\phi)\f$.
 
 \subsection dragModels Drag models
 
-Nine drag laws are available; they are selected with
-<code>dragModelsolid</code> and <code>dragModelwater</code> in
-<code>constant/interfacialProperties</code>.  In the table below
-\f$\beta=1-\phi\f$ is the fluid fraction, \f$d_{eff}=s_F d\f$ and the particle
-Reynolds number is \f$Re=U_r d_{eff}/\nu_f\f$.
+Eight drag laws are available; they are selected with
+<code>dragModelsolid</code> in <code>constant/interfacialProperties</code>
+(the <code>dragModelwater</code> entry found in the older cases is not read,
+see \ref inputInterfacial).  In the table below \f$\beta=1-\phi\f$ is the
+fluid fraction, \f$U_r\f$ the slip velocity, \f$d\f$ the particle diameter,
+\f$s_F\f$ the shape factor and \f$d_{eff}=s_F d\f$.  Four definitions of the
+particle Reynolds number are used: \f$Re=U_r d/\nu_f\f$ (SchillerNaumann,
+WenYu, SyamlalOBrien), \f$Re=U_r d_{eff}/\nu_f\f$ (DallaValle),
+\f$Re=\beta U_r d_{eff}/\nu_f\f$ (GidaspowSchillerNaumann) and
+\f$Re=\beta U_r d/\nu_f\f$ (Gibilaro).  Ergun and GidaspowErgunWenYu are
+written without \f$Re\f$.
 
 <table>
 <tr><th>Model</th><th>Drag parameter \f$K\f$</th></tr>
 <tr><td>SchillerNaumann</td>
-<td>\f$0.75\,C_d\rho_f U_r/d_{eff}\f$, \f$C_d=24(1+0.15Re^{0.687})/Re\f$ for
+<td>\f$0.75\,C_d\rho_f U_r/d\f$, \f$C_d=24(1+0.15Re^{0.687})/Re\f$ for
 \f$Re\le1000\f$, 0.44 otherwise</td></tr>
 <tr><td>GidaspowSchillerNaumann</td>
 <td>same \f$C_d\f$, \f$K=0.75\,C_d\rho_f U_r\beta^{-hExp}/d_{eff}\f$ with
 \f$Re=\beta U_r d_{eff}/\nu_f\f$</td></tr>
 <tr><td>WenYu</td>
-<td>same \f$C_d\f$, \f$K=0.75\,C_d\rho_f U_r\beta^{-2.65}/d_{eff}\f$</td></tr>
+<td>same \f$C_d\f$, \f$K=0.75\,C_d\rho_f U_r\beta^{-2.65}/d\f$</td></tr>
 <tr><td>DallaValle</td>
 <td>\f$0.75\,C_d\rho_f U_r\beta^{-hExp-1}/d_{eff}\f$,
 \f$C_d=0.4+24.4/Re\f$</td></tr>
 <tr><td>Ergun</td>
-<td>\f$150\,\phi\nu_f\rho_f/(\beta d_{eff})^2
-+1.75\,\rho_f U_r/(\beta d_{eff})\f$</td></tr>
+<td>\f$150\,\phi\nu_f\rho_f/(\beta d)^2
++1.75\,\rho_f U_r/(\beta d)\f$</td></tr>
 <tr><td>GidaspowErgunWenYu</td>
 <td>Ergun for \f$\beta{<}0.8\f$, GidaspowSchillerNaumann otherwise</td></tr>
 <tr><td>Gibilaro</td>
-<td>\f$(17.3/Re+0.336)\rho_f U_r\beta^{-2.8}/d_{eff}\f$</td></tr>
+<td>\f$(17.3/Re+0.336)\rho_f U_r\beta^{-2.8}/d\f$</td></tr>
 <tr><td>SyamlalOBrien</td>
-<td>\f$0.75\,C_d\rho_f U_r/(d_{eff}V_r^2)\f$,
+<td>\f$0.75\,C_d\rho_f U_r/(d V_r^2)\f$,
 \f$C_d=(0.63+4.8\sqrt{V_r/Re})^2\f$, \f$V_r\f$ from \f$A=\beta^{4.14}\f$ and
 \f$B=0.8\beta^{1.28}\f$ for \f$\beta\le0.85\f$, \f$\beta^{2.65}\f$
 otherwise</td></tr>

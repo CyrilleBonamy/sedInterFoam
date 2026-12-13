@@ -201,10 +201,12 @@ every ~0.5 s whatever the time step, and the Johnson&ndash;Jackson pressure of
 the surfacing cell diverges within 0.1 s.
 
 The cure is to confine the mesh motion to a buffer next to the paddle, so
-that the mesh is <b>exactly static</b> from \f$x=1.5\f$ m on.  The built-in
-diffusivities of <code>displacementLaplacian</code> do not allow this: they
-are built from the distance to the moving patches and decay, but never reach
-zero.  With <code>inverseDistance (piston)</code>, the displacement decays
+that the mesh is <b>static</b> downstream of it: at full stroke the
+displacement is 0.08 mm at \f$x=1.5\f$ m and 10 &micro;m across the whole
+beach, i.e. 0.2 &micro;m per cell, which is round-off for
+<code>alpha.solid</code>.  The built-in diffusivities of
+<code>displacementLaplacian</code> do not allow this: they are built from the
+distance to the moving patches and decay, but never reach zero.  With <code>inverseDistance (piston)</code>, the displacement decays
 only as \f$1-x^2/L^2\f$, i.e. 1.8 cm of the 4.18 cm stroke at the beach toe;
 with <code>uniform</code>, as \f$1-x/L\f$, i.e. 1.05 cm.  Both keep the sand
 moving.
@@ -223,8 +225,8 @@ The Laplace equation of the motion solver puts the displacement where
 \f$W\f$ is small (the displacement taken by a segment scales as the integral
 of \f$\mathrm{d}x/W\f$): 99.8 % of the stroke is absorbed by the 30 cells of
 5 cm that make up the buffer, the cells are compressed by at most 4 % at the
-end of the stroke, and the displacement has fallen to 0.07 mm at
-\f$x=1.5\f$ m and is zero to the round-off in the sand.  The full discussion
+end of the stroke, and the displacement has fallen to 0.08 mm at
+\f$x=1.5\f$ m and to a few microns in the sand.  The full discussion
 of the models and of the alternatives is in
 <code>tutorials/laminar/pistonBeach/README.md</code>.
 
@@ -293,7 +295,7 @@ carried 1.8 m upstream of the toe by the undertow.
 cd tutorials/laminar/pistonBeach
 ./Allclean
 ./Allrun              # 33 min in serial
-./Allrun -parallel    # 4 subdomains along the flume
+./Allrun -parallel    # 4 subdomains along the flume, about 10 min
 \endverbatim
 
 The parallel branch of <code>Allrun</code> runs
@@ -301,9 +303,10 @@ The parallel branch of <code>Allrun</code> runs
 <code>reconstructPar</code>; the number of subdomains is set in
 <code>system/decomposeParDict</code> (<code>simple</code>,
 <code>n (4 1 1)</code>).  Four subdomains along the flume turn the 33 min
-serial run into about 13 min, i.e. a speed-up of only 2.5: the case is too
-small and too 2D for a better scaling, and one rank necessarily carries the
-whole paddle buffer where the mesh moves.
+serial run into about 10 min: on a 2 s sample the solver time drops from 179 s
+to 56 s, a speed-up of 3.2.  The scaling is only modest because the case is
+small and 2D, and because one rank necessarily carries the whole paddle buffer
+where the mesh moves.
 
 \htmlonly
 Go to the <a href="faq.html">FAQ</a> or return to the
