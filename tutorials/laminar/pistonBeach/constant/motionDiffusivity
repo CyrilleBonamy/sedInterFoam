@@ -36,6 +36,22 @@ FoamFile
 // buffer (at most 4 % of compression per cell on the forward stroke).  The
 // remaining 0.07 mm is spread over the 13.5 m that separate the buffer from
 // the toe of the beach and is zero to round-off in the sand.
+//
+// Why a field rather than one of the built-in models: the displacementLaplacian
+// solver also offers uniform, inverseDistance (and its face/point variants),
+// inverseVolume and directional.  All of them build the diffusivity from the
+// distance to the moving patches: it decays, but never reaches zero, so the
+// flume -- the beach included -- would keep deforming by a fraction of a
+// millimetre at every step.  A field lets us impose a set profile instead:
+// with Wmin = 1e-4 in the buffer and 1 downstream, the Laplace equation puts
+// 99.8 % of the stroke where W is small (the displacement taken by a segment
+// scales as the integral of dx/W), so the tanh profile is zero to round-off
+// before x = 1.5 m.  See tutorials/laminar/pistonBeach/README.md for the
+// discussion of the models.
+//
+// This is a field in constant/, so the case must be decomposed with
+//     decomposePar -constant
+// (see system/decomposeParDict).
 
 dimensions      [0 0 0 0 0 0 0];
 

@@ -50,11 +50,18 @@ Five choices keep the case within what SedFoam can model:
   `x = 1.5 m` and is exactly zero on the beach).
 
   A sediment bed cannot be carried by a moving mesh: with
-  `inverseDistance (piston)` -- which translates the whole flume almost
-  rigidly -- the beach cells move, the bed surface loses about 0.01 of volume
-  fraction per *time step* while the cell just above gains as much, so the
-  surface creeps up one cell every 0.5 s whatever the time step and `pff`
-  diverges within 0.1 s.
+  `inverseDistance (piston)` -- for which the displacement decays only as
+  `1 - x^2/L^2`, i.e. 1.8 cm of the 4.18 cm stroke at the beach toe -- the
+  beach cells move, the bed surface loses about 0.01 of volume fraction per
+  *time step* while the cell just above gains as much, so the surface creeps
+  up one cell every 0.5 s whatever the time step and `pff` diverges within
+  0.1 s.
+
+  `displacementLaplacian` accepts several diffusivities (`uniform`,
+  `inverseDistance` and its face/point variants, `inverseVolume`,
+  `directional`, `file`, ...); why this case needs a `file` (a set profile
+  that reaches exactly zero before the sand) rather than the usual
+  `inverseDistance` is documented in `laminar/pistonBeach/README.md`.
 - `alpha.solid` is transported with `Gauss limitedLinear01 1`.  With
   `Gauss vanLeer` the scheme undershoots below zero, the solver clips the
   undershoot (`alphas.max(0)`) and thereby *creates* sediment at 0.5 %/s of
@@ -126,15 +133,38 @@ cp -f system/controlDict_CI system/controlDict
 ./Allclean && ./Allrun
 ```
 
-The three wave cases are meant to be run in parallel (`decomposePar`,
-`runParallel`, `reconstructPar` are already scripted); pass `-parallel`:
+The three wave cases and `pistonBeach` are meant to be run in parallel
+(`decomposePar`, `runParallel`, `reconstructPar` are already scripted); pass
+`-parallel`:
 
 ```bash
 cd tutorials/RAS/Sumer2011
 ./Allclean && ./Allrun -parallel
 ```
 
-The seven CI cases have no `system/decomposeParDict` and run in serial.
+The number of subdomains is set in `system/decomposeParDict`.  For
+`pistonBeach` (21 600 cells, a 2D slice) four subdomains along the flume turn
+the 33 min serial run into 13 min, i.e. a speed-up of 2.5 only: the case is
+too small and too 2D for a better scaling, and one rank necessarily carries
+the whole paddle buffer where the mesh moves.
+
+Since v2506 `decomposePar` no longer copies `constant/` into the
+`processor*` directories.  That is harmless when `constant/` only holds
+dictionaries, but `pistonBeach` keeps a *field* there
+(`constant/motionDiffusivity`, a `#codeStream` `surfaceScalarField` read by
+the motion solver), so it must be decomposed with `-constant`:
+
+```bash
+decomposePar -constant       # otherwise: cannot find file
+                             # ".../processor0/constant/motionDiffusivity"
+```
+
+`-constant` also means the `#codeStream` code is compiled once, on the whole
+mesh, and the ranks read a properly decomposed field instead of each
+recompiling it.
+
+The seven CI cases have no `system/decomposeParDict`; `pistonBeach` is in the
+CI but the CI runs it in serial.
 
 The solver output is written by `runApplication` to `log.sedInterFoam`
 (`log.blockMesh`, `log.setFields`, ... for the other steps).
