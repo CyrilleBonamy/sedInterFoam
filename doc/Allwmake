@@ -1,0 +1,49 @@
+#!/bin/bash
+#------------------------------------------------------------------------------
+# Build the sedInterFoam manual with Doxygen and m.css.
+#
+# Requirements: doxygen, python3 with jinja2 and Pygments, latex and dvisvgm
+# (m.css renders every equation to an SVG at build time) and network access
+# to clone https://github.com/mosra/m.css (only once, it is reused afterwards).
+#
+# The result is written to mcssout/html/index.html.
+#------------------------------------------------------------------------------
+cd "${0%/*}" || exit 1                            # Run from this directory
+
+umask 22
+
+set -e
+
+for cmd in doxygen latex dvisvgm python3
+do
+    if ! command -v "$cmd" > /dev/null
+    then
+        echo "error: $cmd not found; see doc/install.doc (Building this manual)" >&2
+        exit 1
+    fi
+done
+
+python3 -c "import jinja2, pygments" 2> /dev/null || \
+    pip install -U --user jinja2 Pygments
+
+for dir in mcssout html latex man
+do
+    if [ -d "$dir" ]; then rm -r "$dir"; fi
+done
+
+[ -d m.css ] || git clone --depth 1 https://github.com/mosra/m.css.git
+
+cd m.css/documentation
+python3 doxygen.py ../../conf.py
+cd ../..
+
+# Figures inserted with \@image are copied next to the generated pages
+if [ -d images ] && [ -d mcssout/html ]
+then
+    cp images/* mcssout/html/.
+fi
+
+chmod -R a+rX ./
+
+echo
+echo "Manual written to $(pwd)/mcssout/html/index.html"

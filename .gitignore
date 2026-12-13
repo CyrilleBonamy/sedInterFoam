@@ -21,3 +21,10 @@ dynamicCode/
 # Python
 __pycache__/
 *.pyc
+
+# Documentation build (doc/Allwmake)
+m.css/
+mcssout/
+doc/html/
+doc/latex/
+doc/man/

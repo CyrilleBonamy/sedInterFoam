@@ -1,0 +1,297 @@
+/**
+ * \file        algorithm.doc
+ * \author      Cyrille Bonamy, Antoine Mathieu and Julien Chauchat
+ * \date        December 13, 2026
+ * \brief       sedInterFoam algorithm (doc)
+ */
+/*! \page algoSedInterFoam Solution algorithm
+
+@brief The time loop and the velocity&ndash;pressure coupling of sedInterFoam
+
+\tableofcontents
+
+\section algoFiles Structure of the code
+
+The solver is a single application, <code>solver/sedInterFoam.C</code>, which
+includes a set of headers:
+
+<table>
+<tr><th>File</th><th>Content</th></tr>
+<tr><td><code>readGravity.H</code></td>
+    <td>reads <code>constant/g</code> and the optional
+        <code>gravitationalProperties</code> (<code>gRampTime</code>)</td></tr>
+<tr><td><code>createFields.H</code> + <code>createPhaseFields.H</code>,
+        <code>createMixingFields.H</code>, <code>createClosureFields.H</code></td>
+    <td>phases and volume fractions, mixture properties, drag/pressure/closure
+        fields, reference pressure, waves2Foam relaxation zone</td></tr>
+<tr><td><code>createTurbulence.H</code> + <code>createTwoPhaseTurbulence.H</code></td>
+    <td>the two turbulence models and the two-phase source terms of the RAS
+        models</td></tr>
+<tr><td><code>CourantNos.H</code>, <code>alphaCourantNo.H</code>,
+        <code>setDeltaT.H</code></td>
+    <td>Courant numbers and adaptive time step</td></tr>
+<tr><td><code>gammaEqn.H</code></td><td>transport of the air&ndash;water
+        indicator function (VOF + MULES)</td></tr>
+<tr><td><code>alphaEqn.H</code></td><td>transport of the sediment volume
+        fraction, packing limiter, clipping</td></tr>
+<tr><td><code>updateMixtureProperties.H</code></td><td>the single place where
+        <code>alphaw</code>, <code>alphag</code>, <code>alphafStab</code>,
+        <code>muf</code>, <code>nuf</code>, <code>rhof</code> and
+        <code>rho</code> are updated</td></tr>
+<tr><td><code>liftDragCoeffs.H</code></td><td>drag parameter \f$K\f$
+        (<code>dragPhase</code>: solid, fluid or blended) and the lift
+        coefficient</td></tr>
+<tr><td><code>callGranularStress.H</code> + <code>packingLimiter.H</code></td>
+    <td>contact pressure, kinetic theory or \f$\mu(I)\f$ rheology, viscosity
+        limiters, sponge layer</td></tr>
+<tr><td><code>pU/UEqns.H</code>, <code>pU/pEqn.H</code></td>
+    <td>momentum equations and pressure&ndash;velocity coupling</td></tr>
+<tr><td><code>updateTwoPhaseTurbulence.H</code></td><td>the two-phase source
+        terms of the RANS models (drag dissipation, stratification)</td></tr>
+<tr><td><code>UsUfLimiter.H</code></td><td><code>ClipUs</code> and
+        <code>InitFreeze</code></td></tr>
+<tr><td><code>correctPhi.H</code></td><td>flux correction on a moving
+        mesh</td></tr>
+<tr><td><code>writeOutput.H</code>, <code>OutputGradPOSC.H</code></td>
+    <td>outputs</td></tr>
+</table>
+
+\section algoInit Initialisation
+
+The solver reads the phases from <code>constant/transportProperties</code>
+(<code>phasesolid</code>, <code>phasewater</code>, <code>phasegas</code>),
+builds \f$\alpha_f=1-\phi\f$, \f$\alpha_w=\gamma\alpha_f\f$ and
+\f$\alpha_g=1-\alpha_w-\alpha_s\f$, and then checks the user parameters.  The
+run is aborted with a clear message when
+
+<ul>
+<li><code>alphasSmall <= 0</code> or <code>alphafSmall <= 0</code> (division by
+    zero in the drag and viscosity terms),
+<li><code>alphasMax >= 1</code> (the contact pressure would be singular),
+<li><code>packingLimiterDelta <= 0</code>,
+<li><code>Cvm < 0</code>,
+<li><code>SUS < 0</code> (when <code>SUSlocal</code> is off),
+<li>both the kinetic theory and the granular rheology are switched on.
+</ul>
+
+\section algoLoop The time loop
+
+At each time step:
+
+<ol>
+<li>read the dynamic-mesh controls (<code>readDyMControls.H</code>) and the
+    two-phase controls (<code>readTwoPhaseEulerFoamControls.H</code>);
+<li>compute the Courant numbers (<code>CourantNos.H</code>,
+    <code>alphaCourantNo.H</code>) and adapt \f$\Delta t\f$
+    (<code>setDeltaT.H</code>):
+
+\f[
+\Delta t^{n+1}=\min\Big(\frac{\max Co}{Co^n},
+\frac{\max AlphaCo}{Co_\alpha^n},1.2\Big)\Delta t^n,
+\qquad \Delta t^{n+1}\le \Delta t_{max},
+\f]
+
+    where the mixture Courant number includes the relative velocity between the
+    phases when <code>limitTimeStepUr</code> is on (default):
+    \f$Co=\max(Co_f,\,Co_{r})\f$ with
+    \f$Co_r=\tfrac12\max_f|(\phi^s-\phi^f)_f|/V\;\Delta t\f$;
+<li>apply the gravity ramp (<code>gravityRamp.H</code>, only when
+    <code>gRampTime != 0</code>): \f$g\to g\min(1,t/t_{ramp})\f$;
+<li>enter the PIMPLE loop:
+    <ol>
+    <li>update the mesh (<code>mesh.controlledUpdate()</code>); on a moving
+        mesh, recompute <code>gh</code>, <code>ghf</code> and, when
+        <code>correctPhi</code> is on, re-evaluate the phase wall velocities,
+        rebuild \f$U=\alpha_s U_s+\alpha_f U_f\f$, reconstruct the absolute
+        flux \f$\phi=\mathcal{F}(U)\f$, correct it with
+        <code>correctPhi.H</code> and make it relative to the mesh motion;
+    <li>solve \f$\gamma\f$ (<code>gammaEqn.H</code>);
+    <li>solve \f$\phi\f$ (<code>alphaEqn.H</code>), apply the packing limiter
+        and clip \f$\phi\in[0,\alpha_{max}]\f$, update the mixture properties
+        (<code>updateMixtureProperties.H</code>);
+    <li>correct the waves2Foam relaxation zone, if any;
+    <li>update \f$K\f$ and the lift coefficient (<code>liftDragCoeffs.H</code>);
+    <li>compute \f$p^{ff}\f$, \f$P_s\f$, \f$\nu_s\f$, \f$\lambda_s\f$ and the
+        effective viscosities (<code>callGranularStress.H</code>);
+    <li>compute the phase accelerations if <code>Cvm != 0</code>
+        (<code>DDtU.H</code>);
+    <li>assemble and solve the two momentum equations and the pressure
+        equation (<code>pU/UEqns.H</code>, <code>pU/pEqn.H</code>);
+    <li>solve the turbulence models;
+    </ol>
+<li>write the output fields and the time step information.
+</ol>
+
+\section algoGamma The transport of the indicator function
+
+<code>gammaEqn.H</code> follows <code>interFoam</code>:
+
+<ul>
+<li>the relative flux \f$\phi^r=\phi^s-\phi^f\f$ is built from the two phase
+    fluxes, and the compression flux \f$\phi^c=c_\alpha|\phi/S_f|\f$ (plus the
+    optional <code>icAlpha</code> isotropic part) is set to zero on the
+    non-coupled boundaries so that the interface is not compressed at the
+    inlets and outlets;
+<li>an implicit upwind equation is solved when <code>MULESCorr</code> is on
+    (<code>MULESCorr yes;</code> in <code>fvSolution</code>), followed by
+    <code>nGammaCorr</code> explicit corrections with the interface-compression
+    flux; otherwise <code>MULES::explicitSolve</code> is used directly;
+<li>the transport can be switched off with <code>nGammaCorr 0</code>: the code
+    then sets \f$\gamma=1\f$ ("Free surface calculation is turned OFF"), which
+    allows the same solver to run the two-phase sedFoam cases;
+<li>the mass flux of the fluid phase is rebuilt from the corrected
+    \f$\gamma\f$ flux,
+    \f$\rho\Phi=\Phi_\gamma(\rho_l-\rho_g)+\Phi_f\rho_g\f$.
+</ul>
+
+Only the cells with \f$0<\gamma<1\f$ are compressed: the compression term
+vanishes for \f$\gamma=0\f$ and \f$\gamma=1\f$, so it does not perturb the
+bulk of the two fluids.
+
+\section algoAlpha The transport of the sediment
+
+<code>alphaEqn.H</code> solves
+
+\f[
+\frac{\partial \phi}{\partial t}
++ \nabla\cdot(\phi\,\boldsymbol{\phi})
++ \nabla\cdot\big(\phi\,(-\mathcal{F}(-\phi^r,1-\phi))\big)=0
+\f]
+
+with the scheme given by <code>div(phi,alphas)</code> and
+<code>div(phir,alphas)</code> in <code>fvSchemes</code>.  <code>nAlphasCorr</code>
+corrections are made.  After each correction,
+
+<ul>
+<li>the packing limiter is applied (up to 100 iterations) when
+    <code>packingLimiter</code> is on;
+<li>\f$\phi\f$ is clipped to \f$[0,\alpha_{max}]\f$;
+<li>\f$\alpha_f\f$ is recomputed and the mixture properties are updated;
+<li><code>voidFrac</code> \f$=1-\gamma\f$ is updated for the post-processing.
+</ul>
+
+<b>Choice of the scheme.</b>  <code>Gauss vanLeer</code> is the usual choice of
+the sedFoam tutorials, but it can undershoot below zero; the solver then clips
+the undershoot with <code>alphas.max(0)</code>, which <i>creates</i> sediment.
+For a bed that must conserve its mass over thousands of time steps (the
+<code>pistonBeach</code> case), <code>Gauss limitedLinear01 1</code> is
+preferred: it keeps \f$\phi\in[0,1]\f$ and conserves
+\f$\sum\phi V\f$ to the round-off.
+
+\section algoMomentum Momentum equations and pressure coupling
+
+\subsection algoUEqn Momentum equations
+
+<code>pU/UEqns.H</code> assembles the two momentum equations with
+
+<ul>
+<li>the added-mass factor \f$(1+C_{vm}\rho_f\alpha_f/\rho_s)\f$ on the solid
+    side and \f$(1+C_{vm}\rho_s\alpha_s/\rho_f)\f$ on the fluid side;
+<li>the effective stress split into an implicit Laplacian and an explicit
+    remainder \f$R_c\f$ (to avoid a wide stencil);
+<li>the concentration-gradient stress \f$\phi^R\f$ which makes the
+    discretisation of \f$\nabla\cdot(\nu\nabla\phi\otimes\ldots)\f$ consistent;
+<li>the explicit contact-pressure gradient, lift and added-mass forces and the
+    anisotropic suspension term;
+<li>the implicit drag, \f$+S_p(\alpha_f K)\f$, which is completed in the
+    pressure equation by the semi-implicit face drag.
+</ul>
+
+\subsection algoPEqn Pressure equation
+
+<code>pU/pEqn.H</code> implements the sedFoam pressure&ndash;velocity coupling
+for the two phases:
+
+<ol>
+<li>\f$rA_s=1/A_s\f$, \f$rA_f=1/A_f\f$ from the momentum matrices;
+<li>\f$H_s/A_s\f$ and \f$H_f/A_f\f$ are computed and corrected with
+    <code>ddtCorr</code>; the explicit fluxes \f$\phi^{drag}_s\f$,
+    \f$\phi^{drag}_f\f$ collect the contact-pressure gradient, the gravity term
+    (through \f$\rho_s-\rho_f\f$) and the driving pressure gradient; the fluid
+    side also carries the surface tension \f$\sigma\kappa\nabla\gamma\f$ and the
+    \f$\nabla\rho_f\f$ term; these fluxes are set to zero on the boundaries
+    where \f$p_{rgh}\f$ is not fixed (zeroGradient, symmetry, outletInlet,
+    fixedFluxPressure);
+<li>the drag is added semi-implicitly at the faces
+    (<code>rAUKds</code>, <code>rAUKdf</code>), and the mixture predicted flux
+    \f$\phi_{HbyA}=\alpha_s\phi^s_{HbyA}+\alpha_f\phi^f_{HbyA}\f$ is built;
+<li>the pressure equation
+    \f$\nabla\cdot(D_p\nabla p_{rgh})=\nabla\cdot\phi_{HbyA}\f$ is solved, with
+    \f$D_p=\alpha_s rA_s+\alpha_f rA_f\f$; the <code>fixedFluxPressure</code>
+    boundary condition is updated with the <b>two</b> phase fluxes,
+    \f$-\alpha_s(U_s\cdot S_f)-\alpha_f(U_f\cdot S_f)\f$, which is required on a
+    moving wall (otherwise the wall velocity of one phase leaks into the
+    pressure boundary condition and drives a spurious wall-normal flow);
+<li>the phase fluxes are reconstructed from the pressure flux and the
+    corrected relative flux \f$\phi^r\f$ that includes the semi-implicit drag,
+    \f$\phi^s=\phi+\alpha_f\phi^r\f$ and \f$\phi^f=\phi-\alpha_s\phi^r\f$;
+<li>the cell velocities are corrected in the same way, and the mixture velocity
+    \f$U=\alpha_s U_s+\alpha_f U_f\f$ is stored for the output;
+<li>on a moving mesh, \f$\phi\f$, \f$\phi^s\f$ and \f$\phi^f\f$ are finally made
+    relative to the mesh motion (<code>fvc::makeRelative</code>), so that the
+    transport equations of the next step are written in the ALE frame.  On a
+    static mesh these calls are no-ops.
+</ol>
+
+<b>Why the classic <code>solve()</code> call.</b>  In <code>pU/pEqn.H</code>
+the pressure equation is solved with
+<code>p_rghEqn.solve(mesh.solver(p_rgh.select(pimple.finalInnerIter())))</code>
+and not with the no-argument <code>p_rghEqn.solve()</code> of the recent
+OpenFOAM versions.  The no-argument call selects the default
+<code>p_rgh</code> dictionary and ignores <code>p_rghFinal</code>
+(<code>relTol 0</code>) on the last inner iteration, which changes the results
+of the CI cases; the classic selection is kept for bit-for-bit
+reproducibility.
+
+\section algoMesh Moving meshes
+
+The mesh is created with <code>createDynamicFvMesh.H</code> and updated with
+<code>mesh.controlledUpdate()</code> at the first PIMPLE iteration (or at every
+outer corrector when <code>moveMeshOuterCorrectors</code> is on).  Two cases are
+distinguished:
+
+<ul>
+<li><b>Morphing</b> (<code>dynamicMotionSolverFvMesh</code>,
+    <code>displacementLaplacian</code>): the volume of the cells changes but the
+    connectivity does not.  The Euler ddt scheme keeps the fluxes consistent
+    through the \f$V^0/V\f$ terms, and no <code>makeRelative</code> is needed.
+<li><b>Topology change</b> (AMI with face splitting,
+    <code>dynamicMotionSolverFvMeshAMI</code>): the faces are re-created, so the
+    surface fluxes are not conserved.  With <code>correctPhi yes</code> the
+    solver rebuilds the absolute flux and projects it before the transport
+    equations; <code>movingWallVelocity</code> must be used on the walls so that
+    the phase velocities follow the mesh.
+</ul>
+
+The gravity potential \f$g h\f$ is recomputed on the new mesh, and, with
+waves2Foam, relatively to the <code>referencePoint</code> of the wave theory.
+
+\section algoWaves Wave generation and absorption
+
+When the solver is compiled with waves2Foam, <code>constant/waveProperties</code>
+defines the relaxation zones; <code>relaxing.correct()</code> is called after
+the transport of \f$\gamma\f$ and of \f$\phi\f$, and corrects \f$U_f\f$ and
+\f$\gamma\f$ towards the analytical wave solution in the relaxation and sponge
+zones.  The switch <code>waves2Foam</code> of
+<code>constant/transportProperties</code> activates the feature; when it is
+off, an empty <code>relaxationNames ();</code> is enough.
+
+\section algoTimeStep Time step and stability
+
+The adaptive time step is controlled by <code>maxCo</code>,
+<code>maxAlphaCo</code> and <code>maxDeltaT</code> of
+<code>system/controlDict</code>.  As a rule of thumb:
+
+<ul>
+<li><code>maxCo = 0.3</code> to <code>1</code> with an Euler scheme and TVD
+    convection schemes; the breaking-wave tutorials use
+    <code>maxCo &lt;= 0.3</code>;
+<li><code>maxAlphaCo</code> controls the interface Courant number; it must be
+    of the order of <code>maxCo</code> for a sharp interface;
+<li>a sediment bed adds a constraint through the relative velocity
+    (\f$Co_r\f$, see above) and through the stiff contact pressure; if the run
+    diverges at the bed surface, reduce <code>maxCo</code> before reducing
+    <code>alphasMax</code>.
+</ul>
+
+*/

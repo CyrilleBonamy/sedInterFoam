@@ -1,0 +1,241 @@
+/**
+ * \file        howtogit.doc
+ * \author      Eduard Puig Montell&agrave;, Cyrille Bonamy and Julien Chauchat
+ * \date        December 13, 2026
+ * \brief       howtogit (doc)
+ */
+/*! \page howtogit How to work with GitHub
+
+@brief How to use GitHub to contribute to the sedInterFoam development
+
+\tableofcontents
+
+This page is a short survival guide to git, organised in two parts:
+
+- \ref howtoclone &mdash; download, compile and update the sources;
+- \ref improvingsedfoam &mdash; fork, branch, commit and open a pull request.
+
+\section howtoclone User level: download and update the sources
+
+Clone the repository, with the <code>foamStyleCheck</code> submodule used by
+the continuous integration:
+
+\verbatim
+git clone --recurse-submodules https://github.com/CyrilleBonamy/sedInterFoam.git
+cd sedInterFoam
+\endverbatim
+
+If you forgot <code>--recurse-submodules</code>, initialise the submodule
+afterwards:
+
+\verbatim
+git submodule update --init --recursive
+\endverbatim
+
+The repository has two branches:
+
+<table>
+<tr><th>Branch</th><th>Content</th></tr>
+<tr><td><code>main</code></td><td>the official releases; the default branch
+    of the remote</td></tr>
+<tr><td><code>develop</code></td><td>the latest developments; the pull
+    requests are merged here</td></tr>
+</table>
+
+To update a user-level copy, without modifying anything:
+
+\verbatim
+git checkout develop
+git pull
+\endverbatim
+
+This incorporates the changes of the remote repository into your local
+directory.  If you develop new features, read the next section instead: a
+<code>git pull</code> on a branch with local modifications may create
+conflicts.
+
+\section improvingsedfoam Developer level: contribute to the development
+
+This part is a guide for developers who want to contribute, collaborate and
+work with the sedInterFoam community.  By the end of it you will know how to:
+
+- \ref createfork
+- \ref createbranch
+- \ref commitchanges
+- \ref pullrequest
+- \ref deleting
+- \ref fixConfict
+
+\subsection createfork Create your own fork
+
+In a collective project we must all be on the same page: there is a common
+repository, <a
+href="https://github.com/CyrilleBonamy/sedInterFoam">
+github.com/CyrilleBonamy/sedInterFoam</a>, which everyone can read.  To avoid
+unwanted modifications, irreversible mistakes or untested features, direct
+changes in the common repository are not allowed: a maintainer reviews and
+accepts the commits of the contributors.
+
+Develop your changes in a <b>fork</b>: a copy of the repository which links
+the original (<i>upstream</i>) and your personal copy (<i>origin</i>).
+Go to <a href="https://github.com/CyrilleBonamy/sedInterFoam">
+github.com/CyrilleBonamy/sedInterFoam</a> and click the <i>Fork</i> button.
+
+Your fork only exists on GitHub; clone it to your computer:
+
+\verbatim
+git clone --recurse-submodules https://github.com/USERNAME/sedInterFoam.git
+\endverbatim
+
+Keep your fork up to date by tracking the upstream repository:
+
+\verbatim
+# Add the 'upstream' remote
+git remote add upstream https://github.com/CyrilleBonamy/sedInterFoam.git
+
+# Verify the remotes
+git remote -v
+\endverbatim
+
+Then, periodically:
+
+\verbatim
+# Fetch the upstream branches and commits
+git fetch upstream
+
+# Work on the develop branch
+git checkout develop
+
+# Merge the upstream developments
+git merge upstream/develop
+\endverbatim
+
+or, to keep a linear history:
+
+\verbatim
+git pull --rebase upstream develop
+\endverbatim
+
+<code>git pull</code> is a shortcut for <code>git fetch</code> followed by
+<code>git merge</code>.
+
+\subsection createbranch Create branches
+
+A branch is a way to work on several versions of a repository at the same
+time.  By default the repository has a <code>main</code> branch (the releases)
+and a <code>develop</code> branch (the latest developments).  When you begin a
+new feature, create a branch from <code>develop</code>:
+
+\verbatim
+git checkout develop
+git branch NewFeature
+git checkout NewFeature
+\endverbatim
+
+Experimenting in a dedicated branch keeps the changes organised and separated
+from <code>develop</code>, and makes the review of the pull request much
+easier.
+
+To clone a specific branch directly:
+
+\verbatim
+git clone -b branchToBeCloned https://github.com/USERNAME/sedInterFoam.git
+\endverbatim
+
+\subsection commitchanges Make and commit changes
+
+Every time you make an important change, upload it to your GitHub branch: the
+commit messages record the history of the changes, and the work is safe and
+accessible from anywhere.
+
+\verbatim
+git status                  # tracked, modified and untracked files
+git diff <File Name>        # inspect the changes before staging them
+git add <File Name>         # stage one file
+git add -A                  # stage all the tracked and untracked files
+git rm <File Name>          # remove a file
+git restore <File Name>     # restore a file of the working tree
+git commit -m "A message describing the change"
+git push origin NewFeature
+\endverbatim
+
+The last command pushes the local commits to the remote <code>origin</code>,
+branch <code>NewFeature</code>.
+
+Two rules specific to sedInterFoam:
+
+<ul>
+<li><b>Never commit the artefacts of a run</b> (time directories,
+    <code>processor*</code>, <code>log.*</code>, <code>constant/polyMesh</code>
+    when it is generated, the compiled libraries).  The repository has a
+    <code>.gitignore</code> for them.
+<li><b>Keep the CI green.</b>  The continuous integration builds the solver,
+    runs the seven CI tutorials and checks the style of the C++ sources with
+    <code>foamStyleCheck/checkStyle</code>.  The four static cases
+    (<code>damBreak</code>, <code>1DSedim</code>, <code>1DBedLoad</code>,
+    <code>RAS/1DSheetFlow</code>) must stay bit-for-bit identical when the change does
+    not touch their physics: run them before and after your modification and
+    compare the final fields.
+</ul>
+
+\subsection pullrequest Open a pull request
+
+When the new feature is ready, propose your changes and ask for a review.
+Go to your fork on GitHub and click the <i>New pull request</i> button, with
+<code>develop</code> as the base branch.
+
+The maintainer merges, denies or comments the changes.  If modifications are
+requested, simply push them to your fork: the pull request is updated
+automatically.
+
+\subsection deleting Delete a branch
+
+Delete a local branch:
+
+\verbatim
+git branch -d NewFeature
+\endverbatim
+
+Delete the remote branch:
+
+\verbatim
+git push origin --delete NewFeature
+git fetch --prune
+\endverbatim
+
+<code>git fetch --prune</code> removes the local references to the remote
+branches that no longer exist.
+
+\subsection fixConfict Fix the conflicts
+
+A common situation is to push changes to a branch that someone else has
+modified.  To get the changes of the others:
+
+\verbatim
+git pull --rebase upstream develop
+git push
+\endverbatim
+
+If the pull creates a conflict, the simplest way to keep working is to stash
+your changes, update, and restore them:
+
+\verbatim
+git stash                        # backup and hide the changes
+git pull --rebase upstream develop
+git push
+git stash pop                    # restore the changes
+\endverbatim
+
+Resolve the conflicts in the files reported by <code>git status</code>, then
+
+\verbatim
+git add -A
+git rebase --continue            # or git commit, after a merge
+\endverbatim
+
+\htmlonly
+Go to the <a href="faq.html">FAQ</a> or return to the
+<a href="index.html">index</a>.
+\endhtmlonly
+
+*/

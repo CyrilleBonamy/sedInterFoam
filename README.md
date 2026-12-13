@@ -50,15 +50,36 @@ build order. See `docs/CHANGELOG.md` for the revision history.
 
 | Case | Physics | External tools | In CI |
 |------|---------|----------------|-------|
-| `laminar/damBreak` | 2D dam break over a sediment bed | — | **yes** |
+| `laminar/damBreak` | 2D air–water dam break (no sediment) | — | **yes** |
 | `laminar/1DBedLoad` | 1D bed load, laminar | — | **yes** |
 | `laminar/1DSedim` | 1D sedimentation column | — | **yes** |
 | `RAS/1DSheetFlow` | 1D sheet flow, RANS | — | **yes** |
+| `laminar/sloshingTank` | 2D sloshing tank, rigid mesh motion | — | **yes** |
+| `laminar/mixerAMI2D` | 2D stirred tank, rotating AMI | — | **yes** |
+| `laminar/pistonBeach` | piston wave maker over an erodible beach | — | **yes** |
 | `RAS/Sumer2011` | 2D sheet flow, RANS, waves | swak4Foam, waves2Foam | no |
 | `LES/Sumer2011` | 3D sheet flow, LES, waves | swak4Foam, waves2Foam | no |
 | `RAS/Dohmen-Janssen2002` | 2D oscillatory sheet flow, RANS | swak4Foam, waves2Foam | no |
 
 See `tutorials/README.md` for how to run and check a case.
+
+## Documentation
+
+The user manual is in `doc/`: it describes the governing equations, the
+solution algorithm, the input files, every tutorial and the FAQ, and it embeds
+the generated documentation of the source code. It is built with Doxygen and
+[m.css](https://mcss.mosra.cz/):
+
+```bash
+cd doc
+./Allwmake
+# then open mcssout/html/index.html
+```
+
+The build needs `doxygen`, `python3` with `jinja2` and `Pygments`, a working
+LaTeX installation (`latex` and `dvisvgm`, used to render the equations) and
+network access for the first clone of m.css. See `doc/install.doc` for the
+details.
 
 ## Developers
 

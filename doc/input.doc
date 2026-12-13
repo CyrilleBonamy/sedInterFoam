@@ -1,0 +1,512 @@
+/**
+ * \file        input.doc
+ * \author      Cyrille Bonamy, Antoine Mathieu and Julien Chauchat
+ * \date        December 13, 2026
+ * \brief       Input parameters (doc)
+ */
+/*! \page inputs Input parameters
+@brief Description of the sedInterFoam input parameters
+
+\tableofcontents
+
+The input parameters of sedInterFoam are spread over the usual OpenFOAM
+dictionaries, in <code>system/</code>, <code>constant/</code> and the time
+directories.  The standard OpenFOAM files are not described here in detail:
+
+\verbatim
+system/blockMeshDict
+system/controlDict
+system/fvSchemes
+system/fvSolution
+system/decomposeParDict
+\endverbatim
+
+<code>blockMeshDict</code> describes the mesh (see \ref meshgen),
+<code>controlDict</code> the run controls (time step, output interval),
+<code>fvSchemes</code> the discretisation schemes and <code>fvSolution</code>
+the linear solvers and the PIMPLE controls.  The files that are specific to
+sedInterFoam are
+
+\verbatim
+constant/g
+constant/gravitationalProperties      (optional)
+constant/transportProperties
+constant/interfacialProperties
+constant/forceProperties
+constant/ppProperties
+constant/kineticTheoryProperties      (optional, kinetic theory)
+constant/granularRheologyProperties   (optional, mu(I) rheology)
+constant/turbulenceProperties.fluid
+constant/turbulenceProperties.solid
+constant/twophaseRASProperties
+constant/filterProperties             (optional, LES spatial filter)
+constant/waveProperties               (optional, waves2Foam only)
+constant/dynamicMeshDict              (optional, moving mesh)
+constant/motionDiffusivity             (optional, moving mesh)
+\endverbatim
+
+All the parameters of the physical dictionaries are read with
+<code>getOrDefault</code> (or <code>lookupOrDefault</code> for the switches in
+<code>controlDict</code>): every key is optional and has a default value
+given in the tables below, so a minimal dictionary only needs the phases of
+<code>transportProperties</code> and one drag model.
+
+\section inputPhases The phases and the volume fractions
+
+Three phases are declared in <code>constant/transportProperties</code>:
+
+\verbatim
+phasesolid { ... }
+phasewater { ... }
+phasegas   { ... }
+\endverbatim
+
+The solid phase is the dispersed phase, the fluid is the mixture of water and
+gas.  The corresponding fields in the time directory are:
+
+<table>
+<tr><th>Field</th><th>Read</th><th>Written</th><th>Meaning</th></tr>
+<tr><td><code>alpha.solid</code></td><td>yes</td><td>yes</td>
+    <td>\f$\phi\f$, sediment volume fraction</td></tr>
+<tr><td><code>gamma</code></td><td>yes</td><td>yes</td>
+    <td>\f$\gamma\f$, water fraction of the fluid phase</td></tr>
+<tr><td><code>alpha.water</code>, <code>alpha.gas</code></td><td>no</td><td>yes</td>
+    <td>recomputed from <code>gamma</code> and <code>alpha.solid</code></td></tr>
+<tr><td><code>U.solid</code>, <code>U.fluid</code></td><td>yes</td><td>yes</td>
+    <td>sediment and fluid velocities</td></tr>
+<tr><td><code>U</code>, <code>phi</code></td><td>if present</td><td>yes</td>
+    <td>mixture velocity and flux</td></tr>
+<tr><td><code>p_rgh</code></td><td>yes</td><td>yes</td>
+    <td>pressure minus the hydrostatic part</td></tr>
+</table>
+
+The optional initial fields <code>pff</code>, <code>Theta</code>,
+<code>alphasPlastic</code> are read when the corresponding model is active.
+
+\section inputTransport File transportProperties
+
+<table>
+<tr><th>Parameter</th><th>Description</th><th>Default</th><th>Unit</th></tr>
+<tr><td colspan="4"><b>phase&lt;name&gt; dictionaries</b>
+    (<code>phasesolid</code>, <code>phasewater</code>, <code>phasegas</code>)</td></tr>
+<tr><td><code>rho</code></td><td>phase density</td><td>1000</td><td>kg/m3</td></tr>
+<tr><td><code>nu</code></td><td>phase kinematic viscosity</td><td>1e-6</td><td>m2/s</td></tr>
+<tr><td><code>d</code></td><td>particle diameter</td><td>200e-6</td><td>m</td></tr>
+<tr><td><code>sF</code></td><td>shape factor, \f$d_{eff}=s_F d\f$</td><td>1</td><td>-</td></tr>
+<tr><td><code>hExp</code></td><td>hindrance exponent \f$\beta^{-hExp}\f$ of the drag laws</td>
+    <td>2.65</td><td>-</td></tr>
+<tr><td colspan="4"><b>global</b></td></tr>
+<tr><td><code>transportModel</code></td><td>only <code>Newtonian</code></td><td>-</td><td>-</td></tr>
+<tr><td><code>sigmagf</code></td><td>air&ndash;water surface tension \f$\sigma\f$</td>
+    <td>0.07</td><td>kg/s2</td></tr>
+<tr><td><code>alphasSmall</code></td><td>minimum sediment fraction used in
+    divisions (\f$\alpha_{small}\f$)</td><td>1e-6</td><td>-</td></tr>
+<tr><td><code>alphafSmall</code></td><td>minimum fluid fraction used in
+    divisions</td><td>1e-6</td><td>-</td></tr>
+<tr><td><code>alphaDiffusion</code></td><td>artificial diffusivity of
+    <code>alpha.solid</code>, see \ref algoAlpha (read but not applied)</td>
+    <td>0</td><td>m2/s</td></tr>
+<tr><td><code>nu</code></td><td>mixture viscosity, unused (each phase has its own)</td>
+    <td>1e-6</td><td>m2/s</td></tr>
+<tr><td><code>nuMax</code></td><td>maximum frictional viscosity \f$\nu^s\f$
+    (implicit part), required for stability</td><td>1</td><td>m2/s</td></tr>
+<tr><td><code>nuMaxExp</code></td><td>same limiter for the explicit terms</td>
+    <td>1</td><td>m2/s</td></tr>
+<tr><td><code>Dsmall</code></td><td>regularisation of \f$\|\mathbf{S}^s\|=0\f$
+    in the frictional viscosity, see \ref granularRheo</td><td>1e-6</td><td>1/s</td></tr>
+<tr><td><code>waves2Foam</code></td><td>activates the waves2Foam relaxation
+    zones (only effective when the solver is compiled with
+    <code>WITH_WAVES2FOAM</code>)</td><td>false</td><td>-</td></tr>
+<tr><td><code>addWater</code>, <code>removeAir</code></td><td>legacy switches
+    of the air/water treatment at the sediment interface; currently commented
+    out in <code>gammaEqn.H</code> and without effect</td><td>false</td><td>-</td></tr>
+</table>
+
+\section inputGravity Files g and gravitationalProperties
+
+<code>constant/g</code> is a <code>uniformDimensionedVectorField</code>
+holding the gravity vector (default sedInterFoam configuration: gravity along
+\f$y\f$, <code>value (0 -9.81 0);</code>).  The optional
+<code>constant/gravitationalProperties</code> contains
+
+<table>
+<tr><th>Parameter</th><th>Description</th><th>Default</th></tr>
+<tr><td><code>gRampTime</code></td><td>when not zero, the gravity is ramped
+    linearly from zero at \f$t=0\f$ to its full value at
+    \f$t=</code>gRampTime</code>\f$ (see <code>gravityRamp.H</code>)</td>
+    <td>0</td></tr>
+</table>
+
+The ramp is useful to start a case with a fragile bed without an initial
+pressure shock; most tutorials do not use it.
+
+\section inputForce File forceProperties
+
+<table>
+<tr><th>Parameter</th><th>Description</th><th>Default</th><th>Unit</th></tr>
+<tr><td><code>gradPMEAN</code></td><td>constant driving pressure gradient</td>
+    <td>(0 0 0)</td><td>kg/(m2 s2)</td></tr>
+<tr><td><code>gradPAMP1..5</code></td><td>amplitudes of the five Fourier
+    components of the oscillating pressure gradient</td><td>(0 0 0)</td>
+    <td>kg/(m2 s2)</td></tr>
+<tr><td><code>oscpT</code></td><td>period of the oscillating pressure gradient</td>
+    <td>0 (forced to 1e-6)</td><td>s</td></tr>
+<tr><td><code>gradPOSC</code></td><td>pressure gradient written to
+    <code>gradPOSC.txt</code> for post-processing</td><td>(0 0 0)</td>
+    <td>kg/(m2 s2)</td></tr>
+<tr><td><code>gradConvAcc</code></td><td>convective acceleration term of the
+    oscillating forcing</td><td>(0 0 0)</td><td>kg/(m2 s2)</td></tr>
+<tr><td><code>tilt</code></td><td>tilt angle used to rotate the gravity in the
+    streamwise direction</td><td>0</td><td>-</td></tr>
+<tr><td><code>Cvm</code></td><td>added-mass coefficient \f$C_a\f$</td>
+    <td>0</td><td>-</td></tr>
+<tr><td><code>Cl</code></td><td>lift coefficient \f$C_l\f$</td><td>0</td><td>-</td></tr>
+<tr><td><code>Ct</code></td><td>eddy-diffusivity coefficient of the dispersed
+    phase (legacy)</td><td>0</td><td>-</td></tr>
+<tr><td><code>initTheta1..5</code></td><td>initial granular temperature of the
+    five Fourier modes, used by the oscillating sheet-flow cases</td>
+    <td>0</td><td>-</td></tr>
+<tr><td><code>InitFreeze</code></td><td>freezes the velocity of the bed below
+    <code>fixbeddepth</code> during the initialisation</td><td>0</td><td>-</td></tr>
+<tr><td><code>fixbeddepth</code></td><td>thickness of the frozen bed layer</td>
+    <td>0</td><td>m</td></tr>
+<tr><td><code>ClipUs</code></td><td>sets \f$U_s=U_f\f$ where
+    \f$\phi{<}\alpha_{small}\f$</td><td>0</td><td>-</td></tr>
+<tr><td><code>spongeLayer</code></td><td>damps the sediment velocity in
+    \f$[xSmin,xSmax]\f$</td><td>false</td><td>-</td></tr>
+<tr><td><code>xSmin</code>, <code>xSmax</code></td><td>extent of the sponge
+    layer</td><td>0</td><td>m</td></tr>
+<tr><td><code>writeTau</code></td><td>writes the phase shear stresses
+    <code>Taus</code>, <code>Tauw</code> at the output times</td>
+    <td>false</td><td>-</td></tr>
+<tr><td><code>debugInfo</code></td><td>verbose drag/suspension output</td>
+    <td>false</td><td>-</td></tr>
+</table>
+
+The oscillating forcing of the 1D sheet-flow cases is
+\f$\nabla P(t)=\nabla P_{MEAN}+\sum_{k=1}^{5}\nabla P_{AMP,k}
+\cos(2\pi k t/T)\f$, with 
+\f$T=\f$<code>oscpT</code>.
+
+\section inputInterfacial File interfacialProperties
+
+<table>
+<tr><th>Parameter</th><th>Description</th><th>Default</th></tr>
+<tr><td><code>dragModelsolid</code></td><td>drag model between the solid and the
+    fluid phases, see \ref dragModels</td><td>-</td></tr>
+<tr><td><code>dragPhase</code></td><td><code>solid</code>,
+    <code>fluid</code> or <code>blended</code>: the phase whose velocity is
+    used in the relative velocity of the drag</td><td><code>blended</code></td></tr>
+</table>
+
+The two drag objects of the solver (one in the solid momentum equation, one in
+the fluid one) are both built for the <code>solid</code> phase
+(<code>dragModel::New(interfacialProperties, phases, ...)</code>), so the only
+key read is <code>dragModelsolid</code>.  The tutorials still carry a
+<code>dragModelwater</code> entry inherited from sedFoam; it is accepted but
+<i>not read</i> by sedInterFoam.  The available drag models are DallaValle,
+Ergun, Gibilaro, GidaspowErgunWenYu, GidaspowSchillerNaumann, SchillerNaumann,
+SyamlalOBrien and WenYu; their expressions are given in \ref dragModels.
+
+\section inputPP File ppProperties
+
+<table>
+<tr><th>Parameter</th><th>Description</th><th>Default</th><th>Unit</th></tr>
+<tr><td><code>ppModel</code></td><td><code>JohnsonJackson</code> (default),
+    <code>Chauchat</code>, <code>Hsu</code> or
+    <code>MerckelbachKranenburg</code></td>
+    <td>-</td><td>-</td></tr>
+<tr><td><code>alphasMax</code></td><td>maximum packing fraction
+    \f$\alpha_{max}\f$ (also clips <code>alpha.solid</code>)</td>
+    <td>0.635</td><td>-</td></tr>
+<tr><td><code>alphasMinFriction</code></td><td>threshold
+    \f$\alpha^{Fric}_{min}\f$ below which \f$p^{ff}=0\f$</td>
+    <td>0.57</td><td>-</td></tr>
+<tr><td><code>Fr</code></td><td>contact stiffness \f$F_r\f$</td>
+    <td>5e-2</td><td>kg/(m s2)</td></tr>
+<tr><td><code>eta0</code>, <code>eta1</code></td><td>exponents of the
+    Johnson&ndash;Jackson model</td><td>3, 5</td><td>-</td></tr>
+<tr><td><code>packingLimiter</code></td><td>redistributes the volume fraction
+    above <code>alphasMax</code> on the one-ring neighbourhood</td>
+    <td>- (required key)</td><td>-</td></tr>
+<tr><td><code>packingLimiterDelta</code></td><td>width of the band below
+    <code>alphasMax</code> used by the limiter</td><td>5e-3</td><td>-</td></tr>
+</table>
+
+\section inputGranular File granularRheologyProperties
+
+Only read when the rheology is used; the model is switched on with
+<code>granularRheology on;</code>.
+
+<table>
+<tr><th>Parameter</th><th>Description</th><th>Default</th><th>Unit</th></tr>
+<tr><td><code>granularRheology</code></td><td>enables the \f$\mu(I)\f$
+    rheology</td><td>- (required)</td><td>-</td></tr>
+<tr><td><code>granularDilatancy</code></td><td>enables the dilatancy model
+    (transport of a plastic fraction)</td><td>- (required)</td><td>-</td></tr>
+<tr><td><code>alphasMaxG</code></td><td>maximum packing fraction of the
+    rheology \f$\alpha^G_{max}\f$</td><td>alphasMax</td><td>-</td></tr>
+<tr><td><code>muss</code></td><td>static friction coefficient \f$\mu_s\f$</td>
+    <td>0.32</td><td>-</td></tr>
+<tr><td><code>mu2</code></td><td>limit friction coefficient \f$\mu_2\f$</td>
+    <td>0.85</td><td>-</td></tr>
+<tr><td><code>I0</code></td><td>rheological number \f$I_0\f$</td>
+    <td>0.0077</td><td>-</td></tr>
+<tr><td><code>Bphi</code></td><td>coefficient \f$B_\phi\f$ of the pressure
+    law</td><td>1</td><td>-</td></tr>
+<tr><td><code>n</code></td><td>exponent of the Krieger&ndash;Dougherty
+    viscosity</td><td>2.5</td><td>-</td></tr>
+<tr><td><code>BulkFactor</code></td><td>factor of the bulk viscosity</td>
+    <td>0</td><td>-</td></tr>
+<tr><td><code>relaxPs</code></td><td>relaxation coefficient of the shear
+    pressure</td><td>0 (no relaxation)</td><td>-</td></tr>
+<tr><td><code>PsMin</code></td><td>minimum shear pressure</td><td>0</td>
+    <td>kg/(m s2)</td></tr>
+<tr><td><code>tau_inv_min</code></td><td>lower bound of the inverse time
+    scale</td><td>0</td><td>1/s</td></tr>
+<tr><td><code>alphas_c</code>, <code>K_dila</code></td><td>critical fraction
+    and relaxation coefficient of the dilatancy model</td>
+    <td>alphasMinFriction, 0</td><td>-</td></tr>
+<tr><td><code>FrictionModel</code></td><td><code>Coulomb</code>,
+    <code>MuI</code>, <code>MuIv</code>, <code>MuIdimLess</code>,
+    <code>MuIvdimLess</code> or <code>none</code></td><td>-</td><td>-</td></tr>
+<tr><td><code>PPressureModel</code></td><td><code>MuIPPressure</code>,
+    <code>MuIvPPressure</code> or <code>none</code></td><td>-</td><td>-</td></tr>
+<tr><td><code>FluidViscosityModel</code></td><td><code>none</code>,
+    <code>Einstein</code>, <code>KriegerDougherty</code> or
+    <code>BoyerEtAl</code></td><td>-</td><td>-</td></tr>
+</table>
+
+\section inputKinetic File kineticTheoryProperties
+
+Only read when <code>kineticTheory on;</code> is set.  It is mutually
+exclusive with the granular rheology.
+
+<table>
+<tr><th>Parameter</th><th>Description</th><th>Default</th></tr>
+<tr><td><code>kineticTheory</code></td><td>enables the kinetic theory</td>
+    <td>- (required)</td></tr>
+<tr><td><code>e</code></td><td>restitution coefficient</td><td>0.9</td></tr>
+<tr><td><code>muPart</code></td><td>particle&ndash;wall restitution</td>
+    <td>0.4</td></tr>
+<tr><td><code>alphasMax</code></td><td>maximum packing fraction of the theory</td>
+    <td>0.6</td></tr>
+<tr><td><code>MaxTheta</code></td><td>maximum granular temperature</td>
+    <td>1e-3 m2/s2</td></tr>
+<tr><td><code>phi</code></td><td>internal friction angle (degrees), used by the
+    frictional stress of the theory</td><td>20.487</td></tr>
+<tr><td><code>psi</code></td><td>specularity coefficient</td><td>0</td></tr>
+<tr><td><code>limitProduction</code>, <code>extended</code>,
+    <code>killJ2_</code>, <code>quadraticCorrectionJ1_</code></td>
+    <td>switches of the collisional model</td><td>off / 0</td></tr>
+<tr><td><code>viscosityModel</code></td><td><code>GarzoDufty</code>,
+    <code>GarzoDuftyMod</code>, <code>Gidaspow</code>,
+    <code>HrenyaSinclair</code>, <code>Syamlal</code> or <code>none</code></td>
+    <td>-</td></tr>
+<tr><td><code>conductivityModel</code></td><td><code>GarzoDufty</code>,
+    <code>GarzoDuftyMod</code>, <code>Gidaspow</code>,
+    <code>HrenyaSinclair</code> or <code>Syamlal</code></td>
+    <td>-</td></tr>
+<tr><td><code>granularPressureModel</code></td><td><code>Lun</code>,
+    <code>SyamlalRogersOBrien</code> or <code>Torquato</code></td>
+    <td>-</td></tr>
+<tr><td><code>radialModel</code></td><td><code>CarnahanStarling</code>,
+    <code>ChialvoSundaresan</code>, <code>ChialvoSundaresanFric</code>,
+    <code>Gidaspow</code>, <code>LunSavage</code>,
+    <code>SinclairJackson</code> or <code>Torquato</code></td>
+    <td>-</td></tr>
+</table>
+
+\section inputTurbulence Files turbulenceProperties.fluid and .solid
+
+Each phase has its own turbulence model:
+
+\verbatim
+simulationType  laminar;   // or RAS / LES
+RAS
+{
+    RASModel  twophasekEpsilon;
+    turbulence on;
+    printCoeffs on;
+}
+\endverbatim
+
+The RANS models are <code>twophasekEpsilon</code>, <code>twophasekOmega</code>,
+<code>twophaseMixingLength</code> and <code>twophaseMixingLengthConst</code>;
+the LES models are <code>fluidSmagorinsky</code>,
+<code>fluidDynamicLagrangian</code>, <code>partSmagorinsky</code> and
+<code>partDynamicLagrangian</code>.  The <code>k</code>,
+<code>epsilon</code>, <code>omega</code>, <code>nut</code> fields are read
+from the time directory when the corresponding model is active.
+
+\section inputRAS File twophaseRASProperties
+
+<table>
+<tr><th>Parameter</th><th>Description</th><th>Default</th></tr>
+<tr><td><code>SUS</code></td><td>inverse turbulent Schmidt number of the
+    suspension term \f$S_{US}\f$</td><td>0</td></tr>
+<tr><td><code>SUSlocal</code></td><td>recomputes \f$S_{US}\f$ from the local
+    friction velocity, \f$S_{US}=\min(3,1+2(U_{fall}/u_*)^2)\f$</td>
+    <td>false</td></tr>
+<tr><td><code>SUSaniso</code></td><td>anisotropic suspension term</td>
+    <td>false</td></tr>
+<tr><td><code>SUS_I</code>, <code>SUS_A</code></td><td>isotropic and
+    anisotropic coefficients of the anisotropic suspension term</td>
+    <td>1, 0</td></tr>
+<tr><td><code>KE1</code>, <code>KE3</code></td><td>coefficients of the
+    density-stratification and turbulence-production source terms of the RAS
+    models (see <code>updateTwoPhaseTurbulence.H</code>)</td>
+    <td>0, 0</td></tr>
+<tr><td><code>B</code></td><td>turbulence-modulation coefficient (energy
+    extracted by the particles)</td><td>0.25</td></tr>
+<tr><td><code>Tpsmall</code></td><td>lower bound of the particle time scale
+    \f$T_p\f$</td><td>1e-6 kg/(m3 s)</td></tr>
+</table>
+
+\section inputFilter File filterProperties
+
+Optional test-case filter, used by the LES cases to compare with filtered
+experimental data:
+
+<table>
+<tr><th>Parameter</th><th>Description</th><th>Default</th></tr>
+<tr><td><code>filter</code></td><td>activates the filter</td><td>off</td></tr>
+<tr><td><code>filterNormal</code></td><td>normal of the filter plane</td>
+    <td>(0 0 1)</td></tr>
+<tr><td><code>filterPosition</code></td><td>position of the filter plane</td>
+    <td>(0 0 0.02)</td></tr>
+<tr><td><code>filterThickness</code></td><td>thickness of the filter</td>
+    <td>1e-6</td></tr>
+</table>
+
+\section inputWave File waveProperties
+
+<code>constant/waveProperties</code> belongs to waves2Foam.  It is read
+unconditionally when the solver is compiled with
+<code>WITH_WAVES2FOAM</code>, so the file must exist even for a case without
+waves (<code>relaxationNames ();</code> is enough).  Only the main keys are
+listed here; the wave theories (<code>chappelear1962</code>,
+<code>potentialCurrent</code>, <code>streamFunction</code>, ...), the
+relaxation shapes and weights are those of waves2Foam.
+
+<table>
+<tr><th>Parameter</th><th>Description</th></tr>
+<tr><td><code>seaLevel</code></td><td>still water level, used as the reference
+    for the hydrostatic pressure</td></tr>
+<tr><td><code>seaLevelAsReference</code></td><td>uses the sea level as the
+    reference point of the wave theories</td></tr>
+<tr><td><code>relaxationNames</code></td><td>list of the relaxation zones</td></tr>
+<tr><td><code>initializationName</code></td><td>name of the dictionary used by
+    <code>setWaveField</code></td></tr>
+<tr><td><code>pName</code></td><td>pressure field corrected by the relaxation
+    zone (<code>p_rgh</code>)</td></tr>
+<tr><td><code>&lt;zone&gt;Coeffs</code></td><td><code>waveType</code>,
+    <code>height</code>, <code>depth</code>, <code>direction</code>,
+    <code>x0</code>, the wave-theory coefficients and the
+    <code>relaxationZone</code> sub-dictionary</td></tr>
+</table>
+
+\section inputDyM Moving meshes
+
+<b><code>constant/dynamicMeshDict</code></b> selects the motion solver:
+
+\verbatim
+dynamicFvMesh       dynamicMotionSolverFvMesh;   // or ...FvMeshAMI
+motionSolverLibs    (fvMotionSolvers);
+motionSolver        displacementLaplacian;
+displacementLaplacianCoeffs
+{
+    diffusivity     file "motionDiffusivity";    // or inverseDistance, uniform...
+}
+\endverbatim
+
+<ul>
+<li><code>dynamicMotionSolverFvMesh</code> with
+    <code>displacementLaplacian</code>: the mesh morphs (ALE), the
+    connectivity is unchanged.
+<li><code>dynamicMotionSolverFvMeshAMI</code>: rotating/sliding parts with an
+    arbitrary mesh interface (topology change), as in
+    <code>mixerAMI2D</code>.
+</ul>
+
+The mesh motion is driven by the boundary conditions of the
+<code>pointDisplacement</code> field (<code>oscillatingDisplacement</code>,
+<code>rotatingMotion</code>, <code>angularOscillatingDisplacement</code>,
+<code>fixedValue</code>...), not by the solver.
+
+<b><code>constant/motionDiffusivity</code></b> is an optional
+<code>surfaceScalarField</code> giving the diffusivity \f$\Gamma\f$ of the
+Laplacian smoothing, cell face by cell face.  It is used with
+<code>diffusivity file "motionDiffusivity";</code> and is the recommended way
+to confine the mesh motion to a buffer zone (see \ref pistonBeach and
+<code>tutorials/laminar/pistonBeach/README.md</code>).  A large \f$\Gamma\f$
+makes the cells rigid, a small one makes them deformable.  Because it is a
+<i>field</i> stored in <code>constant/</code>, the case must be decomposed
+with <code>decomposePar -constant</code> (see \ref parallel_constant).
+
+\section inputSolution PIMPLE and solver settings
+
+The PIMPLE dictionary of <code>system/fvSolution</code> contains the usual
+OpenFOAM keys plus a few sedInterFoam ones:
+
+<table>
+<tr><th>Key</th><th>Description</th><th>Typical value</th></tr>
+<tr><td><code>nOuterCorrectors</code></td><td>PIMPLE outer correctors (1 =
+    PISO)</td><td>2</td></tr>
+<tr><td><code>nCorrectors</code></td><td>pressure correctors per outer
+    iteration</td><td>3</td></tr>
+<tr><td><code>momentumPredictor</code></td><td>solves the momentum predictor
+    (faster convergence when 1, more robust when 0)</td><td>0 or 1</td></tr>
+<tr><td><code>nAlphasCorr</code></td><td>corrections of the sediment
+    transport equation</td><td>1</td></tr>
+<tr><td><code>nGammaCorr</code></td><td>MULES corrections of the interface
+    transport (0 disables the free surface: \f$\gamma=1\f$)</td><td>1&ndash;3</td></tr>
+<tr><td><code>MULESCorr</code></td><td>implicit MULES + explicit corrections
+    instead of the fully explicit MULES</td><td>yes</td></tr>
+<tr><td><code>nLimiterIter</code></td><td>MULES limiter iterations</td>
+    <td>5</td></tr>
+<tr><td><code>cAlpha</code></td><td>interface-compression coefficient
+    \f$c_\alpha\f$; 0 disables the compression, 1 is the sharp-interface
+    default</td><td>1</td></tr>
+<tr><td><code>icAlpha</code></td><td>optional isotropic compression
+    coefficient</td><td>0</td></tr>
+<tr><td><code>correctPhi</code></td><td>flux correction after a topology
+    change (AMI); must be <code>yes</code> for
+    <code>dynamicMotionSolverFvMeshAMI</code></td><td>no</td></tr>
+<tr><td><code>moveMeshOuterCorrectors</code></td><td>moves the mesh at every
+    outer corrector instead of the first one</td><td>no</td></tr>
+<tr><td><code>pRefCell</code>, <code>pRefValue</code></td><td>reference cell
+    and value of <code>p_rgh</code></td><td>0, 0</td></tr>
+</table>
+
+The solver entries are those of the two momentum equations
+(<code>U.solid</code>, <code>U.fluid</code>), of the pressure
+(<code>p_rgh</code> and <code>p_rghFinal</code>) and of the transport
+equations (<code>alpha.solid</code>, <code>gamma</code>).  On a moving mesh
+the mesh-flux correction of <code>correctPhi</code> uses the
+<code>Phi</code> solver entry.
+
+\section inputControl controlDict keys
+
+Besides the standard keys, <code>system/controlDict</code> may contain:
+
+<table>
+<tr><th>Key</th><th>Description</th><th>Default</th></tr>
+<tr><td><code>limitTimeStepUr</code></td><td>includes the relative velocity of
+    the phases in the Courant number</td><td>true</td></tr>
+<tr><td><code>maxAlphaCo</code></td><td>maximum interface Courant number
+    (used by <code>setDeltaT.H</code>)</td><td>1</td></tr>
+<tr><td><code>favreAveraging</code></td><td>writes the Favre-averaged
+    statistics of the LES runs</td><td>false</td></tr>
+<tr><td><code>TKEBudgetLES</code></td><td>writes the subgrid kinetic-energy
+    budget of the LES runs</td><td>false</td></tr>
+<tr><td><code>libs</code></td><td>must contain the sedInterFoam libraries when
+    they are installed outside <code>$FOAM_USER_LIBBIN</code></td><td>-</td></tr>
+</table>
+
+\htmlonly
+Go to the <a href="tutorials_laminar.html">tutorials</a> or return to the
+<a href="index.html">index</a>.
+\endhtmlonly
+
+*/

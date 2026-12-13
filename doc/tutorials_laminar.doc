@@ -1,0 +1,275 @@
+/**
+ * \file        tutorials_laminar.doc
+ * \author      Cyrille Bonamy, Antoine Mathieu and Julien Chauchat
+ * \date        December 13, 2026
+ * \brief       Laminar tutorials (doc)
+ */
+/*! \page tutorials_laminar Laminar tutorials
+
+@brief The laminar, static-mesh tutorials: dam break, sedimentation, bed load
+and sheet flow
+
+\tableofcontents
+
+The <code>tutorials/laminar</code> directory contains the cases that run
+without a turbulence model (<code>simulationType laminar;</code> in both
+<code>constant/turbulenceProperties.fluid</code> and
+<code>.solid</code>).  Four of them use a static mesh and are described here;
+the three others use a moving mesh and are described in
+\ref tutorials_DyM.
+
+<table>
+<tr><th>Case</th><th>Cells</th><th>Physics</th><th>CI</th></tr>
+<tr><td><code>damBreak</code></td><td>9 072</td>
+    <td>air&ndash;water dam break, surface tension</td><td>yes</td></tr>
+<tr><td><code>1DSedim</code></td><td>240</td>
+    <td>sedimentation of a suspension column</td><td>yes</td></tr>
+<tr><td><code>1DBedLoad</code></td><td>200</td>
+    <td>viscous bed load under a constant pressure gradient</td><td>yes</td></tr>
+</table>
+
+\section tutoRun Running a case
+
+Every case is scripted:
+
+\verbatim
+cd tutorials/laminar/damBreak
+./Allclean
+./Allrun
+\endverbatim
+
+<code>Allrun</code> stops at the first failing command
+(<code>set -e</code>), copies <code>0_org</code> to <code>0</code>, runs
+<code>blockMesh</code>, <code>setFields</code> when a
+<code>system/setFieldsDict</code> is present and finally the solver, whose log
+is <code>log.sedInterFoam</code>.  A non-zero exit code therefore means that
+one of these steps failed, which is what the continuous integration tests.
+
+The seven CI cases also ship a shortened <code>system/controlDict_CI</code>:
+
+\verbatim
+cp -f system/controlDict_CI system/controlDict
+./Allclean && ./Allrun
+\endverbatim
+
+Restore the full <code>controlDict</code> with <code>git checkout
+system/controlDict</code> afterwards.  All the CI cases can be run and checked
+at once with
+
+\verbatim
+python3 tutorials/Py/runAlltutorials.py --action run
+python3 tutorials/Py/runAlltutorials.py --action check
+python3 tutorials/Py/runAlltutorials.py --action clean
+\endverbatim
+
+The <code>check</code> action reproduces the assertions of the CI: the end
+time directory exists, <code>log.sedInterFoam</code> ends with
+<code>End</code>, and contains neither <code>FOAM FATAL</code>,
+<code>Segmentation fault</code>, <code>sigFpe</code> nor
+<code>nan</code>/<code>inf</code>.
+
+\section meshgen Mesh generation
+
+All the tutorials use <code>blockMesh</code>.  Three rules are common to the
+whole tutorial set:
+
+<ul>
+<li><b>2D cases are one cell thick</b> in the <code>z</code> direction, with an
+    <code>empty</code> patch on the front and back planes.  A 2D case must
+    satisfy <code>nz = 1</code> and have an <code>empty</code> boundary, not a
+    <code>symmetry</code> one, otherwise the solver treats it as 3D.
+<li><b>1D cases are one cell wide</b> in <code>x</code> and <code>z</code>, and
+    are periodic in <code>x</code> (<code>cyclic</code> inlet/outlet patches):
+    this is how the 1D column and sheet-flow cases are built.
+<li><b>Grading</b> concentrates the cells near the bed
+    (<code>simpleGrading</code>), where the gradients of \f$\phi\f$ are the
+    steepest.  The 1D sheet-flow case uses a grading of 10 over 100 cells.
+</ul>
+
+The three wave cases (<code>RAS/Sumer2011</code>, <code>LES/Sumer2011</code>,
+<code>RAS/Dohmen-Janssen2002</code>) add a <code>snappyHexMesh</code> step to
+build the 3D mesh around the wave-maker or in the flume; their README files
+give the exact sequence.  <code>mixerAMI2D</code> generates its
+<code>blockMeshDict</code> with <code>system/makeBlockMeshDict.py</code>, which
+is committed so that the CI only needs <code>blockMesh</code>.
+
+A bed surface must be placed on a mesh <b>face</b>, never on a cell centre:
+when the interface falls exactly on a cell centre, the first bed cell is
+empty or full depending on round-off.  The <code>pistonBeach</code> case
+explains this in detail (\ref pistonBeach).
+
+\section parallel_constant Running in parallel
+
+The solver is parallel through the standard OpenFOAM decomposition.  The
+wave cases and <code>pistonBeach</code> are meant to be run in parallel; pass
+<code>-parallel</code> to <code>Allrun</code>:
+
+\verbatim
+cd tutorials/RAS/Sumer2011
+./Allclean && ./Allrun -parallel
+\endverbatim
+
+The number of subdomains is set in <code>system/decomposeParDict</code>
+(<code>simple</code> method, <code>n (4 1 1)</code> for
+<code>pistonBeach</code>).
+
+<b>Always pass <code>-constant</code> to <code>decomposePar</code></b> when
+<code>constant/</code> contains a <i>field</i>.  Since v2506,
+<code>decomposePar</code> no longer copies <code>constant/</code> into the
+<code>processor*</code> directories.  This is harmless when
+<code>constant/</code> only holds dictionaries, but
+<code>pistonBeach</code> keeps a <code>surfaceScalarField</code> there
+(<code>constant/motionDiffusivity</code>, read by the
+<code>displacementLaplacian</code> motion solver):
+
+\verbatim
+decomposePar -constant
+\endverbatim
+
+Without the flag the run stops at the first mesh update with
+
+\verbatim
+--> FOAM FATAL IO ERROR:
+cannot find file ".../processor0/constant/motionDiffusivity"
+\endverbatim
+
+<code>-constant</code> also compiles the <code>&#35;codeStream</code> code once, on
+the whole mesh, and decomposes the resulting field, instead of letting each
+rank recompile it on its subdomain.
+
+\section damBreak 2D dam break (damBreak)
+
+<table>
+<tr><th>Quantity</th><th>Value</th></tr>
+<tr><td>tank</td><td>0.584 m &times; 0.584 m &times; 0.1 m (2D)</td></tr>
+<tr><td>water column</td><td>0.1496 m wide, 0.292 m high, at the left wall</td></tr>
+<tr><td>mesh</td><td>46+38 cells in <code>x</code>, 100 in <code>y</code>,
+    9 072 cells, five blocks</td></tr>
+<tr><td>sediment</td><td>none (<code>alpha.solid = 0</code>)</td></tr>
+<tr><td>surface tension</td><td><code>sigmagf 0.07</code> kg/s2</td></tr>
+<tr><td>end time</td><td>5 s (CI: 0.03 s)</td></tr>
+</table>
+
+The case is the classical <code>interFoam</code> dam break, rewritten for
+sedInterFoam: the fluid is a mixture of air
+(<code>rho 1</code>, <code>nu 1.48e-5</code>) and water
+(<code>rho 1000</code>, <code>nu 1e-6</code>), and the sediment phase is
+present but empty, so that the solver exercises the VOF machinery
+(<code>gammaEqn.H</code>, <code>MULES</code>, surface tension) without the
+two-phase couplings.  It is the reference case for the bit-for-bit
+reproducibility of the solver: any change of the pressure&ndash;velocity
+coupling shows up here.
+
+The initial state is set by <code>setFieldsDict</code>: <code>gamma = 0</code>
+everywhere, then <code>gamma = 1</code> in the box
+<code>(0 0 -1) (0.1496 0.292 1)</code>.  The <code>0_org</code> directory
+only supplies the empty fields; the physics comes from the
+<code>setFields</code> step.
+
+The five blocks refine the mesh where it matters: the cells are 6.3 mm and
+7 mm wide in <code>x</code> except in a 24 mm band around
+\f$x=0.30\f$ m, which is resolved with 8 cells of 3 mm (the initial water
+column ends at 0.1496 m and the wave breaks around 0.3 m); in
+<code>y</code>, the first 48 mm above the floor are resolved with 16 cells of
+3 mm and the rest of the tank with 84 cells of 6.4 mm.
+
+\section sedim1D 1D sedimentation column (1DSedim)
+
+<table>
+<tr><th>Quantity</th><th>Value</th></tr>
+<tr><td>column</td><td>0.12 m high, 1 cell in <code>x</code> and
+    <code>z</code>, 240 cells in <code>y</code> (<code>dy = 0.5</code> mm)</td></tr>
+<tr><td>initial bed</td><td><code>alpha.solid = 0.5</code> below
+    <code>y = 0.049</code> m, <code>tanh</code> transition, 0 above
+    <code>y = 0.07</code> m</td></tr>
+<tr><td>water</td><td><code>gamma = 1</code> below <code>y = 0.1</code> m</td></tr>
+<tr><td>densities</td><td>\f$\rho_s=1050\f$, \f$\rho_f=950\f$,
+    \f$\rho_g=1.2\f$ kg/m3</td></tr>
+<tr><td>particles</td><td>\f$d=290\f$ &micro;m, <code>hExp 3.15</code></td></tr>
+<tr><td>rheology</td><td>Johnson&ndash;Jackson + Coulomb (\f$\mu_s=0.32\f$),
+    <code>Einstein</code> fluid viscosity</td></tr>
+<tr><td>end time</td><td>1800 s (CI: 1 s)</td></tr>
+</table>
+
+A initially loose sediment layer settles under gravity in a closed column.
+The case tests the mass conservation of the sediment phase, the
+Johnson&ndash;Jackson contact pressure (the bed compacts towards
+<code>alphasMax</code>), the \f$\mu(I)\f$ rheology in the Coulomb limit and
+the drag law at low Reynolds number.  The <code>cyclic</code> inlet/outlet
+patches make the column periodic in the streamwise direction, and the
+<code>empty</code> front and back planes make it one-dimensional; the
+<code>1 x 1 x 240</code> mesh is therefore a genuine 1D column.
+
+Since the water is lighter than the grains, the interface between the
+suspension and the clear water settles and a dense bed builds up at the
+bottom.  The case is a good first check of the closures: it is cheap (240
+cells) and its long-time state is the hydrostatic equilibrium of the bed.
+
+\section bedLoad1D 1D viscous bed load (1DBedLoad)
+
+<table>
+<tr><th>Quantity</th><th>Value</th></tr>
+<tr><td>domain</td><td>0.65 mm &times; 65 mm, 1 &times; 1 &times; 200 cells
+    (<code>dy = 0.325</code> mm)</td></tr>
+<tr><td>initial bed</td><td><code>alpha.solid = 0.55</code> below
+    <code>y = 0.03</code> m</td></tr>
+<tr><td>fluid</td><td>water, <code>gamma = 1</code> everywhere, no air</td></tr>
+<tr><td>densities</td><td>\f$\rho_s=1190\f$, \f$\rho_f=1070\f$ kg/m3</td></tr>
+<tr><td>particles</td><td>\f$d=2\f$ mm</td></tr>
+<tr><td>viscosity</td><td>\f$\nu_f=2.52\times10^{-4}\f$ m2/s
+    (viscous regime, \f$Re_p\ll1\f$)</td></tr>
+<tr><td>forcing</td><td><code>gradPMEAN (100 0 0)</code> Pa/m</td></tr>
+<tr><td>rheology</td><td>Johnson&ndash;Jackson + <code>MuIv</code> friction,
+    <code>Einstein</code> viscosity</td></tr>
+<tr><td>end time</td><td>350 s (CI: 1 s)</td></tr>
+</table>
+
+A viscous bed-load case: a constant pressure gradient drives a creeping flow
+over a loose bed, and the grains are transported by the shear without
+suspension.  The case validates the \f$\mu(I_v)\f$ rheology in the viscous
+number limit (the \f$I_v\f$ variant of the friction law is used instead of
+\f$\mu(I)\f$), the viscous (Stokes) drag and the bed-load transport rate.
+Since there is no free surface (<code>gamma = 1</code>), it can also be run
+with the free surface switched off (<code>nGammaCorr 0</code>, see
+\ref inputSolution).
+
+\section postProcessing Post-processing
+
+The tutorials write the usual OpenFOAM fields.  The post-processing scripts
+of <code>tutorials/Py</code> use
+<a href="https://github.com/fluiddyn/fluidfoam">fluidfoam</a> and read a case
+directly:
+
+\verbatim
+pip3 install "fluidfoam@git+https://github.com/fluiddyn/fluidfoam"
+\endverbatim
+
+<table>
+<tr><th>Field</th><th>Content</th></tr>
+<tr><td><code>alpha.solid</code></td><td>sediment volume fraction</td></tr>
+<tr><td><code>gamma</code></td><td>water fraction of the fluid phase</td></tr>
+<tr><td><code>alpha.water</code>, <code>alpha.gas</code></td>
+    <td>reconstructed water and air fractions</td></tr>
+<tr><td><code>p_rgh</code>, <code>p</code></td>
+    <td>dynamic and absolute pressure</td></tr>
+<tr><td><code>pff</code></td><td>contact pressure</td></tr>
+<tr><td><code>ps</code>, <code>muI</code>, <code>Theta</code></td>
+    <td>shear pressure, inertial number, granular temperature (when the
+        corresponding model is on)</td></tr>
+<tr><td><code>U.solid</code>, <code>U.fluid</code>, <code>U</code></td>
+    <td>phase and mixture velocities</td></tr>
+<tr><td><code>K</code>, <code>Taus</code>, <code>Tauw</code></td>
+    <td>drag parameter and phase shear stresses (<code>writeTau on</code>)</td></tr>
+</table>
+
+The sediment mass is <code>sum(alpha.solid*V)</code>; it must stay constant
+to the round-off, which is the first check of any new case (a slow drift
+usually means that the <code>alpha.solid</code> scheme undershoots below zero,
+see \ref algoAlpha).
+
+\htmlonly
+Go to the <a href="tutorials_RAS.html">RAS tutorials</a> or return to the
+<a href="index.html">index</a>.
+\endhtmlonly
+
+*/

@@ -1,0 +1,401 @@
+/**
+ * \file        governingEq.doc
+ * \author      Cyrille Bonamy, Antoine Mathieu and Julien Chauchat
+ * \date        December 13, 2026
+ * \brief       sedInterFoam governing equations (doc)
+ */
+/*! \page governingEq Governing equations
+
+The mathematical formulation of sedInterFoam is obtained by averaging the
+local and instantaneous mass and momentum conservation equations over the
+sediment particles, and by treating the air and water as a single fluid of
+variable density and viscosity whose interface is captured with a
+volume-of-fluid approach.  The model is described in Mathieu et al. (2025);
+the two-phase part and its closures are those of sedFoam, described in
+Chauchat et al. (2017).
+
+\tableofcontents
+
+\section threePhase Volume fractions
+
+Three phases are present: the dispersed sediment phase \f$s\f$, the liquid
+phase \f$l\f$ and the gaseous phase \f$g\f$.  Their volume fractions are
+
+\f[
+\alpha_s=\phi,\qquad \alpha_l=\gamma(1-\phi),\qquad
+\alpha_g=(1-\gamma)(1-\phi),
+\f]
+
+where \f$\phi\f$ is the sediment volume concentration and \f$\gamma\f$ the
+fluid indicator function (the volume fraction of water <i>inside the fluid
+phase</i>): \f$\gamma=1\f$ in pure water, \f$\gamma=0\f$ in pure air and
+\f$0<\gamma<1\f$ at the air&ndash;water interface.  The fluid volume fraction is
+
+\f[
+\alpha_f = 1-\phi = \alpha_l + \alpha_g .
+\f]
+
+Only two transport equations are solved for the three volumes, one for
+\f$\phi\f$ and one for \f$\gamma\f$.
+
+\section massEq Mass conservation equations
+
+\f[
+\frac{\partial \phi}{\partial t}
++ \frac{\partial \phi u^s_i}{\partial x_i} = 0, \tag{1}
+\f]
+
+\f[
+\frac{\partial \gamma(1-\phi)}{\partial t}
++ \frac{\partial \gamma(1-\phi) u^l_i}{\partial x_i} = 0, \tag{2}
+\f]
+
+\f[
+\frac{\partial (1-\gamma)(1-\phi)}{\partial t}
++ \frac{\partial (1-\gamma)(1-\phi) u^g_i}{\partial x_i} = 0, \tag{3}
+\f]
+
+where \f$u^s_i\f$, \f$u^l_i\f$ and \f$u^g_i\f$ are the sediment, liquid and gas
+velocities, and \f$i=1,2,3\f$ the spatial components (streamwise, spanwise and
+vertical).  Assuming \f$u^l_i=u^g_i\f$ at the interface (no slip between air
+and water) and summing the three equations, the mass conservation can be
+satisfied by solving (1) and the transport equation of the indicator function
+
+\f[
+\frac{\partial \gamma}{\partial t}
++ \frac{\partial \gamma u^f_i}{\partial x_i}
+- \gamma \frac{\partial u^f_i}{\partial x_i} = 0, \tag{4}
+\f]
+
+with \f$u^f_i=\gamma u^l_i+(1-\gamma)u^g_i\f$ the velocity of the fluid phase
+(air and water mixture).  The derivation is given in Appendix A of Mathieu
+et al. (2025).
+
+\section gammaEq Interface compression
+
+Equation (4) is solved with the VOF method and the MULES limiter, exactly as
+in <code>interFoam</code> (Rusche, 2003; Klostermann et al., 2013).  To keep
+\f$\gamma\f$ a step function across the interface, an artificial relative
+velocity \f$u^r_i=u^g_i-u^l_i\f$ is added,
+
+\f[
+\frac{\partial \gamma}{\partial t}
++ \frac{\partial \gamma u^f_i}{\partial x_i}
+- \gamma \frac{\partial u^f_i}{\partial x_i}
++ \frac{\partial \gamma(1-\gamma) u^r_i}{\partial x_i} = 0 , \tag{5}
+\f]
+
+where the compression term only acts in the interface region
+(\f$0<\gamma<1\f$).  The relative velocity is aligned with the interface normal
+\f$n_i=\partial_i\gamma/|\partial_i\gamma|\f$ and its magnitude is
+\f$c_\alpha |u^f|\f$ (\f$c_\alpha\f$ is the <code>cAlpha</code> coefficient of
+<code>fvSolution</code>, 1 by default), with the optional isotropic
+contribution <code>icAlpha</code>.
+
+The transport of \f$\gamma\f$ uses the same flux limiter as the transport of
+the sediment fraction: a TVD scheme for the convection and MULES for the
+boundedness.  A relative flux between the phases,
+\f$\phi^r=\phi^s-\phi^f\f$, is used to keep the sediment fraction of the fluid
+and the water fraction consistent with the three-phase decomposition.
+
+\section momentum Momentum conservation equations
+
+The air and water are considered a single fluid of density
+\f$\rho_f=\gamma\rho_l+(1-\gamma)\rho_g\f$ and viscosity
+\f$\nu_f=\gamma\nu_l+(1-\gamma)\nu_g\f$.  The momentum equations of the two
+phases are
+
+\f[
+\frac{\partial \rho_s \phi u^s_i}{\partial t}
++ \frac{\partial \rho_s \phi u^s_i u^s_j}{\partial x_j}
+= \frac{\partial \Sigma^s_{ij}}{\partial x_j}
++ \phi\rho_s g_i + \phi f_i + M_i , \tag{6}
+\f]
+
+\f[
+\frac{\partial \rho_f (1-\phi) u^f_i}{\partial t}
++ \frac{\partial \rho_f (1-\phi) u^f_i u^f_j}{\partial x_j}
+= \frac{\partial \Sigma^f_{ij}}{\partial x_j}
++ (1-\phi)\rho_f g_i + (1-\phi) f_i - M_i
++ \sigma\kappa\frac{\partial \gamma}{\partial x_i}, \tag{7}
+\f]
+
+where \f$g_i\f$ is the gravity, \f$f_i\f$ an external volume force (a pressure
+gradient, see \ref inputs), \f$M_i\f$ the momentum exchange between the phases,
+\f$\sigma\f$ the surface tension and \f$\kappa\f$ the curvature of the
+interface.  The surface tension is only active in the cells where
+\f$\nabla\gamma\neq 0\f$.
+
+\section stresses Effective stress tensors
+
+The effective stress tensors are split into a pressure and a shear part,
+\f$\Sigma_{ij}=-P\delta_{ij}+T_{ij}\f$.  The shear stresses are
+
+\f[
+T^f_{ij} = \rho_f(1-\phi)\Big[(\nu^{mix}+\nu^f_t)
+\Big(\frac{\partial u^f_i}{\partial x_j}+\frac{\partial u^f_j}{\partial x_i}
+-\frac{2}{3}\frac{\partial u^f_k}{\partial x_k}\delta_{ij}\Big)
+-\frac{2}{3}\lambda_f\delta_{ij}\Big], \tag{8}
+\f]
+
+\f[
+T^s_{ij} = \rho_s\phi\Big[(\nu_s+\nu^s_t)
+\Big(\frac{\partial u^s_i}{\partial x_j}+\frac{\partial u^s_j}{\partial x_i}
+-\frac{2}{3}\frac{\partial u^s_k}{\partial x_k}\delta_{ij}\Big)
+-\frac{2}{3}\lambda_s\delta_{ij}\Big], \tag{9}
+\f]
+
+where \f$\nu^f_t\f$ and \f$\nu^s_t\f$ are the eddy viscosities of the two
+phases (zero for a laminar simulation), \f$\lambda_s\f$ the solid-phase bulk
+viscosity and \f$\nu^{mix}\f$ the mixture viscosity, equal by default to
+\f$\nu_f\f$ and given by the \f$\mu(I)\f$ rheology when that model is used
+(\ref granularRheo).
+
+The solid-phase viscosity \f$\nu_s\f$, the bulk viscosity \f$\lambda_s\f$ and
+the solid pressure \f$P_s\f$ are provided either by the kinetic theory of
+granular flows (\ref kineticTheory) or by the dense granular rheology
+(\ref granularRheo).  \f$P_f\f$ is the fluid pressure, obtained from the
+pressure&ndash;velocity coupling (\ref algoSedInterFoam).
+
+\section momentumExchange Momentum exchange
+
+The momentum exchange term is the sum of buoyancy, drag, lift, added mass and
+unresolved fluid&ndash;particle interaction forces,
+
+\f[ M_i = B_i + D_i + L_i + A_i + I_i , \f]
+
+\f[
+B_i = -\phi\frac{\partial P_f}{\partial x_i},
+\qquad
+D_i = \phi(1-\phi)K\big(u^f_i-u^s_i\big),
+\f]
+
+\f[
+L_i = \phi(1-\phi)C_l\rho_m\|u^f_i-u^s_i\|\;\epsilon_{ijk}
+\frac{\partial u^m_k}{\partial x_j},
+\qquad
+A_i = \phi(1-\phi)C_a\rho_f
+\Big(\frac{D u^f_i}{Dt}-\frac{D u^s_i}{Dt}\Big),
+\f]
+
+\f[
+I_i = -S_{US}(1-\phi)K\nu^f_t\frac{\partial \phi}{\partial x_i} , \f]
+
+with \f$\rho_m=\phi\rho_s+(1-\phi)\rho_f\f$ the mixture density,
+\f$C_l\f$ and \f$C_a\f$ the lift and added-mass coefficients
+(<code>Cl</code>, <code>Cvm</code> in <code>forceProperties</code>),
+\f$K\f$ the drag parameter and \f$S_{US}\f$ the inverse of the turbulent
+Schmidt number (<code>SUS</code>).  The last force is the turbulent suspension
+(drift velocity) term, which closes the correlation between concentration and
+velocity fluctuations with a gradient-transport assumption.
+
+The drag parameter \f$K\f$ is computed with one of the models of
+\ref dragModels, from the relative velocity
+\f$U_r=\|u^f_i-u^s_i\|\f$, the particle diameter \f$d_{eff}=s_F d\f$ and the
+fluid fraction \f$(1-\phi)\f$.
+
+\subsection dragModels Drag models
+
+Nine drag laws are available; they are selected with
+<code>dragModelsolid</code> and <code>dragModelwater</code> in
+<code>constant/interfacialProperties</code>.  In the table below
+\f$\beta=1-\phi\f$ is the fluid fraction, \f$d_{eff}=s_F d\f$ and the particle
+Reynolds number is \f$Re=U_r d_{eff}/\nu_f\f$.
+
+<table>
+<tr><th>Model</th><th>Drag parameter \f$K\f$</th></tr>
+<tr><td>SchillerNaumann</td>
+<td>\f$0.75\,C_d\rho_f U_r/d_{eff}\f$, \f$C_d=24(1+0.15Re^{0.687})/Re\f$ for
+\f$Re\le1000\f$, 0.44 otherwise</td></tr>
+<tr><td>GidaspowSchillerNaumann</td>
+<td>same \f$C_d\f$, \f$K=0.75\,C_d\rho_f U_r\beta^{-hExp}/d_{eff}\f$ with
+\f$Re=\beta U_r d_{eff}/\nu_f\f$</td></tr>
+<tr><td>WenYu</td>
+<td>same \f$C_d\f$, \f$K=0.75\,C_d\rho_f U_r\beta^{-2.65}/d_{eff}\f$</td></tr>
+<tr><td>DallaValle</td>
+<td>\f$0.75\,C_d\rho_f U_r\beta^{-hExp-1}/d_{eff}\f$,
+\f$C_d=0.4+24.4/Re\f$</td></tr>
+<tr><td>Ergun</td>
+<td>\f$150\,\phi\nu_f\rho_f/(\beta d_{eff})^2
++1.75\,\rho_f U_r/(\beta d_{eff})\f$</td></tr>
+<tr><td>GidaspowErgunWenYu</td>
+<td>Ergun for \f$\beta{<}0.8\f$, GidaspowSchillerNaumann otherwise</td></tr>
+<tr><td>Gibilaro</td>
+<td>\f$(17.3/Re+0.336)\rho_f U_r\beta^{-2.8}/d_{eff}\f$</td></tr>
+<tr><td>SyamlalOBrien</td>
+<td>\f$0.75\,C_d\rho_f U_r/(d_{eff}V_r^2)\f$,
+\f$C_d=(0.63+4.8\sqrt{V_r/Re})^2\f$, \f$V_r\f$ from \f$A=\beta^{4.14}\f$ and
+\f$B=0.8\beta^{1.28}\f$ for \f$\beta\le0.85\f$, \f$\beta^{2.65}\f$
+otherwise</td></tr>
+</table>
+
+For the sedimentation of a homogeneous suspension in a closed column
+(\f$KU_r=(\rho_s-\rho_f)g\f$, \f$w_s=\beta U_r=w_0\beta^n\f$) the models give
+\f$n=hExp+2\f$ in the Stokes regime for GidaspowSchillerNaumann and
+DallaValle, i.e. the Richardson&ndash;Zaki exponent \f$n=4.65\f$ for the
+default \f$hExp=2.65\f$.
+
+An anisotropic version of the suspension term is available: when
+<code>SUSaniso</code> is on, the isotropic gradient is replaced by
+\f$(S_{US,I} I - S_{US,A} A)\cdot\nabla\phi\f$, where \f$I\f$ is the identity
+and \f$A\f$ the tensor with zero diagonal and one elsewhere
+(<code>SUS_I</code> and <code>SUS_A</code> in
+<code>constant/twophaseRASProperties</code>).  When <code>SUSlocal</code> is
+on, \f$S_{US}\f$ is recomputed at each time step from the local friction
+velocity, \f$S_{US}=\min(3,\,1+2(U_{fall}/u_*)^2)\f$.
+
+\section particleStress Particle pressure and granular stresses
+
+The particle stress tensor is split into a contact (quasi-static) part and a
+collisional/shear-induced part,
+
+\f[ P_s = p^{ff} + p^{a}, \qquad T^s_{ij} = \mu(I)\,P_s\,
+\frac{S^s_{ij}}{\sqrt{2S^s_{kl}S^s_{kl}}} \quad\mathrm{or}\quad
+2\mu_s S^s_{ij}+\lambda_s\frac{\partial u^s_k}{\partial x_k}\delta_{ij}. \f]
+
+\subsection ppModel Contact pressure
+
+The contact pressure \f$p^{ff}\f$ prevents the sediment concentration from
+exceeding the maximum packing fraction.  Four models are available
+(<code>ppModel</code> in <code>constant/ppProperties</code>); they all share
+the threshold \f$\alpha^{Fric}_{min}\f$ (<code>alphasMinFriction</code>) below
+which \f$p^{ff}=0\f$:
+
+<table>
+<tr><th>Model</th><th>\f$p^{ff}\f$</th></tr>
+<tr><td>JohnsonJackson (default)</td>
+<td>\f$F_r\big(\phi-\alpha^{Fric}_{min}\big)^{\eta_0}
+\big/(\alpha_{max}-\phi)^{\eta_1}\f$, clipped at
+\f$\alpha_{max}-\phi=10^{-3}\f$</td></tr>
+<tr><td>Chauchat</td>
+<td>\f$F_r\big[(1-(\phi-\alpha^{Fric}_{min})/\alpha_{max})^{-N}-1\big]\f$,
+\f$N=2/(3-\eta_0)\f$</td></tr>
+<tr><td>Hsu</td>
+<td>\f$F_r(\phi-\alpha^{Fric}_{min})^{\eta_0}
+\big[1+\sin(\pi(\dots-\tfrac12))\big]\f$</td></tr>
+<tr><td>MerckelbachKranenburg</td>
+<td>\f$F_r\,\phi^{N}\f$, \f$N=2/(3-\eta_0)\f$</td></tr>
+</table>
+
+with \f$F_r\f$, \f$\eta_0\f$, \f$\eta_1\f$ and \f$\alpha_{max}\f$
+(<code>Fr</code>, <code>eta0</code>, <code>eta1</code>,
+<code>alphasMax</code>) read from <code>ppProperties</code>.
+
+\subsection granularRheo Dense granular rheology
+
+The shear-induced pressure is obtained from the \f$\mu(I)\f$ (or
+\f$\mu(I_v)\f$) rheology.  The pressure is relaxed towards the rheological
+prediction with the time scale \f$1/(\mathrm{relaxPa}\,\phi\|\mathbf{S}^s\|)\f$
+(see <code>relaxPa</code>):
+
+\f[
+P^a = \Big(\frac{B_\phi\phi}{\alpha^G_{max}-\phi}\Big)^2
+\rho_s d^2\|\mathbf{S}^s\|\quad(\mu(I)),
+\qquad
+P^a = \Big(\frac{B_\phi\phi}{\alpha^G_{max}-\phi}\Big)^2
+\nu_f\|\mathbf{S}^s\|^2\quad(\mu(I_v)),
+\f]
+
+\f[
+\mu(I)=\mu_s+\frac{\mu_2-\mu_s}{I_0/I+1},
+\qquad
+I=\frac{\|\mathbf{S}^s\|d}{\sqrt{P_s/\rho_s}}
+\quad\mathrm{or}\quad
+I_v=\frac{\|\mathbf{S}^s\|d}{\sqrt{P_s/(\rho_s d^2)}}
+\f]
+
+and the frictional viscosity follows from
+\f$\nu^s_{Fr}=\mu(I)P_s/(\rho_s\sqrt{\|\mathbf{S}^s\|^2+D_{small}^2})\f$,
+with \f$D_{small}\f$ a regularisation (<code>Dsmall</code>, in
+<code>transportProperties</code>).  The <code>Coulomb</code> friction model
+simply imposes \f$\mu=\mu_s\f$.
+
+The fluid viscosity of the mixture can be modified by the presence of the
+particles (<code>FluidViscosityModel</code>): <code>none</code> (default),
+<code>Einstein</code> (\f$\nu^{mix}=\nu_f(1+2.5\phi)\f$) or
+<code>KriegerDougherty</code> (\f$\nu^{mix}=\nu_f(1-\phi/\alpha^G_{max})^{-n}\f$)
+or <code>BoyerEtAl</code>.
+
+Finally, the optional dilatancy model
+(<code>granularDilatancy on;</code>) transports a plastic volume fraction
+\f$\phi_{pl}\f$ which replaces \f$\alpha^{Fric}_{min}\f$ in the contact
+pressure, and relaxes it towards the equilibrium concentration
+\f$\phi_{eq}(I)\f$ with the coefficient <code>K_dila</code>.
+
+\subsection kineticTheory Kinetic theory of granular flows
+
+When the kinetic theory is used instead of the rheology, the collisional
+stress is
+
+\f[
+T^s_{ij} = 2\mu_s S^s_{ij} + \lambda_s
+\frac{\partial u^s_k}{\partial x_k}\delta_{ij},
+\f]
+
+with the granular temperature \f$\Theta\f$ solution of its own transport
+equation (production, dissipation, conduction and the fluid&ndash;particle
+exchange).  The viscosity, conductivity, radial distribution and granular
+pressure are selected independently in
+<code>constant/kineticTheoryProperties</code>; see \ref inputKinetic
+for the list of models.
+
+\section turbulence Turbulence closures
+
+The two phases have their own turbulence model, selected independently in
+<code>constant/turbulenceProperties.fluid</code> and
+<code>turbulenceProperties.solid</code>: <code>laminar</code>, <code>RAS</code>
+or <code>LES</code>.
+
+<b>RAS.</b>  <code>twophasekEpsilon</code>, <code>twophasekOmega</code>,
+<code>twophaseMixingLength</code> and <code>twophaseMixingLengthConst</code>.
+They differ from their single-phase counterpart by a turbulence modulation
+term (the particles extract energy from the turbulence, coefficient
+<code>B</code>) and by a density-stratification term due to the sediment
+gradient (\f$C_{3}\f$, \f$C_{4}\f$ and <code>SUS</code>).  The terms are built
+in <code>updateTwoPhaseTurbulence.H</code>:
+
+\f[
+\mathrm{ESD}_1 = \frac{K}{\rho_f}\nabla\phi\cdot \mathbf{U}_{rh},
+\qquad
+\mathrm{ESD}_3 = -2\frac{K\phi}{\rho_f},
+\qquad
+\mathrm{ESD}_4 = -\frac{S_{US}}{1-\phi}
+\Big(\frac{\rho_s}{\rho_f}-1\Big)\,\mathbf{g}\cdot\nabla\phi ,
+\f]
+
+and enter the \f$k\f$, \f$\varepsilon\f$ and \f$\omega\f$ equations through the
+coefficients <code>KE1</code>, <code>KE3</code>, and through the damping
+exponent \f$t_{mf}=-6B\rho_s/(\max((1-\phi)K,T_{ps}))\f$.
+
+<b>LES.</b>  <code>fluidSmagorinsky</code>, <code>fluidDynamicLagrangian</code>,
+<code>partSmagorinsky</code> and <code>partDynamicLagrangian</code>.  The
+dynamic Lagrangian model is the one described in Mathieu et al. (2021), with
+the finite-size correction of the particles; the subgrid kinetic energy can be
+written for budget analysis with the <code>TKEBudgetLES</code> switch of
+<code>controlDict</code>.
+
+For a laminar simulation both files contain <code>simulationType
+laminar;</code>, which is the default of the laminar tutorials.
+
+\section bedLimits Numerical limits of the bed
+
+A sediment bed is a region where \f$\phi\to\alpha_{max}\f$ and where the
+contact pressure is singular.  Four safeguards are available; they are
+documented in \ref inputs and in the \ref faq page.
+
+<ul>
+<li><code>alphasMax</code> (\f$\alpha_{max}\f$): maximum packing fraction,
+    used both by \f$p^{ff}\f$ and to clip \f$\phi\f$ after the transport
+    equation;
+<li><code>packingLimiter</code>: redistributes the excess volume fraction
+    above \f$\alpha_{max}-\Delta\f$ on the one-ring neighbourhood;
+<li><code>InitFreeze</code>: freezes the velocity of the bed below
+    <code>fixbeddepth</code> (only the normal component is kept), to let the
+    flow develop without moving the bed;
+<li><code>ClipUs</code>: sets the sediment velocity equal to the fluid one in
+    the cells where \f$\phi<\alpha_{small}\f$, which avoids spurious sediment
+    velocities in the clear water and improves the stability (and the
+    Courant-number estimate).
+</ul>
+
+*/

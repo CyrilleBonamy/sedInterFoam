@@ -1,0 +1,283 @@
+/**
+ * \file        faq.doc
+ * \author      Cyrille Bonamy, Antoine Mathieu and Julien Chauchat
+ * \date        December 13, 2026
+ * \brief       Answers to the FAQ (doc)
+ */
+/*! \page faq Frequently asked questions
+
+@brief Answers to the frequently asked questions
+
+\tableofcontents
+
+Here is a list of frequently asked questions about sedInterFoam.  The
+questions about the two-phase closures (CFL, \f$\alpha_{max}\f$,
+<code>SUS</code>, <code>relaxPa</code>) are those of sedFoam and are kept
+here for completeness.
+
+\section faqApp Which applications does sedInterFoam consist of?  How does it
+differ from sedFoam?
+
+sedFoam is an Eulerian two-phase model (sediment + water) for sediment
+transport.  sedInterFoam adds a <b>third phase</b>, the air, and resolves the
+air&ndash;water interface with the VOF method of <code>interFoam</code>.  The
+fluid is a mixture of water and air of variable density and viscosity, and
+the transport equation of the water fraction \f$\gamma\f$ is solved on top of
+the sedFoam system.  The sediment can therefore be present in both the water
+and the air, which is what makes swash-zone applications (wave run-up,
+run-down, wave breaking on an erodible beach) accessible to the model.
+
+The price to pay is one additional transport equation (MULES) and the
+surface-tension term; the two-phase physics (drag, lift, added mass,
+suspension, contact pressure, kinetic theory or \f$\mu(I)\f$ rheology,
+RANS/LES) is unchanged and shared with sedFoam.
+
+\section faqParallel Are the sedInterFoam applications parallel?
+
+Yes.  The solver uses the standard OpenFOAM decomposition
+(<code>decomposePar</code>, <code>runParallel</code>,
+<code>reconstructPar</code>).  The tutorials that are meant to run in
+parallel provide a <code>system/decomposeParDict</code> and a
+<code>-parallel</code> branch in <code>Allrun</code>.  Beware of
+<code>decomposePar -constant</code> (\ref parallel_constant).
+
+\section faqGPL Is sedInterFoam free?
+
+Yes.  It is distributed under the GNU General Public License, version 3 (see
+the license header of every source file and \ref index).
+
+\section faqLimitations What are the limitations of the model?
+
+<ul>
+<li><b>Cost.</b> A three-phase, two-fluid model is expensive: the wave cases
+    of the tutorial set use 1 to 2 million cells and run for tens of seconds
+    of physical time, which is out of reach of a desktop machine.
+<li><b>Air&ndash;sediment interaction.</b> The drag law between the sediment
+    and the fluid uses the mixture density and viscosity; the model does not
+    distinguish the sediment in the water from the sediment in the air.  A
+    sand plume thrown into the air by a breaking wave falls at the air
+    terminal velocity and compacts, which can make the contact pressure
+    diverge.  This is why the <code>pistonBeach</code> beach is submerged and
+    non-breaking.
+<li><b>Bed and moving mesh.</b> A sediment bed cannot be carried by a moving
+    mesh (\ref pistonBeachDiffusivity); the moving-mesh cases must keep the
+    sand in a static region.
+<li><b>Interface resolution.</b> The air&ndash;water interface is a
+    numerical step: it is one to three cells thick, and the wave kinematics
+    depend on the mesh resolution at the surface.
+</ul>
+
+\section faqCFL How to choose the CFL number?
+
+The solver uses a PISO/PIMPLE algorithm, which is an unsteady algorithm even
+when a steady state is sought.  The two-phase coupling adds a constraint on
+the time step through the relative velocity between the phases
+(<code>limitTimeStepUr</code>, on by default) and the air&ndash;water
+interface adds another one through <code>maxAlphaCo</code>.
+
+Empirically, a Courant number of order unity is acceptable with first-order
+upwind schemes, but lower values are required with second-order temporal
+schemes; in practice use <code>maxCo</code> between 0.3 and 1 and
+<code>maxAlphaCo</code> of the same order.  If the run diverges at the bed
+surface, reduce <code>maxCo</code> before changing <code>alphasMax</code>.
+
+\section faqAlphaMax Which value shall I use for alphaMax?
+
+\f$\alpha_{max}\f$ is prescribed in three places and has three different
+meanings:
+
+<table>
+<tr><th>File</th><th>Key</th><th>Meaning</th></tr>
+<tr><td><code>ppProperties</code></td><td><code>alphasMax</code></td>
+    <td>maximum packing fraction of the contact pressure and clip of
+        <code>alpha.solid</code> (0.635 for spheres)</td></tr>
+<tr><td><code>granularRheologyProperties</code></td>
+    <td><code>alphasMaxG</code></td>
+    <td>maximum packing fraction of the \f$\mu(I)\f$ or \f$\mu(I_v)\f$
+        rheology</td></tr>
+<tr><td><code>kineticTheoryProperties</code></td><td><code>alphasMax</code></td>
+    <td>maximum packing fraction of the kinetic-theory closures</td></tr>
+</table>
+
+They need not be equal, but <code>alphasMax</code> of
+<code>ppProperties</code> must be larger than the others, otherwise
+<code>alpha.solid</code> is clipped before the contact pressure can act.
+
+\section faqRelaxPa What is the meaning of relaxPa?
+
+<code>relaxPa</code> controls the relaxation of the shear-induced pressure
+towards the value predicted by the \f$\mu(I)\f$ (or \f$\mu(I_v)\f$)
+rheology, considered as the steady state.  The relaxation time scale is
+
+\f[ T_{relaxPa} = \frac{1}{\mathrm{relaxPa}\,\phi\,\|\mathbf{S}^s\|} \f]
+
+A smaller <code>relaxPa</code> increases the time scale and improves the
+stability; a larger value imposes the steady state more instantaneously and
+is less stable.  A value of 0 disables the relaxation (the rheological
+pressure is imposed directly).
+
+\section faqSUS Which value shall I use for SUS?
+
+<code>SUS</code> is the inverse of the turbulent Schmidt number of the
+suspension term.  According to van Rijn (1984) it increases with
+\f$w_s/u_*\f$ as
+
+\f[ S_{US} = 1+2\left(\frac{w_s}{u_*}\right)^2 \f]
+
+in the range \f$w_s/u_*\in[0,1]\f$, and must not exceed 3.  Use a constant
+value in <code>constant/twophaseRASProperties</code>, or switch on
+<code>SUSlocal</code> to recompute it at each time step from the local shear
+velocity, clipped at 3.
+
+\section faqCreatedSediment Why does the sediment mass increase slowly?
+
+The transport equation of <code>alpha.solid</code> can undershoot below zero
+with a TVD scheme such as <code>Gauss vanLeer</code>; the solver then clips
+the undershoot (<code>alphas.max(0)</code>), which creates sediment.  The
+drift is small per time step but accumulates over thousands of steps
+(about 0.5 %/s of the bed mass in <code>pistonBeach</code> with
+<code>vanLeer</code>).
+
+Use <code>Gauss limitedLinear01 1</code> for <code>div(phi,alphas)</code>
+and <code>div(phir,alphas)</code>: it keeps \f$\phi\in[0,1]\f$ and conserves
+<code>sum(alpha.solid*V)</code> to the round-off.  Monitor
+<code>sum(alpha.solid*V)</code> over the run; it is the cheapest check of the
+scheme.
+
+\section faqPff Why does pff diverge?
+
+The Johnson&ndash;Jackson contact pressure is singular at
+\f$\alpha_{max}\f$:
+
+\f[ p^{ff}\propto\frac{(\phi-\alpha^{Fric}_{min})^{\eta_0}}
+{(\alpha_{max}-\phi)^{\eta_1}} \f]
+
+A divergence therefore means that \f$\phi\f$ has reached
+\f$\alpha_{max}\f$ somewhere.  The usual causes are
+
+<ul>
+<li>a bed initialised too loose (compaction at the settling velocity) or too
+    dense, or initialised from a step profile rather than from the
+    hydrostatic equilibrium; invert <code>pff</code> as in
+    <code>pistonBeach</code>;
+<li>a bed carried by a moving mesh (\ref pistonBeachDiffusivity);
+<li>a sand plume falling in the air (air&ndash;sediment interaction not
+    modelled);
+<li>a time step too large for the relative velocity; reduce
+    <code>maxCo</code>, or switch on <code>packingLimiter</code>.
+</ul>
+
+<code>packingLimiter yes;</code> redistributes the excess volume fraction
+above <code>alphasMax - packingLimiterDelta</code> on the one-ring
+neighbourhood, which removes the local overshoot at the cost of a small
+non-conservation.
+
+\section faqNaN The run produces NaN: what should I do?
+
+<ol>
+<li>Find the first time step where the NaN appears: the log gives the
+    <code>Time =</code> line, and <code>FOAM_SIGFPE=0</code> makes the solver
+    continue instead of stopping, which helps to see which field is NaN.
+<li>Check that the pressure is not NaN before the first iteration: a bad
+    initial <code>p_rgh</code> (or a bad hydrostatic profile) propagates
+    immediately.
+<li>Check the Courant numbers and the time step.
+<li>Check that the two turbulence models are consistent with the fields
+    present in the time directory (<code>k</code>, <code>epsilon</code>,
+    <code>nut</code>...).
+<li>Check <code>checkMesh</code>: a negative volume or a bad
+    non-orthogonality is fatal on a moving mesh.
+</ol>
+
+\section faqWaveProps The solver stops with "cannot find file waveProperties"
+
+The solver was built with waves2Foam and reads
+<code>constant/waveProperties</code> unconditionally.  The file must exist
+even for a case without waves; an empty relaxation list is enough:
+
+\verbatim
+relaxationNames ();
+initializationName init;
+pName p_rgh;
+\endverbatim
+
+Alternatively rebuild the solver without sourcing the waves2Foam environment
+(the wave features are then compiled out).
+
+\section faqFunky funkySetFields: command not found
+
+<code>funkySetFields</code> belongs to
+<a href="https://sourceforge.net/p/openfoam-extend/swak4Foam/">swak4Foam</a>,
+which is only needed by the three wave tutorials and by the initialisation of
+the sloped bed of <code>RAS/Sumer2011</code>.  Install swak4Foam or
+initialise the fields by another means (<code>&#35;codeStream</code>,
+<code>setFields</code>).
+
+\section faqDynMesh Parallel run stops with "cannot find
+file .../processor0/constant/motionDiffusivity"
+
+<code>decomposePar</code> no longer copies <code>constant/</code> into the
+<code>processor*</code> directories since v2506.  This is harmless when
+<code>constant/</code> only holds dictionaries, but not when it holds a field
+(read by a model), as <code>pistonBeach</code> does with
+<code>constant/motionDiffusivity</code>.  Use
+
+\verbatim
+decomposePar -constant
+\endverbatim
+
+See \ref parallel_constant.
+
+\section faqFreeSurface How can I run a two-phase (sedFoam) case with
+sedInterFoam?
+
+Set <code>nGammaCorr 0;</code> in the PIMPLE dictionary: the solver then sets
+\f$\gamma=1\f$ and prints "Free surface calculation is turned OFF", and the
+system reduces to the sedFoam equations.  This is how the
+<code>mixerAMI2D</code> case runs as a single-fluid simulation.
+
+\section faqEmpty Why an "empty" patch and not a "symmetry" one?
+
+A 2D case must be one cell thick in the third direction and must declare the
+front and back patches as <code>empty</code>.  OpenFOAM then solves a
+genuinely 2D problem.  A <code>symmetry</code> patch does not reduce the
+dimension: the solver keeps three velocity components and the case is 3D,
+slower and with a different pressure treatment.
+
+\section faqFoundation Can I use the OpenFOAM Foundation version?
+
+No.  sedInterFoam targets the ESI version (<a
+href="https://openfoam.com">openfoam.com</a>), currently v2606, and uses the
+ESI API (<code>getOrDefault</code>, the templated
+<code>sedIncompressibleTurbulenceModel</code>, <code>dynamicFvMesh</code>,
+the <code>module-path-user</code> build rules...).  The
+<a href="https://openfoam.org">openfoam.org</a> releases (7 to 12) do not
+compile.
+
+\section faqRestart How do I restart a run?
+
+Set <code>startFrom latestTime;</code> in <code>system/controlDict</code> and
+run the solver again.  In parallel, restart from the decomposed fields of the
+latest time, or reconstruct, change <code>startTime</code> and decompose
+again.  The sediment mass and the wave phase are carried by the fields, so a
+restart is exact to the write precision (<code>writePrecision 6</code> by
+default in the tutorials; use 12 for a bit-exact restart).
+
+\section faqAddModel How do I add a new closure model?
+
+The closures are OpenFOAM run-time selectable models: add a directory next to
+the existing ones (for instance
+<code>solver/interfacialModels/dragModels/MyDrag/</code>), derive from the
+base class (<code>dragModel</code>, <code>ppModel</code>,
+<code>kineticTheoryModel</code>...), add the file to
+<code>solver/interfacialModels/Make/files</code>, rebuild the library with
+<code>./Allwmake</code> and select the model by name in the dictionary.  The
+generated documentation of the base classes (<code>annotated</code> page) lists
+the virtual functions to implement.
+
+\htmlonly
+Go to the <a href="publicationList.html">publications</a> or return to the
+<a href="index.html">index</a>.
+\endhtmlonly
+
+*/

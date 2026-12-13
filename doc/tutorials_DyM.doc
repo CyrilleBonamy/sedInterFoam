@@ -1,0 +1,313 @@
+/**
+ * \file        tutorials_DyM.doc
+ * \author      Cyrille Bonamy, Antoine Mathieu and Julien Chauchat
+ * \date        December 13, 2026
+ * \brief       Dynamic-mesh tutorials (doc)
+ */
+/*! \page tutorials_DyM Dynamic-mesh tutorials
+
+@brief The moving-mesh tutorials: sloshing tank, mixing tank with an AMI and
+piston wave maker
+
+\tableofcontents
+
+The <code>tutorials/laminar</code> directory contains three cases that use a
+dynamic mesh:
+
+<table>
+<tr><th>Case</th><th>Motion</th><th>Cells</th><th>CI</th></tr>
+<tr><td><code>sloshingTank</code></td><td>rigid sway of the whole domain
+    (<code>solidBody</code>)</td><td>1 000</td><td>yes</td></tr>
+<tr><td><code>mixerAMI2D</code></td><td>rotating rotor + sliding
+    <code>cyclicAMI</code> (topology change)</td><td>256</td><td>yes</td></tr>
+<tr><td><code>pistonBeach</code></td><td>piston wave maker, morphing mesh
+    (<code>displacementLaplacian</code>)</td><td>21 600</td><td>yes</td></tr>
+</table>
+
+\section dynMesh Two kinds of mesh motion
+
+The mesh is created with <code>createDynamicFvMesh.H</code> and updated in the
+PIMPLE loop with <code>mesh.controlledUpdate()</code>.  Two situations must be
+distinguished, because the flux bookkeeping is not the same:
+
+<ul>
+<li><b>Morphing</b> (<code>dynamicMotionSolverFvMesh</code>): the mesh points
+    move but the connectivity is unchanged.  The Euler <code>ddt</code> scheme
+    accounts for the volume change through the \f$V^0/V\f$ coefficients, so the
+    transport equations stay conservative without any flux correction.
+    <code>pistonBeach</code> and <code>sloshingTank</code> are in this
+    category (the <code>solidBody</code> motion of the sloshing tank is a
+    rigid translation: the volumes do not even change).
+<li><b>Topology change</b> (<code>dynamicMotionSolverFvMeshAMI</code>): the
+    faces of the sliding interface are re-created at every time step.  The
+    surface fluxes are not conserved by the face splitting, so the solver
+    must rebuild the absolute flux and project it.  This is what
+    <code>correctPhi yes;</code> in <code>fvSolution</code> does
+    (<code>solver/correctPhi.H</code>, a <code>pimpleFoam</code>-style
+    <code>CorrectPhi</code> followed by <code>continuityErrs.H</code>).
+    <code>mixerAMI2D</code> is in this category.
+</ul>
+
+In both cases:
+
+<ul>
+<li>the mesh motion is driven by the boundary conditions of the
+    <code>pointDisplacement</code> field (or by the
+    <code>solidBodyMotionFunction</code> of <code>dynamicMeshDict</code>),
+    <b>not</b> by the solver;
+<li>the walls must use <code>movingWallVelocity</code> (and not
+    <code>noSlip</code>) so that the phase velocities follow the mesh;
+<li>on a changing mesh the gravity potential <code>gh</code> and
+    <code>ghf</code> are recomputed after the mesh update, and, when the
+    solver is compiled with waves2Foam, relatively to the
+    <code>referencePoint</code> of the wave theory;
+<li>the surface fluxes are made relative to the mesh motion at the end of the
+    pressure correction (<code>fvc::makeRelative</code>), so that the
+    transport equations of the next step are written in the ALE frame.  These
+    calls are no-ops on a static mesh.
+</ul>
+
+The diffusivity of the <code>displacementLaplacian</code> solver is set in
+<code>constant/dynamicMeshDict</code>; the four built-in models
+(<code>uniform</code>, <code>inverseDistance</code>,
+<code>inverseVolume</code>, <code>directional</code>) can be replaced by a
+<code>file</code> field, which is what <code>pistonBeach</code> does
+(\ref pistonBeach).
+
+\section sloshingTank 2D sloshing tank (sloshingTank)
+
+<table>
+<tr><th>Quantity</th><th>Value</th></tr>
+<tr><td>tank</td><td>1 m &times; 0.4 m &times; 0.1 m (2D), 50&times;20 cells
+    (1 000 cells)</td></tr>
+<tr><td>water</td><td><code>gamma = 1</code> below <code>y = 0.25</code> m
+    (<code>setFieldsDict</code>), sediment-free</td></tr>
+<tr><td>motion</td><td><code>dynamicMotionSolverFvMesh</code> +
+    <code>solidBody</code> + <code>oscillatingLinearMotion</code>,
+    amplitude 0.01 m, \f$\omega=2\f$ rad/s</td></tr>
+<tr><td>flux correction</td><td><code>correctPhi no;</code></td></tr>
+<tr><td>end time</td><td>5 s (CI: 0.1 s)</td></tr>
+</table>
+
+The whole tank sways horizontally, which is the classical sloshing
+configuration: the free surface oscillates at the first sloshing mode, and
+the case tests the VOF transport and the pressure&ndash;velocity coupling in a
+non-inertial, rigidly moving frame.  Because the motion is a rigid
+translation, the cell volumes are constant and no flux correction is needed;
+the walls are <code>movingWallVelocity</code>, so that the fluid follows the
+tank.
+
+The case has no sediment (<code>alpha.solid = 0</code>); it is the moving-mesh
+counterpart of <code>damBreak</code> and, like it, is used to verify that the
+ALE support does not change the results of a pure VOF simulation.
+
+\section mixerAMI2D 2D mixing tank with a sliding AMI (mixerAMI2D)
+
+<table>
+<tr><th>Quantity</th><th>Value</th></tr>
+<tr><td>tank</td><td>radius 0.10 m, 0.01 m thick (2D), 256 cells</td></tr>
+<tr><td>rotor</td><td>cellZone <code>rotor</code>, hub \f$r=0.02\f$ m,
+    impeller tip \f$r=0.045\f$ m, two zero-thickness radial blades</td></tr>
+<tr><td>AMI</td><td>sliding <code>cyclicAMI</code> at \f$r=0.06\f$ m,
+    <code>noOrdering</code>, <code>moveFaceCentres yes</code></td></tr>
+<tr><td>motion</td><td><code>dynamicMotionSolverFvMeshAMI</code> +
+    <code>solidBody</code> + <code>rotatingMotion</code>,
+    \f$\omega=6.2832\f$ rad/s (one rotation per second)</td></tr>
+<tr><td>fluid</td><td>water only, <code>nGammaCorr 0</code> (free surface
+    switched off)</td></tr>
+<tr><td>flux correction</td><td><code>correctPhi yes;</code></td></tr>
+<tr><td>end time</td><td>2 s (CI: 0.05 s)</td></tr>
+</table>
+
+A small stirred tank: the rotor turns at one revolution per second and the
+mesh of the rotor zone is re-connected with the static outer annulus at every
+time step through the sliding <code>cyclicAMI</code>.  The case is a stress
+test for the topology-changing support: the face splitting changes the
+connectivity, the absolute flux must be rebuilt and projected, and the
+<code>calculated</code> wall velocities of the derived field <code>U</code>
+must be re-evaluated, otherwise the wall velocity goes stale and
+<code>adjustPhi</code> fails.
+
+The mesh is generated by <code>system/makeBlockMeshDict.py</code>, which
+writes the committed <code>system/blockMeshDict</code>.  Two blockMesh
+tricks are used to create the zero-thickness blades and to keep the two sides
+of the AMI as two distinct patches: duplicated (coincident) vertex labels at
+the blade angles, and the AMI rim present twice (rotor and stator sides).
+
+Since <code>nGammaCorr</code> is 0, the solver sets \f$\gamma=1\f$ and the
+case runs as a single-fluid (water) simulation: this keeps the cost and the
+stability of the case low while still exercising the AMI machinery.
+
+\section pistonBeach Piston wave maker over an erodible beach (pistonBeach)
+
+<table>
+<tr><th>Quantity</th><th>Value</th></tr>
+<tr><td>flume</td><td>20 m long, 1.04 m high (<code>y = 0.16</code> to
+    1.20 m), 0.5 m thick (2D)</td></tr>
+<tr><td>mesh</td><td>21 600 cells: 300&times;52 + 100&times;52 +
+    100&times;8, <code>dx = 0.05</code> m, <code>dy = 0.02</code> m</td></tr>
+<tr><td>water</td><td>0.59 m deep over the rigid floor</td></tr>
+<tr><td>piston</td><td>whole inlet wall, stroke amplitude
+    <code>0.0418</code> m, \f$\omega=4.18879\f$ rad/s (\f$T=1.5\f$ s),
+    <code>oscillatingDisplacement</code></td></tr>
+<tr><td>bed</td><td>rigid floor from \f$x=0\f$ to 15 m; 1:8 beach from
+    \f$y=0.16\f$ m at \f$x=15\f$ m to \f$y=0.46\f$ m at \f$x=17.4\f$ m, flat
+    crest up to \f$x=20\f$ m</td></tr>
+<tr><td>sediment</td><td>\f$\rho_s=2650\f$ kg/m3, \f$d=500\f$ &micro;m,
+    Johnson&ndash;Jackson + Coulomb, <code>Einstein</code> viscosity</td></tr>
+<tr><td>motion</td><td><code>displacementLaplacian</code>, diffusivity
+    <code>file "motionDiffusivity"</code></td></tr>
+<tr><td>end time</td><td>20 s (13 periods) at \f$\Delta t=5\f$ ms,
+    ~33 min in serial; CI: 0.05 s</td></tr>
+</table>
+
+This is the most complete tutorial: a piston wave maker generates a
+monochromatic wave that propagates over a 15 m rigid floor and shoals on an
+erodible 1:8 beach, where it moves the sand.  It is the only case that
+combines a <b>moving wall</b>, a <b>free surface</b> and an <b>erodible
+bed</b>.
+
+\subsection pistonBeachWave The wave maker
+
+The piston is the whole inlet wall (from the floor at \f$y=0.16\f$ m up to
+\f$y=1.20\f$ m).  Its displacement is imposed by an
+<code>oscillatingDisplacement</code> boundary condition on
+<code>pointDisplacement</code>:
+
+\verbatim
+piston
+{
+    type        oscillatingDisplacement;
+    amplitude   (0.0418 0 0);
+    omega       4.18879;          // 2 pi / 1.5
+    value       uniform (0 0 0);
+}
+\endverbatim
+
+The stroke \f$a=4.18\f$ cm corresponds to a wave of height
+\f$H=2m_1a\approx10\f$ cm, \f$m_1\f$ being the piston transfer function of
+the linear wave-maker theory.  A sinusoid (<code>oscillatingDisplacement</code>)
+is used, not a cosine (<code>waveDisplacement</code>): the cosine starts at
+its maximum, i.e. with the piston already displaced, which is not the rest
+state of the initial condition.
+
+\subsection pistonBeachDiffusivity Confining the mesh motion with a diffusivity field
+
+A sediment bed cannot be carried by a moving mesh.  As soon as the beach
+cells translate, <code>alpha.solid</code> is no longer in discrete
+equilibrium: the bed surface loses about 0.01 of volume fraction per time
+step while the cell just above gains as much, the surface creeps up one cell
+every ~0.5 s whatever the time step, and the Johnson&ndash;Jackson pressure of
+the surfacing cell diverges within 0.1 s.
+
+The cure is to confine the mesh motion to a buffer next to the paddle, so
+that the mesh is <b>exactly static</b> from \f$x=1.5\f$ m on.  The built-in
+diffusivities of <code>displacementLaplacian</code> do not allow this: they
+are built from the distance to the moving patches and decay, but never reach
+zero.  With <code>inverseDistance (piston)</code>, the displacement decays
+only as \f$1-x^2/L^2\f$, i.e. 1.8 cm of the 4.18 cm stroke at the beach toe;
+with <code>uniform</code>, as \f$1-x/L\f$, i.e. 1.05 cm.  Both keep the sand
+moving.
+
+<code>pistonBeach</code> therefore provides its own diffusivity,
+<code>constant/motionDiffusivity</code>, a
+<code>surfaceScalarField</code> built with a <code>&#35;codeStream</code>
+expression:
+
+\f[
+W(x) = W_{min} + (1-W_{min})\,\frac{1+\tanh\big((x-1.5)/0.1\big)}{2},
+\qquad W_{min}=10^{-4}.
+\f]
+
+The Laplace equation of the motion solver puts the displacement where
+\f$W\f$ is small (the displacement taken by a segment scales as the integral
+of \f$\mathrm{d}x/W\f$): 99.8 % of the stroke is absorbed by the 30 cells of
+5 cm that make up the buffer, the cells are compressed by at most 4 % at the
+end of the stroke, and the displacement has fallen to 0.07 mm at
+\f$x=1.5\f$ m and is zero to the round-off in the sand.  The full discussion
+of the models and of the alternatives is in
+<code>tutorials/laminar/pistonBeach/README.md</code>.
+
+Because the diffusivity is a <i>field</i> stored in <code>constant/</code>,
+the case must be decomposed with <code>decomposePar -constant</code>
+(\ref parallel_constant).
+
+\subsection pistonBeachNumerics Numerical choices
+
+<ul>
+<li><code>alpha.solid</code> is transported with
+    <code>Gauss limitedLinear01 1</code>.  With <code>Gauss vanLeer</code>
+    the scheme undershoots below zero, the solver clips the undershoot
+    (<code>alphas.max(0)</code>) and thereby <i>creates</i> sediment at
+    0.5 %/s of the bed mass, accelerating.  <code>limitedLinear01</code>
+    keeps \f$\phi\in[0,1]\f$ and conserves
+    <code>sum(alpha.solid*V)</code> to \f$10^{-6}\f$ over the whole run.
+<li>The bed is initialised at its <b>dense hydrostatic equilibrium</b>
+    (<code>alpha.solid</code> from 0.605 just under the surface to 0.618 at
+    the bottom, obtained by inverting the Johnson&ndash;Jackson contact
+    pressure <code>pff</code> with a <code>&#35;codeStream</code>), not as a
+    loose <code>alpha.solid = 0.5</code> layer.  A loose bed compacts at the
+    settling velocity of the sand and drives <code>pff</code> to its
+    singular value at <code>alphasMax</code>.
+<li>The bed must not touch the paddle: the first 15 m of floor are rigid, so
+    the sand is carried by the flow and not pushed by the wall.
+<li>The flat parts of the bed (the toe and the crest) are placed on mesh
+    <b>faces</b>, never on a cell centre.
+<li>The beach is <b>submerged</b> and the wave does not break on it
+    (\f$H/h=0.3\f$ at the crest, below the breaking limit of about 0.5).  A
+    breaking wave throws a sand plume into the air, and the air/sediment
+    interaction is not modelled.
+</ul>
+
+\subsection pistonBeachResults Validation
+
+The full 20 s run (13 periods, 4000 time steps at \f$\Delta t=5\f$ ms; the
+wave needs 7.5 s to reach the beach) takes about 33 minutes in serial.  The
+wave is measured on the last period by fitting the free surface at the wave
+frequency:
+
+<table>
+<tr><th>Quantity</th><th>Measured</th><th>Reference</th></tr>
+<tr><td>wavelength</td><td>3.05 m</td>
+    <td>2.98 m (linear dispersion, \f$T=1.5\f$ s, \f$h=0.59\f$ m)</td></tr>
+<tr><td>incident wave height</td><td>11.1 cm</td>
+    <td>10 cm (linear wave-maker estimate)</td></tr>
+<tr><td>reflection coefficient</td><td>0.09</td><td>&mdash;</td></tr>
+<tr><td>wave height at \f$x=5\f$ m</td><td>11.9 cm</td><td>&mdash;</td></tr>
+<tr><td>wave height on the crest</td><td>8.5 cm</td><td>&mdash;</td></tr>
+<tr><td>erosion / deposition</td><td>up to 3.5 cm / 3.9 cm</td><td>&mdash;</td></tr>
+<tr><td>sand mass</td><td><code>sum(alpha.solid*V) = 0.596448</code></td>
+    <td>constant to \f$10^{-6}\f$</td></tr>
+<tr><td>max contact pressure</td><td>4.4 kPa</td>
+    <td>hydrostatic value</td></tr>
+</table>
+
+The wave travels at the correct speed over the whole 20 m, the reflection on
+the beach is small, and after 13 periods the upper beach and the crest have
+eroded by up to 3.5 cm while the toe has gained up to 3.9 cm; sand has been
+carried 1.8 m upstream of the toe by the undertow.
+
+\subsection pistonBeachRun Running the case
+
+\verbatim
+cd tutorials/laminar/pistonBeach
+./Allclean
+./Allrun              # 33 min in serial
+./Allrun -parallel    # 4 subdomains along the flume
+\endverbatim
+
+The parallel branch of <code>Allrun</code> runs
+<code>decomposePar -constant</code>, <code>runParallel</code> and
+<code>reconstructPar</code>; the number of subdomains is set in
+<code>system/decomposeParDict</code> (<code>simple</code>,
+<code>n (4 1 1)</code>).  Four subdomains along the flume turn the 33 min
+serial run into about 13 min, i.e. a speed-up of only 2.5: the case is too
+small and too 2D for a better scaling, and one rank necessarily carries the
+whole paddle buffer where the mesh moves.
+
+\htmlonly
+Go to the <a href="faq.html">FAQ</a> or return to the
+<a href="index.html">index</a>.
+\endhtmlonly
+
+*/

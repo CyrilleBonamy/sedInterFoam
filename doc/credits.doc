@@ -1,0 +1,72 @@
+/**
+ * \file        credits.doc
+ * \author      Cyrille Bonamy, Antoine Mathieu and Julien Chauchat
+ * \date        December 13, 2026
+ * \brief       People and organisations that contributed (doc)
+ *
+ * \details     Listing only people with code contributions or other
+ *              significant work, and the organisations with financial
+ *              contributions.
+ */
+/** @page credits-contributors Contributors
+
+@brief People and organisations that contributed to sedInterFoam
+
+Only the people with code contributions or other significant work are listed
+here, together with the organisations that funded the project &mdash;
+otherwise the list would be too long.  Big thanks to everyone involved!
+
+Is your name missing, or is something wrong?
+
+<a href="mailto:cyrille.bonamy@univ-grenoble-alpes.fr">Let us know!</a>
+
+@section Authors
+
+-   **Cyrille Bonamy**
+    ([\@CyrilleBonamy](http://www.legi.grenoble-inp.fr/people/Cyrille.Bonamy))
+    --- core developer and main maintainer
+-   **Julien Chauchat**
+    ([\@jchauchat](http://www.legi.grenoble-inp.fr/people/Julien.Chauchat))
+    --- core developer and project investigator
+-   **Tian-Jian Hsu** ([\@tom](https://sites.udel.edu/thsu/group-members/))
+    --- project investigator, model development
+-   **Antoine Mathieu**
+    ([\@antoine](https://www.researchgate.net/profile/Antoine-Mathieu-2))
+    --- core developer of the three-phase model
+-   **Yeulwoo Kim** ([\@yarkim](https://www.pknu.ac.kr)) --- developer of the
+    free-surface wave model and of the validation cases
+-   **Eduard Puig-Montella** ([\@ed](https://github.com/puigmontella)) ---
+    moving objects and moving mesh
+-   **Alban Gilletta** ([\@alban3](https://github.com/alban3)) --- hybrid
+    RANS/LES
+-   **Zhen Cheng**
+    ([\@charlie](https://scholar.google.com/citations?user=ytP18jcAAAAJ&amp;hl=en))
+    --- original developer of sedFoam
+-   **Tim Nagel**
+    ([\@tim](https://www.researchgate.net/profile/Tim_Nagel3)) --- developer
+    of sedFoam
+-   **R&eacute;mi Chassagne**
+    ([\@remichassagne](http://www.legi.grenoble-inp.fr/people/Remi.Chassagne))
+    --- kinetic theory of granular flows
+-   **Pablo Higuera** ([\@phicau](https://github.com/phicau)) --- contributor
+-   **Benjamin Tsai** ([\@B-Tsai](https://github.com/B-Tsai)) --- contributor
+-   **Ali Salimi-Tarazouj**
+    ([\@ali](https://coastal.udel.edu/people/graduate-students)) ---
+    contributor
+-   The developers of **OpenFOAM**, the foundation of sedFoam and
+    sedInterFoam, and of **waves2Foam**, whose wave generation and relaxation
+    zones are used by the wave tutorials.
+
+@section Organisations
+
+-   **French National Research Agency** (ANR)
+-   **Service hydrographique et oc&eacute;anographique de la Marine** (SHOM)
+-   **Direction G&eacute;n&eacute;rale de l'Armement** (DGA)
+-   **National Science Foundation** (NSF)
+-   **Office of Naval Research** (ONR)
+-   **Strategic Environmental Research and Development Program** (SERDP)
+-   the **R&eacute;gion Rh&ocirc;ne-Alpes** (COOPERA project and Explora Pro
+    grant)
+-   the French national programme **EC2CO-LEFE MODSED**
+
+*/

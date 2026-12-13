@@ -1,0 +1,4 @@
+/* sedInterFoam manual: width of the figures inserted in the tutorial pages */
+div.image img[src="damBreak.png"]{
+    width:800px;
+}

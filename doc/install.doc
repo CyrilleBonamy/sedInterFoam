@@ -1,0 +1,233 @@
+/**
+ * \file        install.doc
+ * \author      Cyrille Bonamy and Antoine Mathieu
+ * \date        December 13, 2026
+ * \brief       Installation (doc)
+ */
+/*! \page install Installation
+
+@brief How to install sedInterFoam
+
+\tableofcontents
+
+\section install_prereq Prerequisites
+
+<b>OpenFOAM.</b> sedInterFoam is developed for the ESI version of OpenFOAM
+(<a href="https://openfoam.com">openfoam.com</a>).  The current version targets
+<b>v2606</b>; the continuous integration builds it with the
+<code>opencfd/openfoam-dev:2512</code> image, which is the most recent image
+published when the CI was written.  The OpenFOAM Foundation versions
+(openfoam.org, versions 7 to 12) are <b>not</b> supported: the source uses the
+ESI API (<code>getOrDefault</code>, <code>get</code>, the
+<code>sedIncompressibleTurbulenceModel</code> template, the
+<code>dynamicFvMesh</code> library...).
+
+<b>waves2Foam</b> (optional at compile time).  The wave generation and the
+relaxation zones come from the
+<a href="https://github.com/sedfoam/waves2foam">waves2Foam</a> toolbox.  It is
+only needed by the three wave tutorials and only when the environment of
+waves2Foam is sourced at compile time; without it the solver still builds and
+runs, the wave features being compiled out (see the
+<code>WITH_WAVES2FOAM</code> switch in <code>solver/Make/options</code>).
+
+waves2Foam in turn requires the
+<a href="https://www.gnu.org/software/gsl/">GNU Scientific Library</a>.
+
+<b>swak4Foam</b> (optional).  Only the three wave tutorials use
+<code>funkySetFields</code>, which belongs to
+<a href="https://sourceforge.net/p/openfoam-extend/swak4Foam/">swak4Foam</a>.
+
+<b>Python</b> (optional).  The post-processing scripts of the tutorials use
+<a href="https://github.com/fluiddyn/fluidfoam">fluidfoam</a> and
+<code>numpy</code> (2.0 or later for <code>numpy.trapezoid</code>):
+
+\verbatim
+pip3 install "fluidfoam@git+https://github.com/fluiddyn/fluidfoam"
+\endverbatim
+
+<b>Code style.</b> <code>foamStyleCheck</code> is a git submodule used by the
+CI to check the style of the C++ sources (vera++).  It is only needed when
+contributing code; clone the repository with
+<code>--recurse-submodules</code> or run
+<code>git submodule update --init --recursive</code> afterwards.
+
+\section install_src Compiling from source
+
+<ol>
+<li>Clone the repository, with the submodules:
+
+\verbatim
+git clone --recurse-submodules https://github.com/CyrilleBonamy/sedInterFoam.git
+cd sedInterFoam
+\endverbatim
+
+<li>Load the OpenFOAM environment, and optionally the waves2Foam one:
+
+\verbatim
+source $WM_PROJECT_DIR/etc/bashrc          # OpenFOAM v2606
+source /path/to/waves2foam/bin/bashrc      # optional, adds -DWITH_WAVES2FOAM
+\endverbatim
+
+<li>Compile:
+
+\verbatim
+./Allwclean
+./Allwmake
+\endverbatim
+
+</ol>
+
+The build produces, in <code>$FOAM_USER_APPBIN</code> and
+<code>$FOAM_USER_LIBBIN</code> (or in the directory given by
+<code>FOAM_MODULE_PREFIX</code> when <code>Allwmake -prefix=...</code> is
+used):
+
+<table>
+<tr><td><code>sedInterFoam</code></td>
+    <td>the solver</td></tr>
+<tr><td><code>libtwoPhaseInterTurbulenceModels.so</code></td>
+    <td>the two-phase RANS/LES models (k-epsilon, k-omega, mixing length,
+        dynamic Lagrangian and Smagorinsky)</td></tr>
+<tr><td><code>libtwoPhaseModel.so</code>,
+        <code>libEulerianInterfacialSedInterModels.so</code>,
+        <code>libEulerianPpSedInterModels.so</code></td>
+    <td>phases, drag models, contact-pressure models</td></tr>
+<tr><td><code>libkineticTheorySedInterModel.so</code>,
+        <code>libgranularRheologySedInterModel.so</code></td>
+    <td>granular stress closures</td></tr>
+</table>
+
+The top-level <code>Allwmake</code> calls
+<code>TurbulenceModels/Allwmake</code> and <code>solver/Allwmake</code>; the
+latter reads the OpenFOAM API number with <code>wmake -version</code> and
+exports it as <code>OF_VERSION</code> (passed to the code as
+<code>-DOFVERSION</code>, informational only).
+
+\section install_check Checking the installation
+
+Run the smallest tutorial, in serial:
+
+\verbatim
+cd tutorials/laminar/damBreak
+cp -f system/controlDict_CI system/controlDict
+./Allclean && ./Allrun
+tail -5 log.sedInterFoam        # must end with "End"
+\endverbatim
+
+The seven CI cases are listed in \ref tutorials_laminar, \ref tutorials_RAS
+and \ref tutorials_DyM; they can all be run at once with
+
+\verbatim
+python3 tutorials/Py/runAlltutorials.py --action run
+python3 tutorials/Py/runAlltutorials.py --action check
+\endverbatim
+
+\section install_docker Docker and continuous integration
+
+No official sedInterFoam image is published.  The CI
+(<code>.github/workflows/build.yml</code>) uses the
+<code>opencfd/openfoam-dev:2512</code> container, installs
+<code>libgsl-dev</code> and clones waves2Foam before building, which is a
+known-good recipe for a reproducible environment:
+
+\verbatim
+docker run -it --rm -v $PWD:/src opencfd/openfoam-dev:2512
+# inside the container
+apt-get update && apt-get install -y git libgsl-dev gsl-bin
+cd /tmp && git clone https://github.com/sedfoam/waves2foam
+cd waves2foam && source /openfoam/bash.rc && ./Allwmake
+cd /src && source /tmp/waves2foam/bin/bashrc && ./Allwmake
+\endverbatim
+
+The CI matrix builds the solver once, uploads <code>$FOAM_USER_DIR</code> as an
+artefact, and then runs the seven CI cases in parallel jobs, each of them in a
+fresh container.  A style job (<code>foamStyleCheck/checkStyle</code>) and a
+<code>pep8</code> job on <code>tutorials/Py</code> complete the matrix.
+
+\section install_doc Building this manual
+
+The sources of the manual are the <code>.doc</code> files of the
+<code>doc/</code> directory. They are written for Doxygen
+(<code>\\page</code>, <code>\\section</code>, <code>\\ref</code>...) and
+converted to static HTML by <a href="https://mcss.mosra.cz/">m.css</a>.  The
+C++ part of the manual (classes, models, dictionaries) is extracted from the
+sources by Doxygen itself, so the comments of the code and the manual are
+always in sync.
+
+<table>
+<tr><th>File</th><th>Role</th></tr>
+<tr><td><code>Doxyfile</code></td><td>Doxygen configuration: input files,
+    project name, HTML layout, extra CSS.  Also used alone
+    (<code>doxygen Doxyfile</code>) to produce the plain Doxygen HTML.</td></tr>
+<tr><td><code>Doxyfile-mcss</code></td><td>overlay that switches Doxygen to
+    XML output, the input of m.css</td></tr>
+<tr><td><code>conf.py</code></td><td>m.css configuration: title, navigation
+    bars, stylesheets, footer</td></tr>
+<tr><td><code>Allwmake</code></td><td>build script: clones m.css, runs
+    <code>doxygen.py</code> and leaves the result in
+    <code>mcssout/html/</code></td></tr>
+</table>
+
+Build it with
+
+\verbatim
+cd doc
+./Allwmake
+# open mcssout/html/index.html
+\endverbatim
+
+The requirements are
+
+<ul>
+<li><code>doxygen</code> (1.8 or later);
+<li><code>python3</code> with <code>jinja2</code> and <code>Pygments</code>
+    (<code>Allwmake</code> installs them with <code>pip</code> if they are
+    missing);
+<li>a working LaTeX installation and <code>dvisvgm</code>: m.css renders every
+    equation of the manual to an SVG at build time.  This is the most common
+    failure: the build stops with a
+    <code>subprocess.CalledProcessError</code> whose
+    <code>latex</code> log names the offending formula.  A minimal Debian
+    installation is <code>texlive-latex-base</code> plus the packages used by
+    the preamble of m.css (<code>texlive-latex-recommended</code>,
+    <code>texlive-fonts-recommended</code> and
+    <code>texlive-fonts-extra</code> for the NewTX fonts);
+<li>network access on the first build, to clone
+    <a href="https://github.com/mosra/m.css">m.css</a> into
+    <code>doc/m.css</code> (reused afterwards);
+<li>waves2Foam is <b>not</b> needed: if its environment is not sourced, the
+    wave features are simply not documented.
+</ul>
+
+<code>m.css/</code> and <code>mcssout/</code> are build artefacts and are
+ignored by git; only the <code>.doc</code> files, the two Doxyfiles and
+<code>conf.py</code> are committed.  When a new page is added, add its
+<code>.doc</code> file to the <code>INPUT</code> list of
+<code>Doxyfile</code>, and add the page to <code>LINKS_NAVBAR1</code> or
+<code>LINKS_NAVBAR2</code> of <code>conf.py</code>.
+
+\section install_trouble Troubleshooting
+
+<ul>
+<li><b>"unknown type name ..." or missing <code>getOrDefault</code></b>: an
+    OpenFOAM Foundation version is loaded.  Use an ESI release (v2xxx).
+<li><b>The wave tutorials fail with "cannot find file waveProperties"</b>: the
+    solver was built with waves2Foam, so it reads
+    <code>constant/waveProperties</code> unconditionally.  The file must exist
+    even for cases without waves (an empty <code>relaxationNames ();</code> is
+    enough).  Alternatively rebuild without sourcing the waves2Foam
+    environment.
+<li><b><code>funkySetFields: command not found</code></b>: swak4Foam is not
+    installed; only the three wave tutorials need it.
+<li><b>"cannot find file .../processor0/constant/motionDiffusivity"</b> in
+    parallel: a <i>field</i> is stored in <code>constant/</code> and
+    <code>decomposePar</code> was called without <code>-constant</code>.  See
+    \ref parallel_constant.
+</ul>
+
+\htmlonly
+Go to the <a href="governingEq.html">next</a> section or return to the
+<a href="index.html">index</a>.
+\endhtmlonly
+
+*/

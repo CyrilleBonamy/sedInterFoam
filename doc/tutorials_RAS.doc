@@ -1,0 +1,195 @@
+/**
+ * \file        tutorials_RAS.doc
+ * \author      Cyrille Bonamy, Antoine Mathieu and Julien Chauchat
+ * \date        December 13, 2026
+ * \brief       Reynolds-averaged tutorials (doc)
+ */
+/*! \page tutorials_RAS Reynolds-averaged (RAS) tutorials
+
+@brief The turbulence-averaged tutorials: 1D sheet flow and the two wave cases
+
+\tableofcontents
+
+The <code>tutorials/RAS</code> directory contains three cases in which the
+fluid turbulence is modelled with a Reynolds-averaged closure
+(<code>simulationType RAS;</code> in
+<code>constant/turbulenceProperties.fluid</code>):
+
+<table>
+<tr><th>Case</th><th>Cells</th><th>Model</th><th>CI</th></tr>
+<tr><td><code>1DSheetFlow</code></td><td>100</td>
+    <td><code>twophasekEpsilon</code> + kinetic theory</td><td>yes</td></tr>
+<tr><td><code>Sumer2011</code></td><td>120 263</td>
+    <td><code>twophasekEpsilon</code>, waves2Foam</td><td>no</td></tr>
+<tr><td><code>Dohmen-Janssen2002</code></td><td>1 297 034</td>
+    <td><code>twophasekEpsilon</code>, waves2Foam</td><td>no</td></tr>
+</table>
+
+The two wave cases need swak4Foam (<code>funkySetFields</code>) and waves2Foam
+(<code>setWaveField</code>, <code>constant/waveProperties</code>); they are
+therefore excluded from the continuous integration and must be run manually.
+The general run/check procedure is the one of \ref tutoRun.
+
+\section raspread The two-phase RAS models
+
+The RANS models of sedInterFoam are the two-phase versions of the standard
+\f$k\f$&ndash;\f$\varepsilon\f$, \f$k\f$&ndash;\f$\omega\f$ and mixing-length
+models.  They transport the same quantities as their single-phase
+counterparts but add two source terms:
+
+<ul>
+<li>a <b>turbulence modulation</b> term \f$2B\phi k\f$: the particles extract
+    kinetic energy from the turbulence, which reduces \f$k\f$ and lengthens
+    the turbulence time scale;
+<li>a <b>density-stratification</b> term proportional to
+    \f$-\mathbf{g}\cdot\nabla\phi\f$: a stable sediment gradient destroys the
+    turbulence, an unstable one (on top of a bed) creates it.
+</ul>
+
+The coefficients are read from <code>constant/twophaseRASProperties</code>
+(<code>B</code>, <code>KE1</code>, <code>KE3</code>, <code>SUS</code>), see
+\ref inputRAS, and the model contains the usual
+<code>twophasekEpsilonCoeffs</code> dictionary (<code>C1</code>,
+<code>C2</code>, <code>C3ep</code>, <code>C4ep</code>, <code>alphak</code>,
+<code>alphaEps</code>, <code>Cmu</code>, <code>KE2</code>, <code>KE4</code>,
+<code>nutMax</code>).  The stresses are built in
+<code>updateTwoPhaseTurbulence.H</code>.
+
+The solid phase has its own turbulence model, set in
+<code>constant/turbulenceProperties.solid</code>; it is
+<code>laminar</code> in all the tutorials, the sediment stress being carried
+by the kinetic theory or the rheology.
+
+\section rasSheetFlow 1D sheet flow (RAS/1DSheetFlow)
+
+<table>
+<tr><th>Quantity</th><th>Value</th></tr>
+<tr><td>domain</td><td>0.17 m high, 1 cell in <code>x</code> and
+    <code>z</code>, 100 cells in <code>y</code>
+    (<code>simpleGrading (1 1 10)</code>)</td></tr>
+<tr><td>forcing</td><td><code>gradPMEAN (18.639 0 0)</code> Pa/m</td></tr>
+<tr><td>densities</td><td>\f$\rho_s=1190\f$, \f$\rho_f=1000\f$, \f$\rho_g=1.2\f$
+    kg/m3</td></tr>
+<tr><td>particles</td><td>\f$d=3\f$ mm, \f$\nu_s=0\f$ (collisional
+    regime)</td></tr>
+<tr><td>solid stress</td><td>kinetic theory on
+    (<code>Syamlal</code> viscosity and conductivity, <code>Lun</code>
+    pressure, <code>CarnahanStarling</code> radial distribution,
+    \f$e=0.7\f$), Johnson&ndash;Jackson contact pressure with
+    <code>alphasMax 0.58</code></td></tr>
+<tr><td>fluid turbulence</td><td><code>twophasekEpsilon</code>,
+    <code>nutMax 5e-3</code> m2/s</td></tr>
+<tr><td>suspension</td><td><code>SUS 2.2727</code>, <code>B 0.25</code></td></tr>
+<tr><td>end time</td><td>150 s (CI: 0.5 s), <code>maxDeltaT 5e-4</code>,
+    <code>maxCo 0.3</code></td></tr>
+</table>
+
+A pressure-gradient-driven sheet flow in a periodic 1D column.  This is the
+test case of the sedFoam papers: the flow is steady, the sediment flux is
+constant in the streamwise direction and the vertical profiles of
+concentration, velocity and turbulent quantities reach a statistical
+equilibrium.  It exercises the full two-phase stack (drag, suspension,
+kinetic theory, contact pressure, two-phase \f$k\f$&ndash;\f$\varepsilon\f$)
+at a very low cost, which is why it is part of the CI.
+
+Note that <code>granularRheologyProperties</code> is present but with
+<code>granularRheology off;</code>: the friction and pressure models listed in
+that file are inactive, the solid stress comes from the kinetic theory.  The
+two closures are mutually exclusive and the solver stops if both are on.
+
+\section rasSumer2011 Sheet flow under monochromatic waves (RAS/Sumer2011)
+
+<table>
+<tr><th>Quantity</th><th>Value</th></tr>
+<tr><td>flume</td><td>21 m long (&minus;6 to 15 m), 0.8 m high, 0.2 m thick
+    (2D, <code>empty</code> front and back)</td></tr>
+<tr><td>mesh</td><td>120 263 cells, five blocks, grading of 9 towards the
+    bed</td></tr>
+<tr><td>bed</td><td>0.5&ndash;0.605 volume fraction along the plane
+    \f$y=0.07144x-0.42867\f$ for \f$6\le x\le13.85\f$ m (1:14 slope),
+    initialised by <code>funkySetFields</code></td></tr>
+<tr><td>water</td><td>0.4 m deep (<code>seaLevel 0.4</code>)</td></tr>
+<tr><td>wave</td><td><code>chappelear1962</code> theory, \f$H=0.071\f$ m,
+    relaxation zone over the first 6 m (<code>leftWall</code>,
+    <code>INLET</code>, <code>Exponential</code> weight)</td></tr>
+<tr><td>sediment</td><td>\f$\rho_s=2650\f$ kg/m3, \f$d=180\f$ &micro;m,
+    \f$\nu_s=10^{-4}\f$ m2/s, <code>GidaspowSchillerNaumann</code> drag</td></tr>
+<tr><td>fluid turbulence</td><td><code>twophasekEpsilon</code></td></tr>
+<tr><td>end time</td><td>20 s, <code>maxCo 0.3</code></td></tr>
+</table>
+
+A monochromatic wave propagates over a sloping sediment bed and drives a
+sheet flow, after the experiments of Sumer et al. (2011).  The waves are
+generated with the <code>chappelear1962</code> theory in a relaxation zone
+that absorbs the reflected wave; the sediment is a 1:14 slope over the last
+8 m of the flume, and the flow is two-dimensional.
+
+The case is the validation of the waves2Foam coupling and of the wave-driven
+sediment transport of sedInterFoam (Mathieu et al., 2025).  It must be run
+manually:
+
+\verbatim
+cd tutorials/RAS/Sumer2011
+./Allclean
+./Allrun            # or ./Allrun -parallel
+\endverbatim
+
+<code>Allrun</code> runs <code>blockMesh</code>, copies <code>0_org</code> to
+<code>0</code>, runs <code>funkySetFields -time 0</code> (which builds the
+sloping bed) and <code>setWaveField</code> (which initialises
+<code>alpha.water</code> and <code>U</code>), renames those two fields to
+<code>gamma</code> and <code>U.fluid</code> &mdash; the names used by
+sedInterFoam &mdash; and finally starts the solver.  The
+<code>system/decomposeParDict</code> is provided; a parallel run is strongly
+recommended.
+
+\section rasDohmen Oscillatory sheet flow (RAS/Dohmen-Janssen2002)
+
+<table>
+<tr><th>Quantity</th><th>Value</th></tr>
+<tr><td>flume</td><td>151.56 m long (&minus;75.78 to 75.78 m), 6.5 m high
+    (&minus;3.5 to 3.0 m in <code>z</code>), 2 mm thick (2D after
+    <code>extrudeMesh</code>)</td></tr>
+<tr><td>mesh</td><td>1 297 034 cells from <code>blockMesh</code>
+    (16 blocks), locally refined around the sediment pit with
+    <code>snappyHexMesh</code></td></tr>
+<tr><td>water</td><td>3.5 m deep</td></tr>
+<tr><td>wave</td><td><code>streamFunction</code> theory with
+    \f$N=10\f$, \f$T=2\pi/0.966644=6.5\f$ s, superimposed current
+    (<code>uBar 5.95359</code>), relaxation zones at the inlet and at the
+    outlet</td></tr>
+<tr><td>sediment</td><td>\f$\rho_s=2650\f$ kg/m3, \f$d=240\f$ &micro;m,
+    sediment pit 4 m long and 0.1 m deep</td></tr>
+<tr><td>fluid turbulence</td><td><code>twophasekEpsilon</code></td></tr>
+<tr><td>end time</td><td>70 s (about 11 wave periods),
+    <code>maxCo 0.4</code></td></tr>
+</table>
+
+The oscillatory sheet-flow experiment of Dohmen-Janssen and Hanes (2002),
+which was already the reference case of Kim et al. (2018) for
+<code>sedWaveFoam</code>: a cnoidal-type wave of period 6.5 s propagates in a
+3.5 m deep flume over a sediment pit, and the sediment concentration is
+compared with the conductivity concentration meter measurements.  The
+geometry is a long 2D flume built with <code>blockMesh</code>,
+<code>snappyHexMesh</code> and <code>extrudeMesh</code>; the
+<code>emptyy</code> patches created by the extrusion must be renamed to
+<code>empty</code> in <code>constant/polyMesh/boundary</code>.  The
+<code>system/blockMeshDict</code>, <code>snappyHexMeshDict</code>,
+<code>surfaceFeatureExtractDict</code> and <code>extrudeMeshDict</code> of the
+case are ready to use, and the README lists the exact sequence.
+
+Because of the mesh size and the number of periods, this is the most
+expensive tutorial of the set.  It is run manually, in parallel:
+
+\verbatim
+cd tutorials/RAS/Dohmen-Janssen2002
+./Allclean
+./Allrun -parallel
+\endverbatim
+
+\htmlonly
+Go to the <a href="tutorials_LES.html">LES tutorials</a> or return to the
+<a href="index.html">index</a>.
+\endhtmlonly
+
+*/

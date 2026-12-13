@@ -1,0 +1,99 @@
+/**
+ * \file        tutorials_LES.doc
+ * \author      Cyrille Bonamy, Antoine Mathieu and Julien Chauchat
+ * \date        December 13, 2026
+ * \brief       Large-eddy simulation tutorials (doc)
+ */
+/*! \page tutorials_LES Large-eddy simulation tutorials
+
+@brief The turbulence-resolving tutorial: wave-driven sheet flow in 3D
+
+\tableofcontents
+
+\section lesModel The two-phase LES models
+
+When <code>simulationType LES;</code> is selected in
+<code>constant/turbulenceProperties.fluid</code> (and/or
+<code>.solid</code>), the subgrid stresses are modelled with one of
+
+<table>
+<tr><th>Model</th><th>Phase</th><th>Description</th></tr>
+<tr><td><code>fluidSmagorinsky</code></td><td>fluid</td>
+    <td>constant-coefficient Smagorinsky model</td></tr>
+<tr><td><code>fluidDynamicLagrangian</code></td><td>fluid</td>
+    <td>dynamic Lagrangian model of Mathieu et al. (2021), with the
+        finite-size correction of the particles</td></tr>
+<tr><td><code>partSmagorinsky</code></td><td>solid</td>
+    <td>Smagorinsky model for the particle phase</td></tr>
+<tr><td><code>partDynamicLagrangian</code></td><td>solid</td>
+    <td>dynamic Lagrangian model for the particle phase</td></tr>
+</table>
+
+The filter width is given by the <code>delta</code> entry
+(<code>cubeRootVol</code> by default) and the model coefficients by the model
+sub-dictionary (<code>Cdelta 0.158</code>, <code>deltaCoeff</code>,
+<code>nutMax</code>...).  The dynamic models compute the coefficient from the
+resolved scales with a Lagrangian averaging along the trajectories, which
+makes them suitable for the strongly inhomogeneous flow of a wave boundary
+layer.
+
+Two switches of <code>system/controlDict</code> control the LES diagnostics:
+
+<ul>
+<li><code>favreAveraging true;</code> writes the Favre-averaged statistics
+    (mean and fluctuating velocities, concentrations) at the output times, via
+    <code>calcFavreAverage.H</code>;
+<li><code>TKEBudgetLES true;</code> writes the subgrid kinetic-energy budget.
+</ul>
+
+\section lesSumer2011 Wave-driven sheet flow in 3D (LES/Sumer2011)
+
+<table>
+<tr><th>Quantity</th><th>Value</th></tr>
+<tr><td>flume</td><td>21 m long (&minus;6 to 15 m), 0.8 m high, 0.2 m wide
+    (3D)</td></tr>
+<tr><td>mesh</td><td>1 694 484 cells from <code>blockMesh</code>
+    (667&times;44&times;33 and 500&times;44&times;33 blocks), refined with
+    <code>snappyHexMesh</code></td></tr>
+<tr><td>water</td><td>0.4 m deep (<code>seaLevel 0.4</code>)</td></tr>
+<tr><td>wave</td><td><code>chappelear1962</code>, \f$H=0.071\f$ m, relaxation
+    zone at the inlet, <code>potentialCurrent</code> initialisation</td></tr>
+<tr><td>sediment</td><td>\f$\rho_s=2650\f$ kg/m3, \f$d=500\f$ &micro;m,
+    \f$\nu_s=0\f$</td></tr>
+<tr><td>fluid turbulence</td><td><code>LES fluidDynamicLagrangian</code>,
+    <code>delta cubeRootVol</code>, <code>Cdelta 0.158</code></td></tr>
+<tr><td>solid turbulence</td><td><code>LES partDynamicLagrangian</code></td></tr>
+<tr><td>end time</td><td>20 s, <code>maxCo 0.1</code>, initial
+    <code>deltaT 1e-4</code></td></tr>
+</table>
+
+This is the three-dimensional version of the RAS/Sumer2011 case: the same
+wave and the same sloping bed, but the flume is resolved in the spanwise
+direction (33 cells over 0.2 m) and the turbulence is resolved instead of
+being averaged.  It is the case used in Mathieu et al. (2025) to show the
+capability of the model to resolve the wave boundary layer and the
+particle-laden flow above a mobile bed.
+
+The mesh is built with <code>blockMesh</code> and refined with
+<code>snappyHexMesh -overwrite</code>; the run is long (1.7 million cells,
+20 s of physical time at <code>maxCo 0.1</code>) and needs a parallel
+execution on a cluster.  It is not part of the CI.
+
+\verbatim
+cd tutorials/LES/Sumer2011
+./Allclean
+./Allrun -parallel
+\endverbatim
+
+As in the RAS case, <code>Allrun</code> builds the mesh, initialises the
+sediment with <code>funkySetFields</code> and the wave with
+<code>setWaveField</code>, renames <code>alpha.water</code> and <code>U</code>
+to <code>gamma</code> and <code>U.fluid</code>, decomposes the domain and runs
+the solver.  swak4Foam and waves2Foam are required.
+
+\htmlonly
+Go to the <a href="tutorials_DyM.html">dynamic-mesh tutorials</a> or return to
+the <a href="index.html">index</a>.
+\endhtmlonly
+
+*/

@@ -1,0 +1,140 @@
+/**
+ * \file        index.doc
+ * \author      Cyrille Bonamy, Antoine Mathieu and Julien Chauchat
+ * \date        December 13, 2026
+ * \brief       index (doc)
+ */
+/*!
+\mainpage
+<!--sedInterFoam Manual-->
+<h2>Introduction</h2>
+
+This documentation describes <b>sedInterFoam</b>, a three-dimensional
+three-phase flow solver for sediment transport applications with a free
+surface.  It is an extension of <a href="https://github.com/SedFoam/sedFoam">
+sedFoam</a> (Chauchat et al., 2017), itself derived from
+<code>twoPhaseEulerFoam</code>.
+
+Two phases are already present in sedFoam: the dispersed <b>sediment</b> phase,
+modelled as a continuum, and the <b>carrier fluid</b> phase.  sedInterFoam adds
+a third, gaseous phase (air) and resolves the air&ndash;water interface with the
+volume-of-fluid (VOF) method of <code>interFoam</code>: the fluid phase is a
+mixture of water and air whose density and viscosity vary in space, and the
+interface is transported and compressed with MULES.  As a consequence, and
+contrary to the earlier <code>sedWaveFoam</code> of Kim et al. (2018), sediment
+can be present in <i>both</i> the water and the air, which is what makes
+swash-zone applications (wave run-up, run-down, wave breaking on an erodible
+beach) accessible to the model.
+
+<table>
+<tr><td><b>Phase</b></td><td><b>Field</b></td><td><b>Nature</b></td></tr>
+<tr><td>sediment (a)</td><td><code>alpha.solid</code> \f$\phi\f$</td><td>dispersed, continuum, Eulerian</td></tr>
+<tr><td>water (l)</td><td><code>gamma</code> \f$\gamma\f$</td><td>volume fraction inside the fluid phase</td></tr>
+<tr><td>air (g)</td><td>\f$1-\gamma\f$</td><td>volume fraction inside the fluid phase</td></tr>
+</table>
+
+with \f$\alpha_w=\gamma(1-\phi)\f$, \f$\alpha_g=(1-\gamma)(1-\phi)\f$ and
+\f$\alpha_f=1-\phi\f$.  Only two transport equations are solved for the three
+volumes: one for \f$\phi\f$ and one for \f$\gamma\f$.
+
+The carrier fluid is modelled as a single fluid of variable density
+\f$\rho_f=\gamma\rho_l+(1-\gamma)\rho_g\f$ and viscosity
+\f$\nu_f=\gamma\nu_l+(1-\gamma)\nu_g\f$ (plus the mixture viscosity of the
+\f$\mu(I)\f$ rheology when it is used).  The momentum equations are those of
+sedFoam: drag, lift, added mass, turbulent suspension, contact pressure,
+kinetic theory or \f$\mu(I)\f$ rheology, RANS or LES turbulence closures.
+Only one additional equation, the transport of \f$\gamma\f$, is solved on top
+of the sedFoam system, together with the surface-tension term of the fluid
+momentum equation.
+
+<b>Capabilities.</b>
+<ul>
+<li>free surface: VOF + MULES interface compression, surface tension
+    (<code>sigmagf</code>), air entrainment, atmospheric boundary conditions;
+<li>waves: generation and absorption with the
+    <a href="https://github.com/sedfoam/waves2foam">waves2Foam</a> toolbox
+    (relaxation zones, <code>setWaveField</code>), optional at compile time;
+<li>sediment: kinetic theory of granular flows or dense granular rheology
+    \f$\mu(I)\f$/ \f$\mu(I_v)\f$, contact pressure models, packing limiter,
+    bed freezing, sponge layer;
+<li>turbulence: laminar, two-phase \f$k\f$&ndash;\f$\varepsilon\f$,
+    \f$k\f$&ndash;\f$\omega\f$ and mixing length (RAS) or dynamic Lagrangian
+    subgrid models (LES), separately for the two phases;
+<li>moving meshes: morphing (ALE) and topology-changing meshes (AMI), which
+    allows a moving wave maker, a rotating mixer or a moving object;
+<li>parallel execution through the standard OpenFOAM decomposition.
+</ul>
+
+The solver should be referenced using the model description paper:
+
+Mathieu, A., Kim, Y., Hsu, T.-J., Bonamy, C., and Chauchat, J. (2025)
+<i>sedInterFoam 1.0: a three-phase numerical model for sediment transport
+applications with free surfaces</i>, Geosci. Model Dev., 18, 1561&ndash;1573,
+<a href="https://doi.org/10.5194/gmd-18-1561-2025">
+doi:10.5194/gmd-18-1561-2025</a>.
+
+and, for the two-phase part and the closure models, the sedFoam reference:
+
+Chauchat, J., Cheng, Z., Nagel, T., Bonamy, C., and Hsu, T.-J. (2017)
+<i>SedFoam-2.0: a 3-D two-phase flow numerical model for sediment transport</i>,
+Geosci. Model Dev., 10, 4367&ndash;4392,
+<a href="https://doi.org/10.5194/gmd-10-4367-2017">
+doi:10.5194/gmd-10-4367-2017</a>.
+
+<h2>How this manual is organised</h2>
+
+The first part is the user manual:
+<ul>
+<li>Section \ref install explains how to download, compile and install
+    sedInterFoam, with or without waves2Foam.
+<li>Section \ref governingEq describes the governing equations of the
+    three-phase model.
+<li>Section \ref algoSedInterFoam describes the solution algorithm and the
+    time loop.
+<li>Section \ref inputs describes, file by file, the input parameters of the
+    solver.
+<li>Section \ref tutorials_laminar describes the laminar tutorials (dam break,
+    sedimentation, bed load, and the three moving-mesh cases).
+<li>Section \ref tutorials_RAS describes the turbulence-averaged tutorials,
+    including the two wave cases.
+<li>Section \ref tutorials_LES describes the turbulence-resolving tutorial.
+<li>Section \ref tutorials_DyM describes the dynamic-mesh (moving mesh,
+    AMI, piston wave maker) tutorials.
+<li>Section \ref publicationList contains the publication list.
+<li>Section \ref howtogit is a short survival guide for git, aimed at users
+    who want to modify the solver or the tutorials and open a pull request.
+<li>Section \ref faq answers the typical Frequently Asked Questions.
+</ul>
+
+The second part of the manual is the generated documentation of the source
+code (classes, models, dictionaries) which can be reached from the menu above.
+
+<h2>sedInterFoam license</h2>
+
+Copyright &copy; 2023&ndash;2026 by
+<a href="mailto:cyrille.bonamy@univ-grenoble-alpes.fr">Cyrille Bonamy</a>,
+<a href="mailto:cyrille.bonamy@univ-grenoble-alpes.fr">Antoine Mathieu</a>,
+<a href="mailto:julien.chauchat@univ-grenoble-alpes.fr">Julien Chauchat</a>,
+<a href="https://sites.udel.edu/thsu/group-members">Tian-Jian Hsu</a>,
+<a href="mailto:yarkim@pknu.ac.kr">Yeulwoo Kim</a>
+and <a href="credits-contributors.html">contributors.</a><p>
+
+Permission to use, copy, modify, and distribute this software and its
+documentation under the terms of the GNU General Public License is hereby
+granted. No representations are made about the suitability of this software
+for any purpose. It is provided "as is" without express or implied warranty.
+See the
+<a href="http://www.gnu.org/licenses/old-licenses/gpl-2.0.html">
+GNU General Public License</a>
+for more details.
+<p>
+
+<h2>Acknowledgments</h2>
+This project is supported by many organisations.
+<a href="credits-contributors.html">Please find the list here.</a>
+
+\htmlonly
+Go to the <a href="install.html">next</a> section.
+\endhtmlonly
+
+*/
