@@ -1,0 +1,5 @@
+# Local archive of a run: 2 GB, never commit this.
+# Only the two files below are versioned.
+*
+!.gitignore
+!README.md

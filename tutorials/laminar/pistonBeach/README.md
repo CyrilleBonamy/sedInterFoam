@@ -125,3 +125,7 @@ The free-surface time series is the exception: sampling a 1.5 s wave every
 period, which folds the harmonics of the wave onto the fundamental, so the
 script takes an optional third argument, a copy of the case run with
 `writeInterval 0.1`.
+
+The run used for the figures of the manual is archived locally in `results/`
+(`writeInterval 0.1`, 200 outputs, 2 GB).  It is **not versioned**: see
+`results/README.md` for its content and the commands that produced it.
