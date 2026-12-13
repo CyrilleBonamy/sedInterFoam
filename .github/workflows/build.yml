@@ -98,11 +98,20 @@ jobs:
           ! grep -qE 'FOAM FATAL|Segmentation fault|sigFpe' log.sedInterFoam
           ! grep -qiE '\b(nan|inf)\b' log.sedInterFoam
           echo "OK: reached End at t=$endTime"
+      # Artifact names cannot contain '/', and the expression language has no
+      # replace() function: sanitize the case name in the shell and pass it to
+      # the upload step through an output.
+      - name: artifact name
+        id: artifact
+        if: always()
+        run: echo "name=log-${CASE//\//-}" >> "$GITHUB_OUTPUT"
+        env:
+          CASE: ${{ matrix.case }}
       - name: upload ${{ matrix.case }} log
         if: always()
         uses: actions/upload-artifact@v4.4.3
         with:
-          name: log-${{ replace(matrix.case, '/', '-') }}
+          name: ${{ steps.artifact.outputs.name }}
           path: tutorials/${{ matrix.case }}/log.*
           if-no-files-found: ignore
 
