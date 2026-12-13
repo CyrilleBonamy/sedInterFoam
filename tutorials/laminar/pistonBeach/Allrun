@@ -8,10 +8,10 @@
 #     cp -f system/controlDict_CI system/controlDict
 #
 # Pass -parallel to run on the subdomains of system/decomposeParDict (the
-# 20 s of physical time take about 8 min on 4 cores instead of 33 min in
-# serial).  Note the -constant flag given to decomposePar: the diffusivity of
-# the mesh motion is a field in constant/, which v2506+ no longer copies into
-# the processor directories by default.
+# 20 s of physical time take about 10 min on 4 cores instead of 33 min in
+# serial, i.e. a speed-up of 3.2).  Note the -constant flag given to
+# decomposePar: the diffusivity of the mesh motion is a field in constant/,
+# which v2506+ no longer copies into the processor directories by default.
 #------------------------------------------------------------------------------
 cd "${0%/*}" || exit 1
 
@@ -33,8 +33,8 @@ then
     runApplication setFields
 fi
 
-# Solve.  The mesh motion makes the case 4x faster on 4 cores than in serial
-# (see tutorials/README.md); the number of subdomains comes from
+# Solve.  The case is about 3x faster on 4 cores than in serial (see
+# tutorials/README.md); the number of subdomains comes from
 # system/decomposeParDict.
 if [ "$1" = "-parallel" ]
 then

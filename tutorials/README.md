@@ -96,8 +96,8 @@ full 20 s run (13 wave periods, 4000 time steps at `dt = 5 ms`; the wave needs
 7.5 s to reach the beach) takes about 33 minutes in serial, while still
 resolving the wave, its shoaling on the beach and the bed evolution.
 
-The wave is measured on the last period (`t = 20` to `21.5 s`, output every
-0.05 s) by fitting the free surface at the wave frequency:
+The wave is characterised by fitting the free-surface elevation at the wave
+frequency over the last periods of the run (`writeInterval 0.5 s`):
 
 - wavelength `L = 3.05 m` against `2.98 m` for the linear dispersion relation
   of `T = 1.5 s` in `h = 0.59 m` -- the wave travels at the correct speed over
@@ -144,9 +144,10 @@ cd tutorials/RAS/Sumer2011
 
 The number of subdomains is set in `system/decomposeParDict`.  For
 `pistonBeach` (21 600 cells, a 2D slice) four subdomains along the flume turn
-the 33 min serial run into 13 min, i.e. a speed-up of 2.5 only: the case is
-too small and too 2D for a better scaling, and one rank necessarily carries
-the whole paddle buffer where the mesh moves.
+the 33 min serial run into about 10 min: on a 2 s sample the solver time drops
+from 179 s to 56 s, a speed-up of 3.2.  The scaling is only modest because the
+case is small and 2D, and because one rank necessarily carries the whole
+paddle buffer where the mesh moves.
 
 Since v2506 `decomposePar` no longer copies `constant/` into the
 `processor*` directories.  That is harmless when `constant/` only holds

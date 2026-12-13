@@ -31,10 +31,10 @@ FoamFile
 //
 // W(x) = Wmin + (1 - Wmin) (1 + tanh((x - 1.5)/0.1)) / 2
 //
-// The displacement decays from a at the paddle to 0.07 mm at x = 1.5 m, i.e.
+// The displacement decays from a at the paddle to 0.08 mm at x = 1.5 m, i.e.
 // 99.8 % of the stroke is absorbed by the 30 cells of 0.05 m that make up the
 // buffer (at most 4 % of compression per cell on the forward stroke).  The
-// remaining 0.07 mm is spread over the 13.5 m that separate the buffer from
+// remaining 0.08 mm is spread over the 13.5 m that separate the buffer from
 // the toe of the beach and is zero to round-off in the sand.
 //
 // Why a field rather than one of the built-in models: the displacementLaplacian
