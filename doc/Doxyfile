@@ -160,7 +160,10 @@ FULL_PATH_NAMES        = YES
 # will be relative from the directory where doxygen is started.
 # This tag requires that the tag FULL_PATH_NAMES is set to YES.
 
-STRIP_FROM_PATH        =
+# .. = the repository root when doxygen is started from doc/ (Allwmake does
+# that), so that the pages show solver/alphaEqn.H and not the absolute path of
+# the machine the manual was built on.
+STRIP_FROM_PATH        = ..
 
 # The STRIP_FROM_INC_PATH tag can be used to strip a user-defined part of the
 # path mentioned in the documentation of a class, which tells the reader which

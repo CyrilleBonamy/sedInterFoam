@@ -1,0 +1,118 @@
+name: Generate_Doc
+on:
+  push:
+    branches: ['develop']
+  # Allow a manual rebuild from the Actions tab
+  workflow_dispatch:
+# Warning : schedule is only for default branch
+#  schedule:
+#    - cron: '0 3 * * 1'
+defaults:
+  run:
+    shell: bash
+env:
+  TZ: 'Europe/Paris'
+  DEBIAN_FRONTEND: 'noninteractive'
+
+jobs:
+
+  docs-build:
+    runs-on: ubuntu-latest
+    container: opencfd/openfoam-dev:2512
+    steps:
+      - name: install docs packages
+        run: |
+          apt-get update && apt-get -y install ca-certificates git wget graphviz \
+            tex-gyre texlive-base dvisvgm texlive-latex-extra texlive-fonts-extra \
+            texlive-fonts-recommended python3-venv &&
+            python3 -m venv /home/sudofoam/pyenv &&
+            source /home/sudofoam/pyenv/bin/activate &&
+            pip3 install -U jinja2 Pygments
+      - name: Check out repository code
+        uses: actions/checkout@v4
+        with:
+          path: sedInterFoam
+      # m.css is developed and tested against doxygen 1.9.3 (same pin as the
+      # sedFoam documentation workflow); newer releases change the XML that
+      # doxygen.py parses.
+      - name: Install doxygen
+        run: |
+          wget -q https://sourceforge.net/projects/doxygen/files/rel-1.9.3/doxygen-1.9.3.linux.bin.tar.gz &&
+            tar -xzf doxygen-1.9.3.linux.bin.tar.gz
+      # ./Allwmake clones m.css, runs doxygen and renders every equation to an
+      # SVG; a formula that latex or dvisvgm cannot render aborts the build.
+      - name: Build the manual
+        run: |
+          export PATH=$PWD/doxygen-1.9.3/bin:$PATH
+          source /home/sudofoam/pyenv/bin/activate
+          doxygen --version
+          cd sedInterFoam/doc
+          ./Allwmake
+      - name: Check the manual
+        run: |
+          cd sedInterFoam/doc/mcssout/html
+          # the pages of the manual
+          for page in index inputs algoSedInterFoam governingEq \
+              tutorials_laminar tutorials_RAS tutorials_LES tutorials_DyM \
+              faq install howtogit publicationList
+          do
+              test -f "$page.html" || { echo "missing $page.html"; exit 1; }
+          done
+          # the pages of the solver sources (SHOW_UNDOCUMENTED in conf.py);
+          # without them every \ref to a .H file of the manual is a dead link
+          for page in sedInterFoam_8C alphaEqn_8H gammaEqn_8H setDeltaT_8H \
+              classFoam_1_1dragModel annotated files
+          do
+              test -f "$page.html" || { echo "missing $page.html"; exit 1; }
+          done
+          ns=$(grep -ro '<svg' . | wc -l)
+          echo "equations rendered as SVG: $ns"
+          test "$ns" -gt 200
+          test -f m-dark+documentation.compiled.css
+          if grep -rq '\\f\$' .; then echo "raw TeX left in the HTML"; exit 1; fi
+          # STRIP_FROM_PATH = .. in the Doxyfile keeps the absolute build path
+          # out of the source pages
+          if grep -rq '/home/runner/work' .; then
+              echo "absolute build path left in the HTML"; exit 1
+          fi
+          python3 - <<'PY'
+          import glob, os, re, sys, urllib.parse
+          missing = {}
+          for f in glob.glob('*.html'):
+              for href in re.findall(r'href="([^"]+)"', open(f, errors='ignore').read()):
+                  if href.startswith(('http', 'mailto:', '#', 'javascript:')):
+                      continue
+                  target = urllib.parse.unquote(href.split('#')[0])
+                  if target and not os.path.exists(target):
+                      missing.setdefault(target, []).append(f)
+          for target, pages in sorted(missing.items()):
+              print(f"dead link: {target} (from {', '.join(sorted(set(pages))[:3])})")
+          print(f"{len(missing)} dead links")
+          sys.exit(1 if missing else 0)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sedInterFoam-doc
+          path: sedInterFoam/doc/mcssout/html
+
+  docs-deploy:
+    runs-on: ubuntu-latest
+    needs: docs-build
+    permissions:
+      contents: write
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: sedInterFoam-doc
+          path: html
+      # Jekyll must not touch the manual (it would drop the _-prefixed files)
+      - name: Disable Jekyll
+        run: touch html/.nojekyll
+      - name: Deploy to gh-pages
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          folder: html
+          branch: gh-pages
+          clean: true

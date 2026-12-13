@@ -81,6 +81,10 @@ LaTeX installation (`latex` and `dvisvgm`, used to render the equations) and
 network access for the first clone of m.css. See `doc/install.doc` for the
 details.
 
+The manual is rebuilt by the `Generate_Doc` GitHub Actions workflow on every
+push to `develop` and published at
+<https://cyrillebonamy.github.io/sedInterFoam/> (the `gh-pages` branch).
+
 ## Developers
 
 *   Antoine Mathieu

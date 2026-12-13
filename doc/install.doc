@@ -152,7 +152,13 @@ The sources of the manual are the <code>.doc</code> files of the
 converted to static HTML by <a href="https://mcss.mosra.cz/">m.css</a>.  The
 C++ part of the manual (classes, models, dictionaries) is extracted from the
 sources by Doxygen itself, so the comments of the code and the manual are
-always in sync.
+always in sync.  Most of the solver files carry no Doxygen comment at all:
+their pages (navigation bar <b>Files</b> and <b>Classes</b>) are generated
+anyway, because <code>conf.py</code> sets
+<code>SHOW_UNDOCUMENTED&nbsp;=&nbsp;True</code>.  Without it m.css silently
+drops every compound that has neither a brief nor a detailed description, the
+pages of the source files are not written, and each <code>\\ref</code> of the
+manual to a <code>.H</code> or <code>.C</code> file becomes a dead link.
 
 <table>
 <tr><th>File</th><th>Role</th></tr>
@@ -179,7 +185,10 @@ cd doc
 The requirements are
 
 <ul>
-<li><code>doxygen</code> (1.8 or later);
+<li><code>doxygen</code> 1.9.3: m.css is developed and tested against that
+    release, and the <code>Generate_Doc</code> workflow pins it.  Newer
+    releases change the XML that <code>doxygen.py</code> reads and can make
+    the build fail;
 <li><code>python3</code> with <code>jinja2</code> and <code>Pygments</code>
     (<code>Allwmake</code> installs them with <code>pip</code> if they are
     missing);
@@ -198,6 +207,19 @@ The requirements are
 <li>waves2Foam is <b>not</b> needed: if its environment is not sourced, the
     wave features are simply not documented.
 </ul>
+
+The manual is also built and published automatically.  The
+<code>Generate_Doc</code> workflow
+(<code>.github/workflows/doc.yml</code>) runs <code>doc/Allwmake</code> on
+every push to <code>develop</code> and deploys <code>doc/mcssout/html</code>
+to the <code>gh-pages</code> branch, which GitHub Pages serves at
+<a href="https://cyrillebonamy.github.io/sedInterFoam/">cyrillebonamy.github.io/sedInterFoam</a>.
+It installs <code>graphviz</code>, <code>dvisvgm</code>, the LaTeX packages
+listed above and <code>doxygen</code> 1.9.3 in the same
+<code>opencfd/openfoam-dev:2512</code> container as the test CI, and it fails
+if one of the pages of the manual or of the solver sources is missing, if a
+formula is left unrendered, if too few equations were rendered, or if a link
+of the manual points to a page that was not generated.
 
 <code>m.css/</code> and <code>mcssout/</code> are build artefacts and are
 ignored by git; only the <code>.doc</code> files, the two Doxyfiles and

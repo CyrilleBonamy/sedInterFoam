@@ -91,10 +91,10 @@ At each time step:
 \qquad \Delta t^{n+1}\le \Delta t_{max},
 \f]
 
-    where the mixture Courant number includes the relative velocity between the
-    phases when <code>limitTimeStepUr</code> is on (default):
-    \f$Co=\max(Co_f,\,Co_{r})\f$ with
-    \f$Co_r=\tfrac12\max_f|(\phi^s-\phi^f)_f|/V\;\Delta t\f$;
+where the mixture Courant number includes the relative velocity between the
+phases when <code>limitTimeStepUr</code> is on (default):
+\f$Co=\max(Co_f,\,Co_{r})\f$ with
+\f$Co_r=\tfrac12\max_f|(\phi^s-\phi^f)_f|/V\;\Delta t\f$;
 <li>apply the gravity ramp (<code>gravityRamp.H</code>, only when
     <code>gRampTime != 0</code>): \f$g\to g\min(1,t/t_{ramp})\f$;
 <li>enter the PIMPLE loop:

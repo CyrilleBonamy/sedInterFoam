@@ -42,6 +42,12 @@ FAVICON = ''
 
 VERSION_LABELS = True
 
+# The solver sources carry no Doxygen comments, so without this option m.css
+# would skip the pages of every .H and .C file, and the \ref links of the
+# manual would be dead.  With it, the declaration pages (signatures, includes,
+# members) are generated for all of them.
+SHOW_UNDOCUMENTED = True
+
 _magnum_colors_src = re.compile(r"""<span class="mh">0x(?P<hex>[0-9a-f]{6})(?P<alpha>[0-9a-f]{2})?(?P<literal>_s?rgba?f?)</span>""")
 _magnum_colors_dst = r"""<span class="mh">0x\g<hex>\g<alpha>\g<literal><span class="m-code-color" style="background-color: #\g<hex>;"></span></span>"""
 
