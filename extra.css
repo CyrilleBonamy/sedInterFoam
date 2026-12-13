@@ -1,0 +1,16 @@
+/* sedInterFoam manual: width of the figures inserted in the tutorial pages */
+div.image img[src="damBreak.png"]{
+    width:800px;
+}
+
+/* The navbar logo is the coloured wordmark, which already reads
+   "sedInterFoam": hide the project name that m.css appends after it, and let
+   the image keep its aspect ratio (m.css forces a 1.75rem square). */
+body > header > nav #m-navbar-brand a:first-of-type {
+    font-size: 0;
+}
+body > header > nav #m-navbar-brand a img {
+    width: auto;
+    height: 1.75rem;
+    margin-right: 0;
+}
