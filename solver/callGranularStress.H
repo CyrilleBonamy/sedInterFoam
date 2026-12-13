@@ -53,6 +53,15 @@ else
 // exceeding the maximum volume fraction.
 pff = pp->pff(alphas, alphasPlastic, alphasMax, Fr_, eta0_, eta1_);
 
+// Layer C: relax the interparticle contact pressure where the sediment is
+// airborne (airborne -> 0 in the air, see createClosureFields.H and
+// updateMixtureProperties.H). pff ~ 1/(alphasMax - alphas)^5 is the singular
+// term that explodes when unprotected grains rain down through the gas phase;
+// masking it while grains are in flight removes the pressure singularity,
+// and nuFrs, derived from pff below, follows automatically. Off by default
+// (airborne = 1 everywhere, pff is unchanged bit-for-bit).
+pff *= airborne;
+
 //
 //
 //  Kinetic THEORY PART

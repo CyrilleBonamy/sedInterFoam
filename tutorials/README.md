@@ -12,6 +12,7 @@ solver crash is reported by a non-zero exit code — this is what the CI uses.
 | `laminar/sloshingTank` | 2D sloshing tank, moving-mesh (ALE) | — | **yes** | `system/controlDict_CI` |
 | `laminar/mixerAMI2D` | 2D mixing tank, rotating mesh + sliding AMI (topology change) | — | **yes** | `system/controlDict_CI` |
 | `laminar/pistonBeach` | 2D piston wave maker over an erodible, submerged beach (morphing mesh) | — | **yes** | `system/controlDict_CI` |
+| `laminar/pistonBeachBreaking` | breaker (`H/h > 1` at the beach crest, crest at 0.68 m) projecting sand into the air — negative tutorial for the **airborne-sediment closure** (off by default, `on` here) | — | no | `system/controlDict_CI` |
 | `laminar/1DBedLoad` | 1D bed load, laminar | — | **yes** | `system/controlDict_CI` |
 | `laminar/1DSedim` | 1D sedimentation column | — | **yes** | `system/controlDict_CI` |
 | `RAS/1DSheetFlow` | 1D sheet flow, RANS | — | **yes** | `system/controlDict_CI` |
@@ -31,6 +32,23 @@ free surface and an erodible bed.  The piston is the whole inlet wall
 (`y = 0.16` to `1.2 m`): its displacement (amplitude `a = H/(2 m1)`, `m1`
 being the piston transfer function) is imposed with
 `oscillatingDisplacement` and the mesh morphs with `displacementLaplacian`.
+
+`laminar/pistonBeachBreaking` is the **negative tutorial** for the
+airborne-sediment closure (`docs/solidphase_in_air.md`), built on the
+`pistonBeach` wave maker but with a **10 m flume** whose beach sits right in
+front of the paddle: the piston stroke is doubled (`H = 0.20 m` nominal) and
+the 1:8 sand beach rises from the toe at `x = 3 m` to a crest at `y = 0.68 m`
+under the 0.75 m still water level, so the fresh cnoidal front (`H ~ 0.2-0.3 m`)
+shoals over only 0.07 m of water at the crest (`H/h > 1`, measured `H ~ 0.10 m`),
+breaks/overtops there and projects sand into the air.  In a long flume the same
+wave would lose most of its height over the approach and arrive too small to
+break (`H/h ~ 0.35` < 0.5), so the beach is placed in the first metres, where
+the wave is still fresh.  The case switches on `airborneSediment` in
+`constant/twophaseRASProperties` (layers A + B + C, off by default in the rest
+of the repository) and is kept **out of the CI** on purpose: it is the
+experimental test bench whose measured off/on pair (`13` vs `6` pure-air cells
+carrying sand at the peak breaker, see §2.2 of the doc) demonstrates the
+effect of the closure on the airborne plume.
 
 The flume is 20 m long and 1.2 m high:
 

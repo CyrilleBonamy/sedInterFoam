@@ -1,0 +1,45 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  1.7.1                                 |
+|   \\  /    A nd           | Web:      www.OpenFOAM.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      twophaseRASProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+
+// * * * * * definition of turbulence coefficient and others * * * * * * * * //
+
+// Shared coefficients
+SUS             SUS [ 0 0 0 0 0 0 0 ] 1.;
+KE1             KE1 [ 0 0 0 0 0 0 0 ] 0;  //density stra (Uf-Us)
+KE3             KE3 [ 0 0 0 0 0 0 0 ] 0;  //turb generation
+B               B [ 0 0 0 0 0 0 0 ] 0.25; //turb modulation coeff
+
+// Limiters
+Tpsmall         Tpsmall [1 -3 -1 0 0 0 0] 1e-6;
+
+// Air-borne sediment closure (layers A + B, see docs/solidphase_in_air.md).
+// This is the "negative" tutorial: the plunging breaker projects sand into
+// the air, and without the closure the singular granular pressure
+// pff ~ 1/(alphasMax - alphas)^5 explodes when the grains rain down on the
+// free surface. With airborneSediment on, grains detected as airborne
+// (gamma <= gammaAir) are transported as a dilute suspension in the gas
+// phase of the carrier phase (effective drag properties, layer B) and are
+// exempted from the contact pressure (layer C), which is re-armed smoothly
+// when they re-enter the water. Both entries are optional (off by default
+// in the rest of the repository).
+airborneSediment    on;
+gammaAir            1e-3;
+gammaAirUpper       1e-2;
+
+
+// ************************************************************************* //

@@ -22,6 +22,10 @@ dynamic mesh:
     <code>cyclicAMI</code> (topology change)</td><td>256</td><td>yes</td></tr>
 <tr><td><code>pistonBeach</code></td><td>piston wave maker, morphing mesh
     (<code>displacementLaplacian</code>)</td><td>21 600</td><td>yes</td></tr>
+<tr><td><code>pistonBeachBreaking</code></td><td>breaker
+    (<code>H/h > 1</code> over the beach crest at 0.68 m) projecting sand into
+    the air — negative tutorial for the airborne-sediment closure (flag
+    <code>on</code>)</td><td>11 520</td><td>no</td></tr>
 </table>
 
 \section dynMesh Two kinds of mesh motion

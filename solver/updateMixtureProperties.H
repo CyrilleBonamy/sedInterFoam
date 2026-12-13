@@ -33,3 +33,33 @@ muf = (alphaw*rhow*nuw + alphag*rhog*nug)/alphafStab;
 nuf = (alphaw*nuw + alphag*nug)/alphafStab;
 rhof = (alphaw*rhow + alphag*rhog)/alphafStab;
 rho = alphaw*rhow + alphag*rhog + alphas*rhos;
+
+// Air-borne sediment layers A and B (see createClosureFields.H). Off by
+// default: airborne stays 1 everywhere and the effective properties are the
+// mixture fields, so the reference behaviour and the CI runs are bit-for-bit
+// unchanged. When on, gamma evolves each time step so the airborne detection
+// and the carrier-phase effective properties must be refreshed here, after
+// the water fraction has been updated.
+if (airborneSediment)
+{
+    // Smooth ramp on gamma (smoothstep polynomial, no hard jump): airborne =
+    // 1 in the water column (gamma >= gammaAirUpper) -> 0 in pure air
+    // (gamma <= gammaAir). Multiplying the singular contact pressure by
+    // airborne (callGranularStress.H) therefore masks it in the air and
+    // re-arms it smoothly across the free surface.
+    volScalarField airborneRatio((gamma - gammaAir)/gammaBand);
+    airborneRatio = min(max(airborneRatio, scalar(0)), scalar(1));
+    airborne =
+        airborneRatio*airborneRatio*(3.0 - 2.0*airborneRatio);
+
+    // Effective carrier-phase properties seen by the drag laws
+    // (layer B): pure gas once the cell is airborne, mixture values in
+    // the water column, smooth blend in the transition band.
+    rhofEff = airborne*rhof + (1.0 - airborne)*rhog;
+    nufEff = airborne*nuf + (1.0 - airborne)*nug;
+}
+else
+{
+    rhofEff = rhof;
+    nufEff = nuf;
+}

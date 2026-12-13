@@ -46,20 +46,122 @@ IOdictionary interfacialProperties
     )
 );
 
+// Air-borne sediment (off by default, so that the reference behaviour and the
+// CI runs are bit-for-bit unchanged).
+//
+// A. air-borne detection: a boolean switch (airborneSediment) with a cut-off
+//    water fraction gammaAir, and a field airborne = smooth ramp in [0, 1]:
+//    0 in the air region, 1 in the water column, with a continuous transfer
+//    across the free surface (no hard jump).
+// B. carrier-phase effective properties: once the grains are detected as
+//    airborne (airborne -> 0), the drag law must feel the properties of the
+//    air instead of the water/air mixture. rhof/nuf are already
+//    gamma-weighted mixture fields, but in the thin interface band residual
+//    water would keep them close to the water values; the airborne-weighting
+//    below forces them towards the pure-gas values outside the water column.
+Switch airborneSediment
+(
+    twophaseRASProperties.getOrDefault<Switch>("airborneSediment", false)
+);
+
+dimensionedScalar gammaAir
+(
+    dimensionedScalar::getOrDefault
+    (
+        "gammaAir",
+        twophaseRASProperties,
+        dimless,
+        1e-3
+    )
+);
+
+// Upper bound of the airborne ramp: cells with gamma <= gammaAir are pure
+// air (airborne -> 0), cells with gamma >= gammaAirUpper belong to the water
+// column (airborne -> 1), with a continuous smooth transfer in between.
+dimensionedScalar gammaAirUpper
+(
+    dimensionedScalar::getOrDefault
+    (
+        "gammaAirUpper",
+        twophaseRASProperties,
+        dimless,
+        1e-2
+    )
+);
+
+const dimensionedScalar gammaBand
+(
+    max
+    (
+        gammaAirUpper - gammaAir,
+        dimensionedScalar("gammaBand", dimless, 1e-12)
+    )
+);
+
+volScalarField airborne
+(
+    IOobject
+    (
+        "airborne",
+        runTime.timeName(),
+        mesh,
+        IOobject::NO_READ,
+        IOobject::NO_WRITE
+    ),
+    mesh,
+    dimensionedScalar("one", dimless, 1.0)
+);
+
+if (airborneSediment)
+{
+    Info<< "Air-borne sediment closure active: airborne = smoothstep(gamma, "
+        << gammaAir.value() << ", " << gammaAirUpper.value() << ")"
+        << endl;
+}
+
+// Effective carrier-phase properties seen by the drag laws. Equal to the
+// mixture fields rhof/nuf when airborneSediment is off (identical values), so
+// the reference runs are bit-for-bit unchanged.
+volScalarField rhofEff
+(
+    IOobject
+    (
+        "rhofEff",
+        runTime.timeName(),
+        mesh,
+        IOobject::NO_READ,
+        IOobject::NO_WRITE
+    ),
+    rhof
+);
+
+volScalarField nufEff
+(
+    IOobject
+    (
+        "nufEff",
+        runTime.timeName(),
+        mesh,
+        IOobject::NO_READ,
+        IOobject::NO_WRITE
+    ),
+    nuf
+);
+
 autoPtr<dragModel> drags = dragModel::New
 (
     interfacialProperties,
     phases,
-    rhof,
-    nuf
+    rhofEff,
+    nufEff
 );
 
 autoPtr<dragModel> dragf = dragModel::New
 (
     interfacialProperties,
     phases,
-    rhof,
-    nuf
+    rhofEff,
+    nufEff
 );
 
 word dragPhase("blended");
