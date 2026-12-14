@@ -1,0 +1,65 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2606                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+application     sedInterFoam;
+
+startFrom       latestTime;
+
+startTime       0;
+
+stopAt          endTime;
+
+// 11.5 s = the closure-validated endpoint of pistonBeachRunup: the bed holds
+// at every criterion through 8 full runup cycles (max alphas = 0.6209 < 0.635,
+// mass drift -0.2 %, max pff 5.5e7 Pa << the contact-pressure saturation).
+// Beyond ~ 12 s the single-interface VOF limiter breaks in the WAVEMAKER zone
+// (FPE at 11.9514 s in the gamma MULES correction, max gamma 1.19 -- a chronic,
+// pre-existing piston-interface population, see docs/solidphase_in_air.md
+// couche G); that limit is not touched by the bed closure.
+endTime         11.5;
+
+deltaT          0.001;
+
+// adjustable: the time step is shortened so that the solution does not step
+// over a write time, which keeps the output close to 0.5, 1.0, 1.5, ... (with
+// runTime the writes would follow the last time step instead).
+writeControl    adjustable;
+
+writeInterval   0.5;
+
+purgeWrite      0;
+
+writeFormat     ascii;
+
+writePrecision  6;
+
+writeCompression uncompressed;
+
+timeFormat      general;
+
+timePrecision   6;
+
+runTimeModifiable on;
+
+adjustTimeStep  on;
+
+maxCo           0.5;
+
+maxAlphaCo      0.5;
+
+maxDeltaT       0.005;
+
+// ************************************************************************* //

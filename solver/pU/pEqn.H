@@ -272,6 +272,17 @@ License
                 Us = U + alphaf*Ur;
                 Us.correctBoundaryConditions();
                 fvOptions.correct(Us);
+                if (bedLock)
+                {
+                    // Layer E (L3): freeze the solid velocity to zero on the
+                    // locked dry bed (see createClosureFields.H).  The locked
+                    // cells behave as a rigid body: Us = 0 there, whatever
+                    // the pressure/drag sources, so the emerged pile stays at
+                    // rest until the surf arrives and (1 - airborne) releases
+                    // it.  With the mask at 0 (bedLock off) this is an exact
+                    // multiplication by 1: reference/CI runs are untouched.
+                    Us *= (scalar(1) - bedLockMask);
+                }
                 Uf = U - alphas*Ur;
                 Uf.correctBoundaryConditions();
                 fvOptions.correct(Uf);

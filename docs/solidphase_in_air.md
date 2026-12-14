@@ -216,38 +216,131 @@ m/s) : trajectoire balistique physique du panache. Implémenté (les dragModels
 `drags` et `dragf` reçoivent `rhofEff`/`nufEff`). Flag `off` → `rhofEff=rhof`,
 `nufEff=nuf` : bit-à-bit identique.
 
-### Couche C — couper la singularité en vol
+### Couche C — couper la singularité en vol, garder le lit sec dense
 
 Dans `solver/callGranularStress.H`, juste après le calcul de `pff` (l. 54) :
 
 ```cpp
 pff = pp->pff(alphas, alphasPlastic, alphasMax, Fr_, eta0_, eta1_);
-pff *= airborne;   // ← 0 dans l'air, 1 dans l'eau, rampe sur l'interface
+// ← 0 pour les grains dilués en vol, 1 pour le lit (eau ou sec dense),
+//    rampe sur l'interface
+pff *= max(airborne, pos(alphas - alphasMinFriction));
 ```
 
-`nuFrs` (visqueux frictionnel, construit à partir de `pff`) suit automatiquement ;
-il ne reste en l'air que la pression cinétique (kinetic theory). Le grain qui
-retombe atterrit dans une cellule d'eau : le `packingLimiter` existant plafonne α
-et **redistribue latéralement** l'excédent, comme pour un lit mouillé normal —
-c'est le mécanisme qui marche déjà sur `pistonBeach`. C'est la couche qui
-**désarme** l'explosion. **Implémenté** (multiplié `pff *= airborne` ; flag
-`off` → pff inchangé bit-à-bit).
+La **première version committée** (`pff *= airborne`, masque par γ seul) était
+suffisante pour la crête immergée du §2 mais **incapable de tenir une plage
+émergée** à l'arrêt : en masquant aussi le lit sec dense, le talus s'est trouvé
+sans aucun support et s'est effondré en chute libre (`Us,y ≈ −g·t` mesuré dès le
+premier pas), tandis qu'en flag `off` la pile sous-saturée recompattait vers
+`αmax` et déclenchait la singularité (crash ~ 0.1–0.3 s du cas `pistonBeachRunup`
+v1, `pff = 1.37e10 Pa` = plancher `max(αmax−α, 1e-3)⁵` de Johnson-Jackson).
+Le masque retenu exempte de la pression de contact **uniquement les grains
+dilués en vol** (α < `alphasMinFriction` = 0.57, le seuil d'activation de la
+friction) : les paquets denses du jet restent pris en charge par le lit ou le
+contact granulaire, et le panache réel (α ≪ 0.57) conserve la coupe. `nuFrs`
+(visqueux frictionnel, construit à partir de `pff`) suit automatiquement.
+La plage émergée du tutorial run-up est par ailleurs **initialisée à son
+équilibre hydrostatique sec/mouillé** (`0_org/alpha.solid` : poids `(ρS−ρW)g h`
+sous le niveau d'eau, `ρS g h` au-dessus), sinon même un lit dense supporté
+recompatte et explose. **Implémenté** ; flag `off` → `airborne = 1` partout →
+`pff` inchangé bit-à-bit.
 
-### Couche D — plage émergée rigide pendant le swash (run-up, perspective)
+Le masque suffit pour le **lit profond** (cellules à l'équilibre hydrostatique,
+`pff` = surcharge, ~ 11 kPa au fond), mais il ne peut pas tenir la **surface**
+de la plage : au sommet d'une colonne la surcharge est ~ 0, et la fermeture
+Johnson-Jackson ne donne que `pff_JJ` ~ 25-90 Pa pour `α` ~ 0.600-0.605 —
+**moins que le poids propre d'une cellule** (`~ rhoS·g·α·dy ~ 320 Pa`). Chaque
+cellule de surface est donc sous-supportée dès le pas zéro ; la première à
+lâcher est celle du **ligne de rivage** (là où la pente du lit croise le niveau
+d'eau). Diagnostic fin précis (échantillonnage 5 ms, `diag_v6`) : cellule
+(x ≈ 7.7-7.8, y ≈ 0.73-0.75, γ ≈ 0.5), `α` : 0.6004 → 0.54 (t = 0.04 s) →
+0.45 (t = 0.09 s), passage sous `alphasMinFriction` = 0.57 dès ~ 0.03-0.04 s
+→ `pff` → 0 sur toute la couche de surface, rampage du talus (‹Us› jusqu'à
+-7 mm/s) et compaction de la colonne émergée au-delà de `αmax` → singularité
+`pff ~ 1.37e10 Pa` (FPE à t ≈ 0.43 s au pas fin, x = 9.93, massivement
+émergé ; évacuation de masse par l'outlet à t ≈ 0.18 s au pas grossier —
+même germe, deux branches selon la séquence de pas : la défaillance est
+**marginale**, non un défaut d'algorithmique).
 
-Cellules avec `γ < γAir` **et** `α > αsec` : geler `Us = 0` et `∂α/∂t = 0` (corps
-rigide étanche sous l'écoulement) ; on réactive dès que la cellule est
-ré-humectée et que la rhéologie `μ(I)` la remet en mouvement. C'est le traitement
-standard « saturated beach » des modèles de run-up. Couche la plus délicate
-(conservation de masse à la ligne d'eau mobile). **Non requise** pour les faits
-du §2 (la crête reste immergée) — documentée pour une plage émergée.
+Le correctif retenu agit sur l'**initialisation** (option 2 corrigée,
+`0_org/alpha.solid` du cas run-up) : plancher `α ≥ 0.61` — au-dessus du seuil
+de friction 0.57, `pff_JJ(0.61) ≈ 330 Pa ≈ le poids d'une cellule` — sur
+**toutes** les cellules de lit. La première version du clamp (densifiée
+seulement au-dessus du niveau d'eau, `y > 0.75`) ratait précisément les
+cellules du ligne de rivage et les cellules sommitaux submergés où la
+déstabilisation démarre ; le clamp complet les couvre (les cellules profondes,
+déjà ≥ 0.61 par l'équilibre hydrostatique, sont inchangées par le `max()`).
+Aucune recompilation (init `codeStream`).
 
-### Couche E — entraînement d'air et fermeture 3 phases (recherche)
+Le **plancher `pffDryMin` (v3)** reste dans le solveur comme robinet gated
+(`(1 - airborne)*pos(alphas - alphasMinFriction)` → terme exactement nul flag
+off, bit-identique), mais il a prouvé sa faiblesse structurelle sur ce cas :
+`max(pff, const)` n'ajoute aucun **gradient** de `pff`, or
+`-grad(pff)/(α + αsmall)` est le seul terme qui s'oppose à la gravité sur la
+pente (`solver/pU/UEqns.H`) — une valeur uniforme ne peut pas arrêter
+l'avalanche ni la compaction (crash v3 à t ≈ 0.165 s, `pff` = 1.37e10 Pa). Le
+cas run-up se valide avec `pffDryMin 0` et le clamp d'init.
+
+### Couche E — gel cinématique du lit sec émergé (bedLock, ex-« perspective D »)
+
+Cellules avec `γ < γAir` (émergées) **et** `α > alphasMinFriction` (denses) :
+geler `Us = 0` (après la correction de pression, `pU/pEqn.H`) et
+`∂α/∂t = 0` (`alphaEqn.H`), tant que `mag(Us) < bedLockUsMag` — un corps rigide
+au repos. Le masque se réarme à chaque solve d'α et relâche dès que la cellule
+est ré-humectée (`airborne → 1`) ou que la rhéologie la remet en mouvement
+(`|Us| ≥ bedLockUsMag` — threshold fluxible, valeur retenue **0.1 m/s**, voir
+plus bas ; le défaut du code reste `1e-4 m/s`) :
+c'est le traitement standard « saturated beach » des modèles de run-up.
+Gated par le switch `bedLock` (off par défaut) **et** par `(1 − airborne)`
+(exactement zéro quand `airborneSediment` est off : refs/CI bit-identiques).
+
+> **Pourquoi 0.1 m/s et pas 1e-4 (le défaut naïf).** Mesuré sur le cas : la pente
+> sèche 1:8 *creep* immédiatement sous la contrainte tangentielle (le J-J n'a
+> pas de branche de friction statique), les cellules du coin aval courent à
+> **3-30 mm/s dès t = 0.08 s**. Avec `bedLockUsMag 1e-4 m/s` (0.1 mm/s) le
+> masque ne s'arme **jamais** (pos(seuil−|Us|) = 0 partout), l'α est advectée au
+> lieu d'être figée, et le coin (x = 9.97, y = 0.97) ratchette 0.616 → 0.635 =
+> `αmax` en ~0.2 s → `pff` sature → FPE (diag L34, t = 0.2057 s, exit 136).
+> À 0.1 m/s le gel couvre tout le creep mesuré (marge ≥ 3×) tout en restant
+> ~2 ordres de grandeur sous la vitesse de la vague/swash (> 1 m/s) : le
+> relâchement se produit bien à l'arrivée de la houle.
+
+### Couche F — plancher hydrostatique résolu en profondeur (bedSupport)
+
+Nouveau champ `bedSupportFloor` (gated par le switch `bedSupport`, off par
+défaut) : à chaque appel de fermeture, sur chaque cellule packée
+(`pos(alphas − alphasMinFriction)`), mouillée ou sèche,
+
+```cpp
+pff = max(pff, bedSupportFloor);
+bedSupportFloor = aRef (rhoS − rhoW) g hWet + aRef rhoS g hDry
+```
+
+avec `hWet/hDry` la profondeur sous le lit respectivement sous / au-dessus du
+niveau d'eau (`yBed(x) − y`, split au SWL) et les constantes **miroir exact de
+l'init** de `0_org/alpha.solid` (même aRef = 0.60, ρs/ρw, g, géométrie 1:8).
+C'est la cible de colonne statique que l'init bissectionnait, ré-armée à chaque
+pas sur chaque cellule dense — y compris les **cellules profondes submergées
+(`γ = 1`), que le masque de la couche E ne couvre jamais** et dont le déficit
+hydrostatique d'init (~ 7 %) drainait la colonne vers `αmax` (le crash 0.18 s
+de toutes les pièces sèches seules). Les surcharges transitoires de la vague
+passent au-dessus du plancher : la dynamique J-J répond normalement. Structurée
+comme toute pression scalaire, elle ne peut **pas** tenir la composante
+tangentielle de la gravité sur la pente émergée — c'est le rôle de la couche E.
+F est exactement zéro quand le switch est off → refs/CI bit-identiques.
+
+### Couche G — entraînement d'air et fermeture 3 phases (recherche)
 
 L'entraînement d'air par le jet plongeant et la fermeture 3-phases air-eau-sable :
-le modèle `γ` n'en a pas. Même avec A–D, la course de la vague déferlante sera
+le modèle `γ` n'en a pas. Même avec A–F, la course de la vague déferlante sera
 **stable et qualitative**, pas quantitativement exacte (en plus du maillage 5 cm).
-Hors périmètre du tutorial.
+Mesuré sur `pistonBeachRunup` : au-delà de ~ 12 s de run-up, le limiteur VOF
+géométrique casse **dans la zone du générateur (x < 3)** — FPE à 11.9514 s dans
+la correction MULES de `γ`, `max(γ) = 1.19`, population `γ > 1` chronique
+pré-existante du piston (le fixture immergé `rvo-off`, switches off, montre le
+même `max(γ) = 1.197` dans la même zone et complète ses 14 s) : limite du modèle
+d'interface mono-front dans le déferlement, **pas de la fermeture granulaire**
+(détail §5.6). Hors périmètre du tutorial.
 
 ---
 
@@ -265,16 +358,67 @@ Hors périmètre du tutorial.
 
 1. **A + B + C** (le cœur) implémentées sur la branche `feat/airborne-sediment`
    (diffs `solver/createClosureFields.H`, `solver/updateMixtureProperties.H`,
-   `solver/callGranularStress.H`), compilation v2606.
+   `solver/callGranularStress.H`), compilation v2606. La couche C a été
+   **affinée** après le crash v1 du cas run-up (plage émergée) : le masque
+   `max(airborne, pos(alphas - alphasMinFriction))` coupe `pff` pour les grains
+   dilués en vol mais le conserve pour le lit sec dense (sinon le talus s'effondre
+   en chute libre), et l'init du cas run-up tient l'équilibre hydrostatique
+   sec/mouillé. Après le crash v2 (0.19 s, éboulement de la **surface lâche**
+   du talus — cellule juste au-dessus du seuil de friction, `pff` ~ 0), la
+   couche C a reçu en 2e raffinement le **plancher de friction statique**
+   `pffDryMin` (v3, géré par le cas, défaut 0 ; gated par `(1 - airborne)` →
+   flag `off` bit-identique), qui rend à la pente émergée son angle de repos.
 2. **Validation expérimentale** sur le tutorial négatif `pistonBeachBreaking`
    (paire off/on, 4 cœurs, crête 0.68, d = 2.5e-4, 14 s) : critères remplis —
    run complet, `max(pff)` borné, `α ≤ αmax`, masse conservée, **panache en air
    pur mesuré et renforcé par le flag** (§2.2).
-3. **Re-validation OAR** de la paire (§2.2) depuis les **sources committées**
-   (binaire reconstruit) : tous les chiffres de la paire de référence sont
-   reproduits à l'identique (6 vs 13 cellules, 1.9e-3 vs 2.7e-3, sonde
-   4.0e-3/30 vs 5.0e-3/48, `Σα = 2265.3`, `max(pff) ≈ 6.7 kPa`, 0 FATAL/NaN).
+3. **Re-validation OAR** de la paire (§2.2) : tous les chiffres de la paire de
+   référence sont reproduits à l'identique (6 vs 13 cellules, 1.9e-3 vs 2.7e-3,
+   sonde 4.0e-3/30 vs 5.0e-3/48, `Σα = 2265.3`, `max(pff) ≈ 6.7 kPa`, 0
+   FATAL/NaN) — avec le binaire v2 (raffinement du masque, job `rv_pbb_runup_v2.794156`).
+   Rejoué en clôture avec le binaire L3+L4 (plancher + gel, §5.6) : chiffres
+   inchangés — le plancher est **nul dans l'eau** (`airborne = 1`) et le masque
+   l'est aussi (`(1 − airborne) = 0`), la paire immergée ne bouge pas.
 4. Config finale committée : crête 0.68, amplitude 0.0836, `endTime` 14 s,
    d = 2.5e-4, 37 sondes de diagnostic hors repo (injectées par la procédure de
    validation, pas dans le controlDict committé).
-5. D en perspective (run-up émergé) ; E documentée comme perspective.
+5. **Campagne plage émergée `pistonBeachRunup` — le crash `~ 0.18 s` est un
+   e-folding de creep, pas la vague.** Toutes les pièces sèches seules meurent
+   au même délai constant (~ 0.165-0.19 s) quel que soit le site dominant :
+   la contrainte tangentielle `g·sinθ ≈ 1.22 m/s²` de la pente 1:8 n'est
+   compensée par **aucune pression scalaire** (J-J sans branche de friction
+   statique) → le lit creep dès t = 0 et le point de compaction `αmax` (le
+   plus vulnérable) lâche en ~ 0.18 s (v3 0.165, v7 0.181, v8 ~ 0.18,
+   L3 0.180, L4 ~ 0.18, L34 0.206). Le front de vague est encore à x ≈ 0.5 m
+   à t = 0.18 s (période 1.5 s, célérité ~ 2.5 m/s) : la vague n'y est pour
+   rien. Chaque fermeture scalaire seule règle **une** composante et laisse
+   l'autre tomber : gel sec seul → compaction du culot **submergé**
+   (9.88, 0.01, γ = 1) ; plancher seul → flush de la pente sèche émergée
+   (masse α 1.29 → 0.04) ; clamp d'init seul → surface de la ligne de rivage.
+6. **La solution retenue (validation complète) : couches E + F ensemble, sans
+   recouvrement.** E (gel) supprime le DOF de cisaillement de la pente
+   **émergée sèche** (`(1−airborne)`, jamais le submergé) ; F (plancher
+   hydrostatique) tient la compression de la colonne **submergée** près de
+   `αmax`. Seul paramètre ajusté vs le défaut du code : `bedLockUsMag 0.1`
+   (le creep mesuré 3-30 mm/s rendait le défaut 1e-4 muet, diag L34 →
+   FPE 0.2057 s). Banc de stress (diag_L34u, 0.6 s, écriture 0.02 s,
+   `pffDryMin 0` pour isoler la paire) : 0.6 s exit 0, `max(α) = 0.6209`
+   constant (≪ 0.635, aucune compaction), masse 1.2920 → 1.2900 (−0.16 %),
+   `max|Us|` du lit 0.2-0.7 m/s (aucun flush). Validation complète
+   (`rv_pbb_runup_L34_full`, OAR 794287 puis 794299 recadré) :
+   - runup **on** : clean jusqu'à **11.5 s** — ~8 périodes de houle, run-up et swash continus
+     depuis l'arrivée vers t ≈ 4-5 s — le lit tenu à chaque critère (`max(α) = 0.6209` constant, masse −0.2 %
+     à 11.5 s, zéro `γ > 1` sur la plage, `max(pff)` échantillonné 1.65e5 Pa ≪ saturation) ;
+   - runup **off** : ressort le crash 0.18 s attendu (plage sèche ill-posée,
+     capturé, n'arrête pas le job) ;
+   - paire rvo immergée (14 s) : chiffres §2.2 reproduits à l'identique
+     (6 vs 13 cellules air-pur, sonde 4.0e-3 vs 5.0e-3, `Σα` et `pff` identiques)
+     — les fermetures ne touchent pas le fixture immergé (bit-identique).
+   Limite connue, documentée (couche G) : au-delà de ~ 12 s le runup bute sur
+   le **limiteur VOF géométrique dans la zone du générateur (x < 3)** — FPE à
+   11.9514 s dans la correction MULES de `γ`, `max(γ) = 1.19`, population
+   `γ > 1` chronique pré-existante du piston (le fixture immergé rvo-off,
+   switches off, montre le même `max(γ) = 1.197` et complète ses 14 s) :
+   limite du modèle d'interface mono-front dans le déferlement, pas de la
+   fermeture granulaire. Les deux switches restent off par défaut → refs/CI
+   bit-identiques.

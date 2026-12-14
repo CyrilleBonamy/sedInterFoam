@@ -42,11 +42,16 @@ gammaAirUpper       1e-2;
   for `nufEff`). A flying grain falls at its true terminal velocity in air
   (several m/s) and the panache is transported by the gas.
 - **Layer C — relax the contact pressure in flight**: in
-  `solver/callGranularStress.H`, `pff *= airborne`; the contact pressure (and
-  the derived `nuFrs`) is relaxed where there is no carrier-fluid support, and
+  `solver/callGranularStress.H`, `pff *= max(airborne, pos(alphas -
+  alphasMinFriction))`; the contact pressure (and the derived `nuFrs`) is
+  relaxed for dilute grains in flight (the real airborne plume, and any cell
+  that is not yet packed above the Johnson-Jackson activation threshold) and
   re-armed smoothly when the grains re-enter the water. The existing
   `packingLimiter` then caps `alpha` and redistributes the surplus laterally,
-  exactly as it already does for a wet bed.
+  exactly as it already does for a wet bed. With the flag off `airborne = 1`
+  and the mask reduces to `pos(alphas - alphasMinFriction)`, which is 1
+  wherever `pff` is active (it vanishes below the threshold anyway), so the
+  reference runs stay bit-for-bit unchanged.
 
 Everything is **off by default** in the rest of the repository: the CI and the
 reference cases behave bit-for-bit as before. Only this case sets the flag on.

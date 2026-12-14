@@ -1,0 +1,77 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  1.7.1                                 |
+|   \\  /    A nd           | Web:      www.OpenFOAM.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      twophaseRASProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+
+// * * * * * definition of turbulence coefficient and others * * * * * * * * //
+
+// Shared coefficients
+SUS             SUS [ 0 0 0 0 0 0 0 ] 1.;
+KE1             KE1 [ 0 0 0 0 0 0 0 ] 0;  //density stra (Uf-Us)
+KE3             KE3 [ 0 0 0 0 0 0 0 ] 0;  //turb generation
+B               B [ 0 0 0 0 0 0 0 ] 0.25; //turb modulation coeff
+
+// Limiters
+Tpsmall         Tpsmall [1 -3 -1 0 0 0 0] 1e-6;
+
+// Air-borne sediment closure (layers A + B + C, see docs/solidphase_in_air.md).
+// The beach emerges (see 0_org/alpha.solid): the dry slope is ill-posed
+// without the closure — the singular granular pressure
+// pff ~ 1/(alphasMax - alphas)^5 explodes when the dry pile settles (crash of
+// the v1 attempts). With airborneSediment on, grains detected as airborne
+// (gamma <= gammaAir) are transported as a dilute suspension in the gas phase
+// of the carrier phase (effective drag properties, layer B) and are exempted
+// from the contact pressure in flight (layer C, which keeps pff for the
+// packed dry bed, alphas >= alphasMinFriction, so the emerged beach holds).
+// The entries are off by default in the rest of the repository.
+airborneSediment    on;
+gammaAir            1e-3;
+gammaAirUpper       1e-2;
+
+// Layer D: minimum contact pressure (static-friction floor) for the emerged
+// dry bed (see docs/solidphase_in_air.md + callGranularStress.H).  A dry
+// slope at rest needs pff > 0 even at the packing threshold (the
+// Johnson-Jackson closure vanishes below alphasMinFriction): the floor ~ the
+// weight of one cell (rhoS.g.dy = 2650*9.81*0.02 ~ 520 Pa, round 600 Pa)
+// keeps the loose surface cells of the 7 deg slope from draining and
+// compacting the deep column past alphasMax.  Gated by the airborne closure:
+// with airborneSediment off, airborne = 1 and this term is exactly zero
+// (reference/CI runs bit-identical), and the submerged bed is never floored.
+pffDryMin           600;
+
+// Layer E -- bedLock (solver/alphaEqn.H + pU/pEqn.H): cinematic freeze of the
+// emerged dry dense cells (Us = 0 and d(alphas)/dt = 0) while they are at
+// rest, so the 1:8 dry slope no longer creeps in shear.  The threshold
+// bedLockUsMag = 0.1 m/s (NOT the 1e-4 default: the measured J-J dry-slope
+// creep is 3-30 mm/s, ~100x above 1e-4, so the mask never armed and the dry
+// corner ratcheted to alphasMax in ~0.2 s -> FPE; 0.1 m/s stays ~2 orders
+// below the wave/swash speed, so the mask releases when the surf genuinely
+// moves the bed).  Gated by both bedLock and (1 - airborne): zero with
+// airborneSediment off (airborne = 1 everywhere) -> reference/CI bit-identical.
+bedLock             true;
+bedLockUsMag        [ 0 1 -1 0 0 0 0 ] 0.1;
+
+// Layer F -- bedSupport (solver/callGranularStress.H): depth-resolved
+// hydrostatic bed support floor, pff = max(pff, aRef (rhoS - rhoW) g hWet +
+// aRef rhoS g hDry) on every packed cell, wet or dry -- the static column
+// target of the init (mirror of 0_org/alpha.solid).  Holds the deep
+// SUBMERGED shore column (gamma = 1, outside the Layer E mask) near alphasMax
+// that was draining into compaction -> the crash ~0.18 s of every single-layer
+// closure.  Exactly zero when the switch is off.
+bedSupport          true;
+
+
+// ************************************************************************* //

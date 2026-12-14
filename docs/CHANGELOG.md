@@ -2,6 +2,60 @@
 
 Revision history of the sedInterFoam solver and repository.
 
+## 2026 — Lot G: emerged dry-bed closure for `pistonBeachRunup` (bedLock + bedSupport)
+
+- **Two new closure layers, both gated by dictionary switches `off` by default**
+  (reference/CI runs bit-for-bit unchanged; only the new
+  `laminar/pistonBeachRunup` tutorial turns them on):
+  - **Layer E — `bedLock`** (`solver/alphaEqn.H`, `solver/pU/pEqn.H`):
+    cinematic freeze of the emerged dry dense cells: after the pressure
+    correction `Us *= (1 - bedLockMask)` and in the alpha solve
+    `alphas = (1-mask)*alphas + mask*alphas.oldTime()` while
+    `mag(Us) < bedLockUsMag`. The mask is
+    `(1-airborne)*pos(alphas - alphasMinFriction)*pos(bedLockUsMag - mag(Us))`
+    — identically zero when `airborneSediment` is off (airborne = 1
+    everywhere) or under water. `bedLockUsMag` is a dictionary value (default
+    1e-4 m/s; the validated config uses 0.1 m/s: the measured J-J dry-slope
+    creep is 3-30 mm/s, ~100× above the naive default, so the mask never
+    armed and the dry corner ratcheted to `alphasMax` in ~0.2 s → FPE; 0.1 m/s
+    stays ~2 orders below the wave/swash speed so the mask releases when the
+    surf genuinely moves the bed).
+  - **Layer F — `bedSupport`** (`solver/callGranularStress.H`):
+    depth-resolved hydrostatic bed support floor, re-armed at every closure
+    call on every packed cell (wet or dry):
+    `pff = max(pff, aRef (rhoS - rhoW) g hWet + aRef rhoS g hDry)` — the exact
+    static column target of the runup init (`0_org/alpha.solid`, mirrored
+    geometry, aRef 0.60, swl split 0.75, gravity read from `readGravity.H` /
+    `constant/g`). Exactly zero when the switch is off.
+- **Why the pair.** Every single-layer closure dies at ~0.18 s whatever the
+  dominant site: the dry 1:8 slope creeps in shear (a scalar pressure floor
+  cannot hold tangential load; J-J has no static-friction branch) and the deep
+  SUBMERGED shore column (`gamma = 1`, outside the dry mask) drains its ~7 %
+  init hydrostatic deficit into compaction → `alphasMax` → `pff` saturates its
+  clamped 1e-3 denominator (~1.4e10 Pa) → FPE. E removes the dry-slope shear
+  DOF, F tops up the submerged column near `alphasMax` — complementary, no
+  overlap.
+- **New tutorial `laminar/pistonBeachRunup`** committed (emerged 1:8 beach,
+  dry/saturated hydrostatic init, all closure flags on, `endTime 11.5 s`).
+- **Validation (OAR besteffort, staged binary 2026-12-14, journal runs in
+  `oar_revalidate/`)**: stress bench `diag_L34u` (0.6 s, write 0.02 s,
+  `pffDryMin 0` to isolate the pair) = clean exit, `max(alphas) = 0.6209`
+  constant (≪ 0.635), mass 1.2920 → 1.2900 (−0.16 %), max |Us| on the bed
+  0.2-0.7 m/s (no flush). Full pipeline `rv_pbb_runup_L34_full` (794287 then
+  794299 recadré): runup **on** holds through **11.5 s — 8 runup cycles** with
+  the bed intact at every criterion (max alphas 0.6209, mass −0.2 %, zero
+  gamma>1 on the beach, max pff 5.5e7 Pa ≪ saturation); runup **off** falls
+  back to the expected ill-posed 0.18 s crash (guarded); the submerged rvo
+  off/on pair (14 s) reproduces the doc §2.2 numbers unchanged (6 vs 13
+  air-pure cells, probe 4.0e-3 vs 5.0e-3) — bit-identity of the closure on
+  the submerged fixture.
+- **Known limit (documented, couche G)**: beyond ~12 s the runup hits the
+  single-interface VOF limiter in the wave-maker zone (`x < 3`) — FPE at
+  11.9514 s in the gamma MULES correction, max gamma 1.19; that gamma>1
+  population is chronic and pre-existing (the submerged rvo-off fixture, all
+  switches off, shows the same max gamma 1.197 and completes 14 s) — an
+  interface-model limit, not a failure of the granular closure.
+
 ## 2026 — Lot F: correctPhi + topology-changing AMI (mixing tank)
 
 - **ALE relative-flux bookkeeping.** Inside the PIMPLE loop, on a changing mesh

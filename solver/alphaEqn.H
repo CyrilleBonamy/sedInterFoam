@@ -25,6 +25,24 @@ License
 
     //#include "updateSurfaceTension.H"
 
+    // Layer E (L3): static-friction branch of the emerged dry bed (see
+    // createClosureFields.H).  Re-evaluate the lock mask at each alpha solve:
+    // on the packed DRY cells below the motion threshold the bed is the rigid
+    // granular body it is, so alphas is not advected on them (no down-slope
+    // creep of the dry slope, no phir interface-washing at the shoreline).
+    // Gated by the "bedLock" switch: off by default, the mask stays 0 and
+    // the equation below is untouched (reference/CI runs bit-for-bit
+    // unchanged); (1 - airborne) is exactly zero when airborneSediment is off
+    // (airborne = 1 everywhere), so the mask cannot arm in that configuration.
+    if (bedLock)
+    {
+        bedLockMask =
+            pos(alphas - alphasMinFriction)
+          * (1.0 - airborne)
+          * pos(bedLockUsMag - mag(Us));
+        bedLockMask.correctBoundaryConditions();
+    }
+
     surfaceScalarField phir("phir", phis - phif);
 
     for (int acorr=0; acorr<nAlphasCorr; acorr++)
@@ -40,6 +58,20 @@ License
 
         alphasEqn.relax();
         alphasEqn.solve();
+
+        if (bedLock)
+        {
+            // Layer E (L3): freeze alphas to its start-of-step value on the
+            // locked cells: d(alphas)/dt = 0 there, the pile keeps its shape
+            // (neither the down-slope creep nor the phir interface-washing
+            // at the shoreline acts on it) until the surf arrives and the
+            // mask releases (see createClosureFields.H).  With bedLock off
+            // the mask is 0 and this is the exact identity: reference/CI
+            // runs are untouched.
+            alphas =
+                (1.0 - bedLockMask)*alphas
+              + bedLockMask*alphas.oldTime();
+        }
 
         if (packingLimiter)
         {
