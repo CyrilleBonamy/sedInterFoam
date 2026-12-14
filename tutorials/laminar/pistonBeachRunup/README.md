@@ -121,6 +121,24 @@ cp -f system/controlDict_CI system/controlDict
 ./Allclean && ./Allrun
 ```
 
+Post-processing the plume
+-------------------------
+
+`plotPlume.py` renders the airborne sand plume at breaking from a finished
+(serial or `reconstructPar`-ized) case with fluidfoam + matplotlib:
+
+```bash
+python3 plotPlume.py                         # plume peak (time chosen automatically)
+python3 plotPlume.py . --time 11.5 --quiver  # forced instant + U.solid arrows
+python3 plotPlume.py . --times 4.5 8.5 11.5  # multi-instant strip
+```
+
+By default the instant is the peak of the airborne plume mass
+`sum(alpha.solid)` in the air (`gamma < 0.5`, `1e-4 <= alpha.solid <
+alphasMinFriction = 0.57`). The image overlays the packed bed, the water
+column, the plume on a log colour scale and the shoreline / free-surface
+contours; it is written to `<case>_plume_t<T>.png` unless `--out` is given.
+
 What to check
 -------------
 
