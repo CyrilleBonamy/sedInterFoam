@@ -2,6 +2,40 @@
 
 Revision history of the sedInterFoam solver and repository.
 
+## 2026 — Lot I: a sand beach that holds
+
+- **Missing term in the momentum equation of the sand.** With
+  `p = p_rgh + rhof*gh`, the pressure force of both phases contains
+  `-gh*grad(rhof)`. The term was only in the fluid (`phiDragf`); it is now also
+  in `phiDrags` (`pU/pEqn.H`). It is zero away from the water/air interface.
+  Without it, the sand was lifted at the water table, `p_rgh` under an emerged
+  beach was 2000 to 6000 Pa instead of 7350 Pa, and a wave threw sand into the
+  air.
+- **`nuMax 1e2` in the three beach tutorials** (1 m2/s before). `nuMax` bounds
+  the Coulomb friction, written as a viscosity. With 1 m2/s the bed flowed down
+  a 1:8 slope at about 1 cm/s; this had been attributed to a lack of static
+  friction in the Johnson-Jackson closure. The default is unchanged (1 m2/s).
+- **Results.**
+
+  | change of the bed | before | after |
+  |---|---|---|
+  | `pistonBeach`, 20 s | -6.1/+6.4 cm | -1.6/+0.2 cm |
+  | `pistonBeachBreaking`, 14 s | -8.3/+9.4 cm | -1.9/+1.3 cm |
+  | `pistonBeachRunup`, emerged part, 5 s, piston at rest | -8.0 cm | -1.8/+0.5 cm |
+
+  `pistonBeachRunup` now also runs with `maxCo 0.5` (failed at 7.4 s) and on a
+  mesh refined by 2 (failed at 0.75 s); its volume of water rises by 0.4 %
+  instead of 1.3 % (cause still not found).
+- **`pistonBeachBreaking` no longer throws sand into the air**, with the
+  airborne-sediment closure on or off: the plume came from the missing term. The
+  comparisons of the closure on and off published for this case are void. See
+  §2.2 of `docs/solidphase_in_air.md`.
+- **Validation.** The eight CI cases run. Except in `pistonBeach`, whose
+  `nuMax` has changed, `alpha.solid` changes by less than 2e-7, `U.fluid` by
+  less than 3e-6 m/s and `p_rgh` by less than 2e-5 Pa; `U.solid` changes in
+  cells without sand at the interface. The results are therefore no longer
+  bit-for-bit those of Lot H.
+
 ## 2026 — Lot H: absolute fluxes on a moving mesh, `fvOptions` on `U.fluid`
 
 - **Volume conservation on a moving mesh.** `phi`, `phis` and `phif` are stored
@@ -43,7 +77,7 @@ Revision history of the sedInterFoam solver and repository.
   the fix and `maxCo 0.5` it fails at 7.4 s in the emerged bed; with 0.2, 0.25
   or 0.3 it runs to 14 s. The failure at 11.95 s at the wave maker (Lot G,
   "known limit") is gone.
-- **Known limits.** The volume of water still rises by 1.3 % in 10 s in
+- **Known limits** (much reduced by Lot I). The volume of water still rises by 1.3 % in 10 s in
   `pistonBeachRunup` (cause not found), which also fails at 0.75 s when its mesh
   is refined by 2. A restarted run differs slightly from a
   continuous one; this is older than the present change.

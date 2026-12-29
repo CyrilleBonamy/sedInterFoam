@@ -13,6 +13,10 @@
   défaut, repo/CI bit-à-bit inchangés) sur la branche `feat/airborne-sediment`,
   avec le tutorial négatif `tutorials/laminar/pistonBeachBreaking`. Mesures de la
   paire flag off/on au §2 : le flag **module et renforce** le panache aéroporté.
+- **Mise à jour (Lot I du `CHANGELOG.md`)** : ce panache était produit par un
+  terme manquant dans l'équation du solide à l'interface eau/air. Une fois le
+  terme ajouté, `pistonBeachBreaking` n'envoie plus de sable dans l'air (§2.2) :
+  les couches A, B et C ne sont donc plus mises à l'épreuve par ce cas.
 
 ---
 
@@ -176,6 +180,24 @@ mesurable** là où l'air ne « porte » rien.
 > toutes les 0.5 s, l'échantillon est trop pauvre pour conclure sur l'effet du
 > flag : il faudrait une vague plus haute ou un maillage plus fin.
 
+> **Le panache lui-même était un artefact du solveur.** Dans l'équation du
+> solide, il manquait le terme `-ghf·∇ρf` à l'interface eau/air
+> (`solver/pU/pEqn.H`, présent dans celle du fluide) : le saut de `p_rgh` n'y
+> était pas compensé et poussait les grains en suspension hors de l'eau. Même
+> critère, 28 écritures sur 14 s :
+>
+> | Solveur, `nuMax`, flag | max de cellules | cumul |
+> |---|---|---|
+> | sans le terme, 1 m²/s, on | 3 | 14 |
+> | sans le terme, 100 m²/s, on | 9 | 55 |
+> | avec le terme, 1 m²/s, on | **0** | **0** |
+> | avec le terme, 100 m²/s, on (tutoriel) | **0** | **0** |
+> | avec le terme, 100 m²/s, off | **0** | **0** |
+>
+> Les conclusions tirées ci-dessus de la paire off/on ne tiennent donc plus.
+> Sur la plage émergée (`pistonBeachRunup`), le sable en vol tombe de 45
+> cellules au plus à 2 (5 avec un maillage deux fois plus fin).
+
 > La dispersion temporelle est réelle : les cellules aéroportées apparaissent
 > par salves (0, puis 2-13 par intervalle d'écriture selon le front qui
 > franchit la crête), pas en un panache continu — c'est un franchissement
@@ -301,6 +323,28 @@ pente (`solver/pU/UEqns.H`) — une valeur uniforme ne peut pas arrêter
 l'avalanche ni la compaction (crash v3 à t ≈ 0.165 s, `pff` = 1.37e10 Pa). Le
 cas run-up se valide avec `pffDryMin 0` et le clamp d'init.
 
+> **À lire avant les couches D, E et F : les deux causes de l'effondrement.**
+> Le diagnostic donné plus bas (« J-J n'a pas de branche de friction statique »)
+> est incomplet. Le frottement de Coulomb est dans la rhéologie granulaire
+> (`muss = 0.32`, pour une pente de 0.125) ; il était neutralisé par deux
+> défauts, trouvés après ces couches :
+>
+> 1. **`nuMax = 1 m²/s`** (`constant/transportProperties`) plafonnait la
+>    viscosité frictionnelle 100 à 1000 fois sous sa valeur au repos,
+>    `muss·pff/(ρs·Dsmall)`. Le lit était un fluide de 2650 Pa·s, qui coule sur
+>    la pente 1:8 à la vitesse du *creep* mesuré ci-dessous (3-30 mm/s). Les
+>    tutoriels à plage utilisent maintenant `nuMax 1e2`.
+> 2. **Le terme `-ghf·∇ρf` manquait dans l'équation du solide**
+>    (`solver/pU/pEqn.H`). Au repos, `p_rgh` tombait à 2000-6000 Pa sous la
+>    plage au lieu de 7357 Pa, ce qui soulevait le sable à la ligne d'eau et
+>    aspirait l'eau vers la plage.
+>
+> Plage émergée au repos (piston arrêté, 5 s), avec les couches D + E + F :
+> variation du lit de -8.0 cm avant, -1.3/+0.7 cm avec les deux corrections
+> (`nuMax 1e4`), -1.8/+0.5 cm avec `nuMax 1e2`. Sans ces couches, la plage
+> tient aussi au repos avec `nuMax 1e2` (-1.9/+1.6 cm), mais pas sous la houle :
+> le sable sec proche du mur de droite se compacte jusqu'à `αmax`.
+
 ### Couche E — gel cinématique du lit sec émergé (bedLock, ex-« perspective D »)
 
 Cellules avec `γ < γAir` (émergées) **et** `α > alphasMinFriction` (denses) :
@@ -366,8 +410,7 @@ d'interface mono-front dans le déferlement, **pas de la fermeture granulaire**
 > L'équation de `γ` utilisait la divergence du flux relatif au maillage, qui
 > crée de l'eau dans les cellules comprimées par le batteur. Avec les flux
 > absolus (`CHANGELOG.md`), `max(γ)` reste à 1.000 et la FPE au générateur
-> disparaît. `pistonBeachRunup` demande en revanche `maxCo 0.25` : avec 0.5, il
-> s'arrête à 7.4 s dans le lit émergé (voir son README).
+> disparaît.
 
 ---
 
@@ -379,7 +422,8 @@ d'interface mono-front dans le déferlement, **pas de la fermeture granulaire**
 - Mesure §2.2 (avant le correctif des flux absolus, voir la note de ce
   paragraphe) : `on` **augmente** le panache aéroporté (13 vs 6 cellules, sonde
   5e-3 vs 4e-3). L'effet est surtout dans l'air ; dans l'eau les deux runs sont
-  quasi identiques.
+  quasi identiques. Ce panache était un artefact (même note) : l'effet du flag
+  reste à mesurer sur un cas qui projette réellement du sable.
 - Les flags restent **off par défaut** : CI et runs existants bit-à-bit inchangés.
 
 ## 5. État d'avancement

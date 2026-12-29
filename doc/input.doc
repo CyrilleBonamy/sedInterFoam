@@ -115,7 +115,12 @@ The optional initial fields <code>pff</code>, <code>Theta</code>,
 <tr><td><code>nu</code></td><td>mixture viscosity, unused (each phase has its own)</td>
     <td>1e-6</td><td>m2/s</td></tr>
 <tr><td><code>nuMax</code></td><td>maximum frictional viscosity \f$\nu^s\f$
-    (implicit part), required for stability</td><td>1</td><td>m2/s</td></tr>
+    (implicit part), required for stability.  A bed on a slope only holds if
+    <code>nuMax</code> is above the viscosity of the bed at rest,
+    \f$\mu_s p_{ff}/(\rho_s D_{small})\f$ (100 to 1000 m2/s for a few tens of
+    centimetres of sand and <code>Dsmall</code> = 1e-4 1/s).  With 1 m2/s the
+    bed is a very viscous fluid: a 1:8 slope flows at about 1 cm/s</td>
+    <td>1</td><td>m2/s</td></tr>
 <tr><td><code>nuMaxExp</code></td><td>same limiter for the explicit terms</td>
     <td>1</td><td>m2/s</td></tr>
 <tr><td><code>Dsmall</code></td><td>regularisation of \f$\|\mathbf{S}^s\|=0\f$

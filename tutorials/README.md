@@ -13,7 +13,7 @@ solver crash is reported by a non-zero exit code — this is what the CI uses.
 | `laminar/mixerAMI2D` | 2D mixing tank, rotating mesh + sliding AMI (topology change) | — | **yes** | `system/controlDict_CI` |
 | `laminar/pistonBeach` | 2D piston wave maker over an erodible, submerged beach (morphing mesh) | — | **yes** | `system/controlDict_CI` |
 | `laminar/pistonPorousBeach` | 2D piston wave maker and porous beach (`fvOptions` source on `U.fluid`), no sediment | — | **yes** | `system/controlDict_CI` |
-| `laminar/pistonBeachBreaking` | breaker (`H/h > 1` at the beach crest, crest at 0.68 m) projecting sand into the air — negative tutorial for the **airborne-sediment closure** (off by default, `on` here) | — | no | `system/controlDict_CI` |
+| `laminar/pistonBeachBreaking` | breaker (`H/h > 1` at the beach crest, crest at 0.68 m) over a submerged sand beach — test bench of the **airborne-sediment closure** (off by default, `on` here) | — | no | `system/controlDict_CI` |
 | `laminar/pistonBeachRunup` | breaker and run-up on an emerged sand beach (airborne-sediment and dry-bed closures `on`) | — | no | `system/controlDict_CI` |
 | `laminar/1DBedLoad` | 1D bed load, laminar | — | **yes** | `system/controlDict_CI` |
 | `laminar/1DSedim` | 1D sedimentation column | — | **yes** | `system/controlDict_CI` |
@@ -35,20 +35,21 @@ free surface and an erodible bed.  The piston is the whole inlet wall
 being the piston transfer function) is imposed with
 `oscillatingDisplacement` and the mesh morphs with `displacementLaplacian`.
 
-`laminar/pistonBeachBreaking` is the **negative tutorial** for the
+`laminar/pistonBeachBreaking` is the **test bench** of the
 airborne-sediment closure (`docs/solidphase_in_air.md`), built on the
 `pistonBeach` wave maker but with a **10 m flume** whose beach sits right in
 front of the paddle: the piston stroke is doubled (`H = 0.20 m` nominal) and
 the 1:8 sand beach rises from the toe at `x = 3 m` to a crest at `y = 0.68 m`
 under the 0.75 m still water level, so the fresh cnoidal front (`H ~ 0.2-0.3 m`)
 shoals over only 0.07 m of water at the crest (`H/h > 1`, measured `H ~ 0.10 m`),
-breaks/overtops there and projects sand into the air.  In a long flume the same
+breaks/overtops there.  No sand reaches the air since the correction of the
+sand momentum at the water/air interface (Lot I of `docs/CHANGELOG.md`).  In a long flume the same
 wave would lose most of its height over the approach and arrive too small to
 break (`H/h ~ 0.35` < 0.5), so the beach is placed in the first metres, where
 the wave is still fresh.  The case switches on `airborneSediment` in
 `constant/twophaseRASProperties` (layers A + B + C, off by default in the rest
-of the repository) and is kept **out of the CI** on purpose: it is the
-experimental test bench of the closure (off/on pair, §2.2 of the doc).
+of the repository) and is kept **out of the CI** on purpose (off/on pair, §2.2
+of the doc).
 
 The flume is 20 m long and 1.2 m high:
 
@@ -96,11 +97,15 @@ Five choices keep the case within what SedFoam can model:
   settling velocity of the sand and drives `pff` to its singular value at
   `alphasMax`.
 - The beach is **submerged** and the wave does not break on it: it arrives
-  at the crest with a peak-to-peak range of 14 cm in 0.30 m of water, i.e.
-  `H/h = 0.42`, just below the breaking limit of about 0.5.  A breaking wave throws a sand plume into
+  at the crest with a peak-to-peak range of 14 cm in 0.29 m of water, i.e.
+  `H/h = 0.49`, at the breaking limit of about 0.5.  A breaking wave throws a sand plume into
   the air, and SedFoam does not model the air/sediment interaction: sand in
   air falls at the air terminal velocity, compacts and makes the same `pff`
-  blow-up.  For the same reason an emerged (dry) beach cannot be used.
+  blow-up.  An emerged (dry) beach needs the closures of
+  `laminar/pistonBeachRunup`.
+- **`nuMax 1e2`** in `constant/transportProperties`: the Coulomb friction is a
+  viscosity bounded by `nuMax`.  With 1 m2/s the 1:8 slope flows and the bed
+  changes by 6 cm in 20 s, even with the piston at rest.
 
 The flat parts of the bed (the toe and the crest) are placed on mesh **faces**
 (multiples of `dy = 2 cm`), never on a cell centre: a surface falling on a
@@ -124,24 +129,23 @@ range of the free surface over the period, and the incident and reflected
 waves are separated by a least-squares fit of `I exp(ikx) + R exp(-ikx)` on
 the rigid floor:
 
-- wavelength `L = 2.97 m` against `2.98 m` for the linear dispersion relation
+- wavelength `L = 2.98 m` against `2.98 m` for the linear dispersion relation
   of `T = 1.5 s` in `h = 0.59 m`, and a wave train that travels at 1.4 m/s, the
   group velocity;
 - incident wave height `H = 8.5 cm` for a 4.18 cm stroke, against 10 cm in the
   linear wave-maker theory, and a reflected wave of 0.6 cm (reflection
   coefficient 0.07).  The difference comes from the first-order time scheme:
   `H = 7.3 cm` with `dt = 5 ms`, and 9.7 cm extrapolated to `dt = 0`;
-- local range 9.9 cm at `x = 5 m` and `x = 12 m`, and 12.3 cm over the beach
-  crest, where the depth has halved and the wave shoals.
+- local range 9.9 cm at `x = 5 m`, 10.0 cm at `x = 12 m`, and 14.3 cm over the
+  beach crest, where the depth has halved and the wave shoals.
 
-After 20 s the bed is 6.1 cm lower at the crest edge (`x = 17.4 m`) and 6.4 cm
-higher at the foot of the slope (`x = 15.3 m`).  **This is not an erosion by
-the wave**: the same change is obtained with the piston at rest (6.0 and
-6.4 cm).  The 1:8 slope slumps under its own weight, because the
-Johnson-Jackson closure has no static friction to hold it; the effect of the
-wave on the bed is below the resolution of the mesh.  The volume of water is
-constant to 1e-5 and the sand mass to `1e-6` (`sum(alpha.solid*V) = 0.596449`),
-and the contact pressure stays at its hydrostatic value (`max(pff) = 4.5 kPa`).
+After 20 s the bed has changed by less than one cell (-1.6/+0.2 cm, for
+`dy = 2 cm`): the beach holds.  With the piston at rest the change is
+-1.4/+0.6 cm.  The beds with and without the wave differ by one cell at most
+(1.7 cm; 0.58 cm RMS), so **the effect of the wave on the bed is below the
+resolution of the mesh**.  The volume of water is constant to 1e-5 and the sand
+mass to `1e-6` (`sum(alpha.solid*V) = 0.596448`), and the contact pressure stays
+at its hydrostatic value (`max(pff) = 4.6 kPa`).
 
 ## Running a case
 

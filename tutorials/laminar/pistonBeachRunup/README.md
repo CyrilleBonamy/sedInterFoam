@@ -77,9 +77,10 @@ bedSupport          true;
   and with the flag off the term is exactly zero (bit-for-bit).
 - **Layer E — cinematic freeze of the dry bed at rest** (`bedLock`,
   `solver/alphaEqn.H` + `solver/pU/pEqn.H`): a scalar pressure floor (Layer F)
-  holds the *normal* load of the dry slope but cannot hold it in *shear* (the
-  Johnson-Jackson closure has no static-friction branch): the 1:8 slope creeps
-  at 3-30 mm/s from `t = 0` and flushes in ~ 0.18 s. `bedLock` freezes
+  holds the *normal* load of the dry slope but not its *shear*.  When this
+  layer was written, the 1:8 slope crept at 3-30 mm/s from `t = 0` and flushed
+  in ~ 0.18 s, because `nuMax` capped the friction (see "Why the beach holds"
+  below). `bedLock` freezes
   (`Us = 0`, `d(alphas)/dt = 0`) the emerged dry dense cells — `(1-airborne)
   pos(alphas - alphasMinFriction)` — while `mag(Us) < bedLockUsMag`, and
   releases the moment the wave/swash genuinely moves them. `bedLockUsMag 0.1`
@@ -99,6 +100,32 @@ bedSupport          true;
 Everything is **off by default** in the rest of the repository: the CI and the
 reference cases behave bit-for-bit as before. Only this case sets the flag on.
 
+Why the beach holds
+-------------------
+
+A 1:8 slope (0.125) is well below the friction coefficient of the sand
+(`muss = 0.32`): it must stay at rest.  Two things are needed for that:
+
+- **`nuMax 1e2`** in `constant/transportProperties`.  The Coulomb friction is a
+  viscosity, `muss pff/(rhos |D|)`, and `nuMax` is its upper bound.  With the
+  former value, 1 m2/s, the bed was a very viscous fluid that flowed down the
+  slope at about 1 cm/s;
+- **the gradient of the fluid density in the momentum equation of the sand**
+  (`solver/pU/pEqn.H`).  It was missing: at the water table the sand was lifted,
+  and `p_rgh` under the emerged beach was 2000 to 6000 Pa instead of 7350 Pa.
+
+| emerged beach (`x > 7.7 m`) | former solver, `nuMax 1e0` | this version, `nuMax 1e2` |
+|---|---|---|
+| change of the bed, 5 s with the piston at rest | -8.0 cm | -1.8/+0.5 cm |
+| velocity of the packed bed (median), same run | 8 mm/s | 0.4 mm/s |
+
+With the wave, the bed changes by -2.4/+3.2 cm in 14 s, for a cell of 2 cm.
+
+The layers D (`pffDryMin`), E and F are still needed.  Without them the beach
+also holds at rest, but with the wave the dry sand near the right wall packs up
+to `alphasMax` and the solution is lost after 1.5 s.  Layer D alone does not
+prevent it.
+
 Run it
 ------
 
@@ -108,28 +135,22 @@ Run it
 ```
 
 `endTime 11.5 s` covers 8 full runup cycles; the run is also stable up to 14 s.
+The time step and the mesh are no longer critical:
 
-**Keep `maxCo 0.25`.**  The emerged bed is sensitive to the time step:
+| run | duration | water | sand |
+|---|---|---|---|
+| `maxCo 0.25` (tutorial) | 14 s | +0.43 % | +0.11 % |
+| `maxCo 0.5` | 14 s | +0.36 % | +0.09 % |
+| mesh refined by 2 in both directions (46 080 cells) | 10 s | +0.32 % | +0.48 % |
 
-| time step control | outcome |
-|---|---|
-| `maxCo 0.2`, `0.25`, `0.3` | stable to 14 s, `max(gamma) = 1.000`, sand mass within 0.8 % |
-| `maxCo 0.5` (former setting) | floating point exception at 7.4 s, in the emerged bed (`x = 8.3 m`) |
-| `maxCo 0.5`, `maxDeltaT 0.004` | same failure at 5.0 s |
-| `maxCo 0.5`, `maxDeltaT 0.003` or `0.002` | reaches 14 s, but the solution is lost at 5-7 s: about 90 % of the water and 95 % of the sand leave the domain |
+Before the two corrections above, the case failed at 7.4 s with `maxCo 0.5` and
+at 0.75 s on the refined mesh.  Some runs reached `endTime` after losing 90 % of
+the water: check the volumes of water and sand (`postProcessing/volumes`), and
+not only the end of the run.
 
-The last line shows why the volumes of water and sand must be checked
-(`postProcessing/volumes`), and not only the end of the run.
-Before the absolute-flux fix (see `docs/CHANGELOG.md`) the case ran to 11.95 s
-with `maxCo 0.5`, with `max(gamma) = 1.2` at the paddle; it was already
-marginal, since it failed at 4.8 s with `maxDeltaT 0.003`.
-
-Known limits:
-
-- the volume of water still rises by 1.3 % in 10 s.  The other piston tutorials
-  do not show this drift; its cause has not been found;
-- with the mesh refined by 2 in both directions (46 080 cells), the case fails
-  at 0.75 s with a floating point exception.
+Known limit: the volume of water still rises by 0.4 % in 14 s.  Most of it comes
+in the first 5 s, and the rise is the same with the piston at rest (0.3 %).  The
+other piston tutorials do not show this drift; its cause has not been found.
 
 Short smoke test (like the CI one of `pistonBeach`):
 

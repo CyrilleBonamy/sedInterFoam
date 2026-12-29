@@ -58,7 +58,7 @@ build order. See `docs/CHANGELOG.md` for the revision history.
 | `laminar/mixerAMI2D` | 2D stirred tank, rotating AMI | — | **yes** |
 | `laminar/pistonBeach` | piston wave maker over an erodible beach | — | **yes** |
 | `laminar/pistonPorousBeach` | piston wave maker and porous beach (`fvOptions`), no sediment | — | **yes** |
-| `laminar/pistonBeachBreaking` | wave breaking over a submerged sand beach (airborne sediment) | — | no |
+| `laminar/pistonBeachBreaking` | wave breaking over a submerged sand beach | — | no |
 | `laminar/pistonBeachRunup` | wave breaking and run-up on an emerged sand beach | — | no |
 | `RAS/Sumer2011` | 2D sheet flow, RANS, waves | swak4Foam, waves2Foam | no |
 | `LES/Sumer2011` | 3D sheet flow, LES, waves | swak4Foam, waves2Foam | no |

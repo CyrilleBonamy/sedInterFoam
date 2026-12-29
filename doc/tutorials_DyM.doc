@@ -26,8 +26,8 @@ dynamic mesh:
     beach (<code>fvOptions</code>), no sediment</td><td>9 000</td>
     <td>yes</td></tr>
 <tr><td><code>pistonBeachBreaking</code></td><td>breaker
-    (<code>H/h > 1</code> over the beach crest at 0.68 m) projecting sand into
-    the air — negative tutorial for the airborne-sediment closure (flag
+    (<code>H/h > 1</code> over the beach crest at 0.68 m) over a submerged
+    sand beach — test bench of the airborne-sediment closure (flag
     <code>on</code>)</td><td>11 520</td><td>no</td></tr>
 <tr><td><code>pistonBeachRunup</code></td><td>breaker and run-up on an emerged
     beach, see its README</td><td>11 520</td><td>no</td></tr>
@@ -271,10 +271,15 @@ the case must be decomposed with <code>decomposePar -constant</code>
 <li>The flat parts of the bed (the toe and the crest) are placed on mesh
     <b>faces</b>, never on a cell centre.
 <li>The beach is <b>submerged</b> and the wave does not break on it
-    (\f$H/h=0.42\f$ at the crest, just below the breaking limit of about
-    0.5).  A
+    (\f$H/h=0.49\f$ at the crest, at the breaking limit of about 0.5).  A
     breaking wave throws a sand plume into the air, and the air/sediment
     interaction is not modelled.
+<li><code>nuMax</code> is 100 m<sup>2</sup>/s
+    (<code>constant/transportProperties</code>).  The Coulomb friction is a
+    viscosity, \f$\mu_s p_{ff}/(\rho_s|D|)\f$, bounded by <code>nuMax</code>:
+    with 1 m<sup>2</sup>/s the bed is a very viscous fluid, and the 1:8 slope
+    flows although its gradient (0.125) is well below the friction coefficient
+    (0.32).
 </ul>
 
 \subsection pistonBeachResults Validation
@@ -293,29 +298,29 @@ leak.
 
 <table>
 <tr><th>Quantity</th><th>Measured</th><th>Reference</th></tr>
-<tr><td>wavelength</td><td>2.97 m</td>
+<tr><td>wavelength</td><td>2.98 m</td>
     <td>2.98 m (linear dispersion, \f$T=1.5\f$ s, \f$h=0.59\f$ m)</td></tr>
 <tr><td>incident wave height</td><td>8.5 cm</td>
     <td>10 cm (linear wave-maker estimate)</td></tr>
 <tr><td>reflected wave height</td><td>0.6 cm</td><td>&mdash;</td></tr>
 <tr><td>reflection coefficient</td><td>0.07</td><td>&mdash;</td></tr>
 <tr><td>wave height at \f$x=5\f$ m</td><td>9.9 cm</td><td>&mdash;</td></tr>
-<tr><td>wave height at \f$x=12\f$ m</td><td>9.9 cm</td><td>&mdash;</td></tr>
-<tr><td>free-surface range on the crest</td><td>12.3 cm</td>
+<tr><td>wave height at \f$x=12\f$ m</td><td>10.0 cm</td><td>&mdash;</td></tr>
+<tr><td>free-surface range on the crest</td><td>14.3 cm</td>
     <td>&mdash; (shoaling on the 1:8 slope)</td></tr>
-<tr><td>bed: lowering / rise</td><td>6.1 cm / 6.4 cm</td>
-    <td>6.0 cm / 6.4 cm with the piston at rest</td></tr>
-<tr><td>volume of water</td><td>+0.0006 % in 20 s</td><td>constant</td></tr>
-<tr><td>sand mass</td><td><code>sum(alpha.solid*V) = 0.596449</code></td>
+<tr><td>bed: lowering / rise</td><td>1.6 cm / 0.2 cm</td>
+    <td>1.4 cm / 0.6 cm with the piston at rest; one cell is 2 cm</td></tr>
+<tr><td>volume of water</td><td>+0.0003 % in 20 s</td><td>constant</td></tr>
+<tr><td>sand mass</td><td><code>sum(alpha.solid*V) = 0.596448</code></td>
     <td>constant to \f$10^{-6}\f$</td></tr>
-<tr><td>max contact pressure</td><td>4.5 kPa</td>
+<tr><td>max contact pressure</td><td>4.6 kPa</td>
     <td>\f$a_{ref}(\rho_s-\rho_w)gh_s=4.5\f$ kPa, with
     \f$a_{ref}=0.60\f$ and \f$h_s=0.46\f$ m of sand</td></tr>
 </table>
 
 @image html "pistonBeachWave.png" "Figure 3: piston displacement, imposed by oscillatingDisplacement and read back from pointDisplacement (top), and free-surface elevation at three stations (bottom).  This figure needs a finer output than the 0.5 s of the tutorial, which gives three samples per period and folds the harmonics of the wave onto the fundamental: the case was run again with writeInterval 0.1 s.  The piston follows a sin(wt) exactly; the wave exceeds 2 cm at x = 5 m at t = 3.9 s and at x = 12 m at t = 9.0 s, i.e. 1.4 m/s, the group velocity of the linear theory (1.41 m/s)." width=700px
 
-@image html "pistonBeachProfile.png" "Figure 4: bed and free surface at t = 20 s against the initial bed, on the beach.  The bed is 6.1 cm lower at x = 17.4 m, where the slope meets the flat crest, and 6.4 cm higher at the foot of the slope (x = 15.3 m).  The same change is obtained with the piston at rest: it is the slumping of the slope, not the effect of the wave.  The staircase is the discretisation of figure 2." width=700px
+@image html "pistonBeachProfile.png" "Figure 4: bed and free surface at t = 20 s against the initial bed, on the beach.  The beach holds: the bed is within one cell (2 cm) of its initial position.  The staircase is the discretisation of figure 2." width=700px
 
 The wavelength and the speed of the wave train are those of the linear theory,
 and the reflection on the beach is small.  The wave height depends on the time
@@ -332,12 +337,10 @@ A linear extrapolation to \f$\Delta t=0\f$ gives 9.7 cm, for 10 cm in the
 theory.  Replacing <code>linearUpwind</code> by <code>limitedLinearV</code> for
 <code>div(rhoPhi,U.fluid)</code> changes the incident wave by 0.1 cm at most.
 
-<b>The change of the bed is not a wave-driven erosion.</b>  With the piston at
-rest (<code>amplitude (0 0 0)</code>), the bed goes down by 6.0 cm and up by
-6.4 cm at the same places.  The beds with and without the wave differ by one
-cell at most (2 cm; 0.35 cm RMS), which is the resolution of the bed.  The 1:8
-slope slumps under its own weight: the Johnson&ndash;Jackson closure has no
-static friction to hold it.  This case therefore tests the wave maker, the
+<b>The effect of the wave on the bed is below the resolution of the mesh.</b>
+The beds with the wave and with the piston at rest
+(<code>amplitude (0 0 0)</code>) differ by one cell at most (1.7 cm; 0.58 cm
+RMS).  This case therefore tests the wave maker, the
 moving mesh and the conservation of the sand, and must not be used to quantify
 the transport by the wave.  The sand mass is constant over the whole run, to
 \f$10^{-6}\f$ of its 0.596 m<sup>3</sup>: the mesh motion carries the sand

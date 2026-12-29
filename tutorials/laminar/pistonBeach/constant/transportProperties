@@ -47,7 +47,10 @@ removeAir false;
 
 nu              nu    [0 2 -1 0 0 0 0] 1e-6;  // mixture (unused: each phase has its own nu)
 
-nuMax           nuMax [0 2 -1 0 0 0 0] 1e0;      // viscosity limiter for the Frictional model (required for stability)
+// Limiter of the frictional viscosity muss*pff/(rhos*mag(D)). It must stay above
+// its value at rest, muss*pff/(rhos*Dsmall) ~ 100 to 1000 m2/s here: with 1 m2/s
+// the bed is a fluid of 2650 Pa.s and the 1:8 slope flows at 1 cm/s at rest.
+nuMax           nuMax [0 2 -1 0 0 0 0] 1e2;
 
 alphasSmall      alphasSmall [ 0 0 0 0 0 0 0 ] 1e-5;  // minimum volume fraction (phase a) for division by alpha 
 

@@ -1,5 +1,12 @@
-Tutorial (negative): plunging breaker projecting sand into the air
-==================================================================
+Tutorial: breaker over a submerged beach (airborne-sediment closure)
+====================================================================
+
+> **No sand reaches the air any more in this case.**  The case was built to
+> throw a sand plume into the air.  That plume came from a missing term in the
+> momentum equation of the sand at the water/air interface
+> (`solver/pU/pEqn.H`, Lot I of `docs/CHANGELOG.md`).  With the term, no cell of
+> pure air carries sand during the 14 s, with the closure on or off.  The case
+> is still a breaker over a sand bed, but it no longer exercises the closure.
 
 A 10 m wave flume with the 1:8 sand beach sitting **right in front of the
 paddle**: toe at `x = 3 m` (`y = 0.16 m`), crest at `y = 0.68 m` under the
@@ -9,8 +16,7 @@ piston stroke is doubled with respect to the reference `pistonBeach` case
 cnoidal front arrives fresh.  On the 1:8 slope the local water depth drops to
 0.07 m at the crest, so `H/h > 1` there (measured `H ~ 0.10 m` over
 `h = 0.07 m`, far above the breaking limit ~ 0.5): the wave breaks and
-overtops the submerged crest, projecting a water-sand mixture up the slope and
-into the air.  The sand is a fine 0.25 mm sediment, easily entrained.
+overtops the submerged crest.  The sand is a fine 0.25 mm sediment, easily entrained.
 
 Why the beach is not at the far end of the flume: measured in a 20 m flume
 (the `pistonBeach` layout), the same wave loses more than half its height over
@@ -81,20 +87,14 @@ What to check
   splash-down);
 - the sediment mass is conserved (integral of `alpha.solid` over the domain,
   up to the mesh motion truncation);
-- **the airborne plume**: cells with `gamma <= gammaAir` (pure air, the
-  solver's airborne criterion) that carry sand, just above the crest
-  (`x ~ 5.5-6.5 m`, `y ~ 0.75-0.9 m`), visible in `Us`, `alpha.solid` and
-  `gamma`.  Switching the closure off (remove the three entries from
-  `constant/twophaseRASProperties`) keeps the run stable too (`alpha.solid`
-  and `max(pff)` tracks barely change).  The plume is small: at most 3 cells
-  of pure air carry sand at the same time, with or without the closure, and
-  `alpha.solid` there reaches 3.0e-3 with `on` against 1.5e-3 with `off`.
-  Section 2.2 of `docs/solidphase_in_air.md` details the measurement, and
-  explains why the plume was larger (13 and 6 cells) before the absolute-flux
-  fix;
-- **the volume of water**: constant to 0.05 % over the 14 s.
+- **no sand in the air**: no cell with `gamma <= gammaAir` (pure air, the
+  solver's airborne criterion) and `alpha.solid > 1e-4`.  Section 2.2 of
+  `docs/solidphase_in_air.md` gives the history of this measurement;
+- **the beach holds**: the bed changes by -1.9/+1.3 cm in 14 s, i.e. one cell
+  (-8.3/+9.4 cm with the former `nuMax 1e0`);
+- **the volume of water**: constant to 0.02 % over the 14 s.
 
 Status: **manual, deliberately not in the CI** (`build.yml` only lists
 `laminar/pistonBeach`).  This case is the experimental test bench for the
-airborne-sediment closure, and its whole point is the sand-in-air plume that
-a `pistonBeach`-size case never produces.
+airborne-sediment closure; a higher wave or a finer mesh is needed to throw
+sand into the air.

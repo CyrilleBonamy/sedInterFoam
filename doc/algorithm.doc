@@ -213,9 +213,12 @@ for the two phases:
 <li>\f$H_s/A_s\f$ and \f$H_f/A_f\f$ are computed and corrected with
     <code>ddtCorr</code>; the explicit fluxes \f$\phi^{drag}_s\f$,
     \f$\phi^{drag}_f\f$ collect the contact-pressure gradient, the gravity term
-    (through \f$\rho_s-\rho_f\f$) and the driving pressure gradient; the fluid
-    side also carries the surface tension \f$\sigma\kappa\nabla\gamma\f$ and the
-    \f$\nabla\rho_f\f$ term; these fluxes are set to zero on the boundaries
+    (through \f$\rho_s-\rho_f\f$) and the driving pressure gradient; with
+    \f$p=p_{rgh}+\rho_f\,gh\f$, the pressure force of <b>both</b> phases also
+    contains \f$-gh\nabla\rho_f\f$, which balances the jump of
+    \f$p_{rgh}\f$ at the water/air interface, in the bed as in the water; the
+    fluid side also carries the surface tension
+    \f$\sigma\kappa\nabla\gamma\f$; these fluxes are set to zero on the boundaries
     where \f$p_{rgh}\f$ is not fixed (zeroGradient, symmetry, outletInlet,
     fixedFluxPressure);
 <li>the drag is added semi-implicitly at the faces

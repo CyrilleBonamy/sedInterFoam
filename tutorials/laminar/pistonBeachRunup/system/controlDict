@@ -22,8 +22,8 @@ startTime       0;
 
 stopAt          endTime;
 
-// 11.5 s = 8 full runup cycles.  With maxCo 0.25 below, the run is also stable
-// up to 14 s, the longest time tested.
+// 11.5 s = 8 full runup cycles.  The run is also stable up to 14 s, the longest
+// time tested.
 endTime         11.5;
 
 deltaT          0.001;
@@ -51,8 +51,7 @@ runTimeModifiable on;
 
 adjustTimeStep  on;
 
-// 0.25 and not 0.5: with 0.5 the run stops on a floating point exception at
-// 7.4 s, in the emerged bed.  Tested up to 14 s with 0.2, 0.25 and 0.3.
+// Tested up to 14 s with 0.25 and 0.5.
 maxCo           0.25;
 
 maxAlphaCo      0.5;
