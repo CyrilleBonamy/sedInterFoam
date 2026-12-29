@@ -138,6 +138,12 @@ if (gammaConservative)
     mesh.setFluxRequired(alphas.name());
 }
 
+// Sand transported by its own flux, phis*alphas (alphaEqn.H), off by default
+Switch directSolidFlux
+(
+    twophaseRASProperties.getOrDefault<Switch>("directSolidFlux", false)
+);
+
 // Flux of sand of the last solution of alphaEqn.H (gammaConservative)
 surfaceScalarField phiAlphas
 (

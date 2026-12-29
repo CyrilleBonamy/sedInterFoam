@@ -4,7 +4,7 @@ Revision history of the sedInterFoam solver and repository.
 
 ## 2026 — Lot J: conservation of the water in the bed, cells without sand
 
-Three options of `constant/twophaseRASProperties`, all off by default. Without
+Options of `constant/twophaseRASProperties`, all off by default. Without
 them the ten CI cases are bit-for-bit those of Lot I.
 
 - **`gammaConservative on`: the volume of water is conserved.** `gammaEqn.H`
@@ -36,13 +36,28 @@ them the ten CI cases are bit-for-bit those of Lot I.
   2 mm/s, against 1.3 mm/s at most with the layers. The tutorial is unchanged.
 - **`alphaConvection` and `bedLock` (layer E) exclude each other**: together they
   create sand (+2.3 % in 5 s). The solver stops with an error.
+- **`directSolidFlux on`: sand at rest is no longer moved by the seepage.**
+  `alphaEqn.H` writes the flux of sand as `phi*alphas + phir*(1 - alphas)*alphas`.
+  It is `phis*alphas` only if `alphas` is interpolated in the same way in the two
+  terms, which is not the case at the surface of the bed: the water flowing in the
+  bed moved sand whose velocity was zero. The option uses `phis*alphas`.
+
+  | change of the bed, piston at rest | off | on |
+  |---|---|---|
+  | 1:6 beach of light grains, 8 s | -2.4/+3.1 cm | -0.7/+0.2 cm |
+  | `pistonBeach`, 5 s | -0.30/+0.29 cm | -0.11/+0.09 cm |
+
+  With it, `alpha.solid` changes by up to 0.005 in `1DSheetFlow` and 0.003 in
+  `1DBedLoad` (CI length). On an emerged beach, use it with `alphaConvection`:
+  without it and without the layers D, E and F, `pistonBeachRunup` is lost.
 - **`laminar/sloshingTank`: flat initial surface.** The water was initialised
   below `y = 0.25`, the centre of a row of cells: rounding decided which cells
   were filled, and the ragged surface set the water in motion at 0.5 m/s even in
   a tank at rest. The limit is now `y = 0.26`, on a face (4e-5 m/s at rest,
   3 cm/s with the sway, at 0.1 s). The results of this CI case change.
-- **Known limit.** A beach at rest still changes at the water line: a step of
-  -2.6/+2.9 cm in 10 s on the 1:6 beach.
+- **Known limits.** Without `directSolidFlux`, a beach at rest changes at the water
+  line: a step of -2.6/+2.9 cm in 10 s on the 1:6 beach. With it, the thin tip of
+  the bed, at the foot of the beach, still spreads on the floor.
 
 ## 2026 — Lot I: a sand beach that holds
 

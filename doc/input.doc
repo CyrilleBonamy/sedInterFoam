@@ -381,6 +381,9 @@ from the time directory when the corresponding model is active.
 <tr><td><code>gammaConservative</code></td><td>conservative transport of the
     water, <code>gammaEqnConservative.H</code> (\ref algoGamma)</td>
     <td>false</td></tr>
+<tr><td><code>directSolidFlux</code></td><td>transport of the sediment by
+    its own flux (\ref algoAlpha); on an emerged beach, to be used with
+    <code>alphaConvection</code></td><td>false</td></tr>
 <tr><td><code>alphaConvection</code></td><td>convection of
     <code>U.solid</code> weighted by the sediment fraction
     (\ref algoUEqn); to be used with <code>alphasEmpty</code>, cannot be used

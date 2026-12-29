@@ -49,11 +49,21 @@ License
     {
 
         alphas.correctBoundaryConditions();
+        // phi*alphas + phir*(1 - alphas)*alphas is phis*alphas only if alphas is
+        // interpolated in the same way in the two terms.  At the surface of the
+        // bed it is not, and the seepage of the water moves sand at rest.
         fvScalarMatrix alphasEqn
         (
-             fvm::ddt(alphas)
-           + fvm::div(phi, alphas, scheme)
-           + fvm::div(-fvc::flux(-phir, (1.0-alphas), schemer), alphas, schemer)
+            directSolidFlux
+          ? (fvm::ddt(alphas) + fvm::div(phis, alphas, scheme))
+          : (
+                fvm::ddt(alphas)
+              + fvm::div(phi, alphas, scheme)
+              + fvm::div
+                (
+                    -fvc::flux(-phir, (1.0-alphas), schemer), alphas, schemer
+                )
+            )
         );
 
         alphasEqn.relax();

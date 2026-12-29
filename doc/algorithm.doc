@@ -190,6 +190,14 @@ corrections are made.  After each correction,
 <li><code>voidFrac</code> \f$=1-\gamma\f$ is updated for the post-processing.
 </ul>
 
+<b>Direct flux.</b>  The two convection terms add up to
+\f$\nabla\cdot(\phi\,\phi^s)\f$ only if \f$\phi\f$ is interpolated in the same
+way in both.  At the surface of a bed it is not, and the seepage of the water
+moves sediment at rest.  With <code>directSolidFlux on;</code> in
+<code>twophaseRASProperties</code>, the single term
+\f$\nabla\cdot(\phi\,\phi^s)\f$ is used, with the scheme
+<code>div(phi,alphas)</code>.
+
 <b>Choice of the scheme.</b>  <code>Gauss vanLeer</code> is the usual choice of
 the sedFoam tutorials, but it can undershoot below zero; the solver then clips
 the undershoot with <code>alphas.max(0)</code>, which <i>creates</i> sediment.
