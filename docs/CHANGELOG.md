@@ -36,6 +36,11 @@ them the ten CI cases are bit-for-bit those of Lot I.
   2 mm/s, against 1.3 mm/s at most with the layers. The tutorial is unchanged.
 - **`alphaConvection` and `bedLock` (layer E) exclude each other**: together they
   create sand (+2.3 % in 5 s). The solver stops with an error.
+- **`laminar/sloshingTank`: flat initial surface.** The water was initialised
+  below `y = 0.25`, the centre of a row of cells: rounding decided which cells
+  were filled, and the ragged surface set the water in motion at 0.5 m/s even in
+  a tank at rest. The limit is now `y = 0.26`, on a face (4e-5 m/s at rest,
+  3 cm/s with the sway, at 0.1 s). The results of this CI case change.
 - **Known limit.** A beach at rest still changes at the water line: a step of
   -2.6/+2.9 cm in 10 s on the 1:6 beach.
 

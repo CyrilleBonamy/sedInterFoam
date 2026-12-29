@@ -91,7 +91,7 @@ The diffusivity of the <code>displacementLaplacian</code> solver is set in
 <tr><th>Quantity</th><th>Value</th></tr>
 <tr><td>tank</td><td>1 m &times; 0.4 m &times; 0.1 m (2D), 50&times;20 cells
     (1 000 cells)</td></tr>
-<tr><td>water</td><td><code>gamma = 1</code> below <code>y = 0.25</code> m
+<tr><td>water</td><td><code>gamma = 1</code> below <code>y = 0.26</code> m
     (<code>setFieldsDict</code>), sediment-free</td></tr>
 <tr><td>motion</td><td><code>dynamicMotionSolverFvMesh</code> +
     <code>solidBody</code> + <code>oscillatingLinearMotion</code>,
