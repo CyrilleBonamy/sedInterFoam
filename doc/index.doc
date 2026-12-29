@@ -7,7 +7,7 @@
 /*!
 \mainpage
 <!--sedInterFoam Manual-->
-@image html "pistonBeachBanner.png" "The pistonBeach tutorial at t = 17.5 s: the last 6 m of the flume, where the wave shoals on the 1:8 erodible beach.  Colour: streamwise water velocity (red onshore, blue offshore); yellow: sand; black line: free surface; dashed line: initial beach, with the sand deposited at the foot of the slope and eroded at the crest edge." width=1000px
+@image html "pistonBeachBanner.png" "The pistonBeach tutorial at t = 17.5 s: the last 6 m of the flume, where the wave shoals on the 1:8 erodible beach.  Colour: streamwise water velocity (red onshore, blue offshore); yellow: sand; black line: free surface; dashed line: initial beach, before the slope has slumped." width=1000px
 
 <h2>Introduction</h2>
 
@@ -96,7 +96,7 @@ The first part is the user manual:
 <li>Section \ref inputs describes, file by file, the input parameters of the
     solver.
 <li>Section \ref tutorials_laminar describes the laminar tutorials (dam break,
-    sedimentation, bed load, and the three moving-mesh cases).
+    sedimentation, bed load).
 <li>Section \ref tutorials_RAS describes the turbulence-averaged tutorials,
     including the two wave cases.
 <li>Section \ref tutorials_LES describes the turbulence-resolving tutorial.

@@ -55,6 +55,8 @@ maxCo           0.5;
 
 maxAlphaCo      0.5;
 
-maxDeltaT       0.005;
+// First-order time scheme: the incident wave is 7.3 cm high with 5 ms, 8.5 cm
+// with 2.5 ms, for 10 cm in the linear theory.
+maxDeltaT       0.0025;
 
 // ************************************************************************* //

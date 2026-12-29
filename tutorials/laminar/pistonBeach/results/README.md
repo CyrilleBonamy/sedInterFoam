@@ -1,5 +1,13 @@
 # Run results of the pistonBeach tutorial
 
+> **2026-12-29: `piston20f/` is outdated.** It was computed before the
+> absolute-flux fix (water created at the paddle, wave of 11.3 cm). The figures
+> and values of the manual now come from the run with the fix and
+> `maxDeltaT 0.0025`:
+> `oar_revalidate/tuto_piston/foam_absflux/pistonBeach_dt0.0025`, measured with
+> `oar_revalidate/measure_piston.py`. The run with the piston at rest is
+> `pistonBeach_still`, next to it.
+
 `piston20f/` holds the complete output of the 20 s run used for the figures
 of the manual (`doc/images/pistonBeach*.png`) and for every measured value of
 the "Validation" section of `doc/tutorials_DyM.doc`.

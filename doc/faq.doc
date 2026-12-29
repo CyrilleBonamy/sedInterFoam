@@ -144,6 +144,24 @@ and <code>div(phir,alphas)</code>: it keeps \f$\phi\in[0,1]\f$ and conserves
 <code>sum(alpha.solid*V)</code> over the run; it is the cheapest check of the
 scheme.
 
+\section faqWaterMass Why does the volume of water change with a moving wall?
+
+It should not: in a closed flume the volume of water,
+<code>sum(alpha.water*V)</code>, is conserved to about \f$10^{-6}\f$, and
+<code>max(alpha.water)</code> stays at 1.  Check that
+
+<ul>
+<li><code>correctPhi yes;</code> is set in <code>fvSolution</code>
+    (otherwise <code>gamma</code> slightly exceeds 1 at the paddle);
+<li>the solver is recent enough.  Before the absolute-flux fix (see
+    <code>docs/CHANGELOG.md</code>) the compression of the cells next to the
+    paddle created and destroyed water, with <code>gamma</code> up to 1.2 near
+    the wave maker (\ref algoMeshFluxes);
+<li>a wave that loses <i>height</i> along the flume is another matter: the
+    first-order Euler scheme damps it, so reduce <code>maxDeltaT</code> until
+    the wave height no longer depends on it.
+</ul>
+
 \section faqPff Why does pff diverge?
 
 The Johnson&ndash;Jackson contact pressure is singular at

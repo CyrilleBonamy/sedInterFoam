@@ -95,6 +95,8 @@ where the mixture Courant number includes the relative velocity between the
 phases when <code>limitTimeStepUr</code> is on (default):
 \f$Co=\max(Co_f,\,Co_{r})\f$ with
 \f$Co_r=\tfrac12\max_f|(\phi^s-\phi^f)_f|/V\;\Delta t\f$;
+<li>on a moving mesh, make the fluxes absolute before the time is incremented
+    (\ref algoMeshFluxes);
 <li>apply the gravity ramp (<code>gravityRamp.H</code>, only when
     <code>gRampTime != 0</code>): \f$g\to g\min(1,t/t_{ramp})\f$;
 <li>enter the PIMPLE loop:
@@ -104,7 +106,8 @@ phases when <code>limitTimeStepUr</code> is on (default):
         <code>correctPhi</code> is on, re-evaluate the phase wall velocities,
         rebuild \f$U=\alpha_s U_s+\alpha_f U_f\f$, reconstruct the absolute
         flux \f$\phi=\mathcal{F}(U)\f$, correct it with
-        <code>correctPhi.H</code> and make it relative to the mesh motion;
+        <code>correctPhi.H</code>; then make the three fluxes relative to the
+        new mesh motion;
     <li>solve \f$\gamma\f$ (<code>gammaEqn.H</code>);
     <li>solve \f$\phi\f$ (<code>alphaEqn.H</code>), apply the packing limiter
         and clip \f$\phi\in[0,\alpha_{max}]\f$, update the mixture properties
@@ -194,7 +197,10 @@ preferred: it keeps \f$\phi\in[0,1]\f$ and conserves
 <li>the explicit contact-pressure gradient, lift and added-mass forces and the
     anisotropic suspension term;
 <li>the implicit drag, \f$+S_p(\alpha_f K)\f$, which is completed in the
-    pressure equation by the semi-implicit face drag.
+    pressure equation by the semi-implicit face drag;
+<li>on the fluid side, the <code>fvOptions</code> sources that target
+    <code>U.fluid</code>, e.g. the Darcy&ndash;Forchheimer drag of a porous
+    beach (\ref inputFvOptions).
 </ul>
 
 \subsection algoPEqn Pressure equation
@@ -227,10 +233,10 @@ for the two phases:
     \f$\phi^s=\phi+\alpha_f\phi^r\f$ and \f$\phi^f=\phi-\alpha_s\phi^r\f$;
 <li>the cell velocities are corrected in the same way, and the mixture velocity
     \f$U=\alpha_s U_s+\alpha_f U_f\f$ is stored for the output;
-<li>on a moving mesh, \f$\phi\f$, \f$\phi^s\f$ and \f$\phi^f\f$ are finally made
-    relative to the mesh motion (<code>fvc::makeRelative</code>), so that the
-    transport equations of the next step are written in the ALE frame.  On a
-    static mesh these calls are no-ops.
+<li>on a moving mesh the whole coupling above works on absolute fluxes;
+    \f$\phi\f$, \f$\phi^s\f$ and \f$\phi^f\f$ are finally made relative to the
+    mesh motion (<code>fvc::makeRelative</code>), see \ref algoMeshFluxes.  On
+    a static mesh these calls are no-ops.
 </ol>
 
 <b>Why the classic <code>solve()</code> call.</b>  In <code>pU/pEqn.H</code>
@@ -253,8 +259,11 @@ distinguished:
 <ul>
 <li><b>Morphing</b> (<code>dynamicMotionSolverFvMesh</code>,
     <code>displacementLaplacian</code>): the volume of the cells changes but the
-    connectivity does not.  The Euler ddt scheme keeps the fluxes consistent
-    through the \f$V^0/V\f$ terms, and no <code>makeRelative</code> is needed.
+    connectivity does not.  The Euler ddt scheme accounts for the volume change
+    through the \f$V^0/V\f$ terms, provided that the transporting fluxes are
+    relative to the mesh.  <code>correctPhi yes</code> is recommended here too:
+    the velocity of the moving walls changes at each time step, and the mixture
+    flux should be divergence-free with the new one.
 <li><b>Topology change</b> (AMI with face splitting,
     <code>dynamicMotionSolverFvMeshAMI</code>): the faces are re-created, so the
     surface fluxes are not conserved.  With <code>correctPhi yes</code> the
@@ -265,6 +274,50 @@ distinguished:
 
 The gravity potential \f$g h\f$ is recomputed on the new mesh, and, with
 waves2Foam, relatively to the <code>referencePoint</code> of the wave theory.
+
+\subsection algoMeshFluxes Absolute and relative fluxes
+
+Let \f$\phi_m\f$ be the flux swept by the faces of the mesh
+(<code>meshPhi</code>).  Two fluxes coexist for each velocity:
+
+<ul>
+<li>the <b>relative</b> flux \f$\phi-\phi_m\f$ transports the fields through
+    the moving faces: it is the one of all the
+    \f$\nabla\cdot(\phi\,\cdot)\f$ operators;
+<li>the <b>absolute</b> flux \f$\phi\f$ gives the divergence of the velocity.
+</ul>
+
+They must not be exchanged.  By the geometric conservation law,
+
+\f[
+\frac{1}{V}\sum_f(\phi-\phi_m)_f
+= \nabla\cdot\mathbf{U} - \frac{1}{V}\frac{dV}{dt},
+\f]
+
+so a source \f$\psi\,\nabla\cdot\mathbf{U}\f$ written with the relative flux
+contains a spurious \f$-\psi\,(dV/dt)/V\f$ in every cell that is compressed
+or stretched.  In the \f$\gamma\f$ equation this term creates and destroys
+water next to a wave maker.  The solver therefore follows one rule:
+
+<ul>
+<li>the fluxes are <b>stored relative</b> to the mesh motion;
+<li>they are <b>absolute in <code>pU/pEqn.H</code></b>, and before the time is
+    incremented, so that the old-time fluxes of <code>fvc::ddtCorr</code> are
+    absolute as well;
+<li>every \f$\nabla\cdot\mathbf{U}_s\f$ or \f$\nabla\cdot\mathbf{U}_f\f$ is
+    written <code>fvc::div(fvc::absolute(phi, U))</code>: in
+    <code>gammaEqn.H</code>, <code>pU/UEqns.H</code>, <code>DDtU.H</code>,
+    <code>callGranularStress.H</code>, the granular rheology, the kinetic
+    theory and the RANS models.
+</ul>
+
+On a static mesh <code>fvc::absolute</code>, <code>makeAbsolute</code> and
+<code>makeRelative</code> do nothing.  A restart is consistent, because
+OpenFOAM writes <code>meshPhi</code> with the fields and reads it back.
+
+The volume of water of a closed flume, \f$\sum\gamma\alpha_f V\f$, is the
+cheapest check of this bookkeeping (function object
+<code>volFieldValue</code>, see the <code>pistonPorousBeach</code> tutorial).
 
 \section algoWaves Wave generation and absorption
 

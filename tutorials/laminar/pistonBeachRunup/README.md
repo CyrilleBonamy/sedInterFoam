@@ -103,16 +103,33 @@ Run it
 ------
 
 ```bash
-./Allclean && ./Allrun                 # serial, 11.5 s of physical time: ~30 min
-./Allclean && ./Allrun -parallel       # 4 subdomains: ~8 min
+./Allclean && ./Allrun                 # serial, 11.5 s of physical time: ~25 min
+./Allclean && ./Allrun -parallel       # 4 subdomains: ~10 min
 ```
 
-`endTime 11.5 s` is the closure-validated endpoint (8 full runup cycles, the
-bed held at every criterion): beyond ~ 12 s the *single-interface* VOF limiter
-breaks in the wave-maker zone (FPE at 11.9514 s in the gamma MULES correction,
-`max(gamma) = 1.19` — a chronic, pre-existing piston-interface population, see
-couche G of `docs/solidphase_in_air.md`), a limit that the bed closure does not
-touch.
+`endTime 11.5 s` covers 8 full runup cycles; the run is also stable up to 14 s.
+
+**Keep `maxCo 0.25`.**  The emerged bed is sensitive to the time step:
+
+| time step control | outcome |
+|---|---|
+| `maxCo 0.2`, `0.25`, `0.3` | stable to 14 s, `max(gamma) = 1.000`, sand mass within 0.8 % |
+| `maxCo 0.5` (former setting) | floating point exception at 7.4 s, in the emerged bed (`x = 8.3 m`) |
+| `maxCo 0.5`, `maxDeltaT 0.004` | same failure at 5.0 s |
+| `maxCo 0.5`, `maxDeltaT 0.003` or `0.002` | reaches 14 s, but the solution is lost at 5-7 s: about 90 % of the water and 95 % of the sand leave the domain |
+
+The last line shows why the volumes of water and sand must be checked
+(`postProcessing/volumes`), and not only the end of the run.
+Before the absolute-flux fix (see `docs/CHANGELOG.md`) the case ran to 11.95 s
+with `maxCo 0.5`, with `max(gamma) = 1.2` at the paddle; it was already
+marginal, since it failed at 4.8 s with `maxDeltaT 0.003`.
+
+Known limits:
+
+- the volume of water still rises by 1.3 % in 10 s.  The other piston tutorials
+  do not show this drift; its cause has not been found;
+- with the mesh refined by 2 in both directions (46 080 cells), the case fails
+  at 0.75 s with a floating point exception.
 
 Short smoke test (like the CI one of `pistonBeach`):
 

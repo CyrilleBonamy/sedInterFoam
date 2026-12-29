@@ -64,6 +64,11 @@ License
     // PIMPLE algorithm loop
     while (pimple.correct())
     {
+        // The pressure-velocity coupling works on absolute fluxes (no-op on a
+        // static mesh). They are made relative again at the end of the loop.
+        fvc::makeAbsolute(phis, Us);
+        fvc::makeAbsolute(phif, Uf);
+
         volVectorField HsbyA(constrainHbyA(rUsA*UsEqn.H(), Us, p_rgh));
         volVectorField HfbyA(constrainHbyA(rUfA*UfEqn.H(), Uf, p_rgh));
 

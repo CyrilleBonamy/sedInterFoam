@@ -170,7 +170,7 @@ Two rules specific to sedInterFoam:
     when it is generated, the compiled libraries).  The repository has a
     <code>.gitignore</code> for them.
 <li><b>Keep the CI green.</b>  The continuous integration builds the solver,
-    runs the seven CI tutorials and checks the style of the C++ sources with
+    runs the eight CI tutorials and checks the style of the C++ sources with
     <code>foamStyleCheck/checkStyle</code>.  The four static cases
     (<code>damBreak</code>, <code>1DSedim</code>, <code>1DBedLoad</code>,
     <code>RAS/1DSheetFlow</code>) must stay bit-for-bit identical when the change does

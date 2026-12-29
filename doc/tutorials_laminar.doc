@@ -15,7 +15,7 @@ The <code>tutorials/laminar</code> directory contains the cases that run
 without a turbulence model (<code>simulationType laminar;</code> in both
 <code>constant/turbulenceProperties.fluid</code> and
 <code>.solid</code>).  Four of them use a static mesh and are described here;
-the three others use a moving mesh and are described in
+the others use a moving mesh and are described in
 \ref tutorials_DyM.
 
 <table>
@@ -45,7 +45,7 @@ cd tutorials/laminar/damBreak
 is <code>log.sedInterFoam</code>.  A non-zero exit code therefore means that
 one of these steps failed, which is what the continuous integration tests.
 
-The seven CI cases also ship a shortened <code>system/controlDict_CI</code>:
+The CI cases also ship a shortened <code>system/controlDict_CI</code>:
 
 \verbatim
 cp -f system/controlDict_CI system/controlDict

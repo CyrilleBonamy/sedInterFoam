@@ -175,6 +175,20 @@ int main(int argc, char *argv[])
         #include "readTwoPhaseEulerFoamControls.H"
         #include "CourantNos.H"
         #include "alphaCourantNo.H"
+
+        // The fluxes are stored relative to the mesh motion. Make them absolute
+        // before the time is incremented: the mesh flux is reset to zero with
+        // the new time index, and the old-time fluxes used by fvc::ddtCorr must
+        // be absolute. No-op on a static mesh.
+        // Without correctPhi, phi is not rebuilt after the mesh motion: it is
+        // kept relative, so that no flux crosses the moving walls.
+        if (correctPhi)
+        {
+            fvc::makeAbsolute(phi, U);
+        }
+        fvc::makeAbsolute(phis, Us);
+        fvc::makeAbsolute(phif, Uf);
+
         #include "setDeltaT.H"
 
         runTime++;
@@ -189,6 +203,17 @@ int main(int argc, char *argv[])
 //          Do any mesh changes
             if (pimple.firstIter() || moveMeshOuterCorrectors)
             {
+                if (!pimple.firstIter())
+                {
+                    // Relative to the motion of the previous outer iteration
+                    if (correctPhi)
+                    {
+                        fvc::makeAbsolute(phi, U);
+                    }
+                    fvc::makeAbsolute(phis, Us);
+                    fvc::makeAbsolute(phif, Uf);
+                }
+
                 mesh.controlledUpdate();
 
                 if (mesh.changing())
@@ -223,16 +248,22 @@ int main(int argc, char *argv[])
                         phi = fvc::flux(U);
 
                         #include "correctPhi.H"
-
-                        // Make the flux relative to the mesh motion. On a
-                        // static mesh fvc::makeRelative is a no-op.
-                        fvc::makeRelative(phi, U);
                     }
+
                     if (checkMeshCourantNo)
                     {
                         #include "meshCourantNo.H"
                     }
                 }
+
+                // Make the fluxes relative to the mesh motion of this time
+                // step, for the transport equations. No-op on a static mesh.
+                if (correctPhi)
+                {
+                    fvc::makeRelative(phi, U);
+                }
+                fvc::makeRelative(phis, Us);
+                fvc::makeRelative(phif, Uf);
             }
 
 //          Solve for mass conservation equations

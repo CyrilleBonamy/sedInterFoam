@@ -22,13 +22,8 @@ startTime       0;
 
 stopAt          endTime;
 
-// 11.5 s = the closure-validated endpoint of pistonBeachRunup: the bed holds
-// at every criterion through 8 full runup cycles (max alphas = 0.6209 < 0.635,
-// mass drift -0.2 %, max pff 5.5e7 Pa << the contact-pressure saturation).
-// Beyond ~ 12 s the single-interface VOF limiter breaks in the WAVEMAKER zone
-// (FPE at 11.9514 s in the gamma MULES correction, max gamma 1.19 -- a chronic,
-// pre-existing piston-interface population, see docs/solidphase_in_air.md
-// couche G); that limit is not touched by the bed closure.
+// 11.5 s = 8 full runup cycles.  With maxCo 0.25 below, the run is also stable
+// up to 14 s, the longest time tested.
 endTime         11.5;
 
 deltaT          0.001;
@@ -56,10 +51,29 @@ runTimeModifiable on;
 
 adjustTimeStep  on;
 
-maxCo           0.5;
+// 0.25 and not 0.5: with 0.5 the run stops on a floating point exception at
+// 7.4 s, in the emerged bed.  Tested up to 14 s with 0.2, 0.25 and 0.3.
+maxCo           0.25;
 
 maxAlphaCo      0.5;
 
 maxDeltaT       0.005;
+
+// Volumes of water and sand (m3): both must stay nearly constant
+functions
+{
+    volumes
+    {
+        type            volFieldValue;
+        libs            (fieldFunctionObjects);
+        operation       volIntegrate;
+        regionType      all;
+        fields          (alpha.water alpha.solid);
+        writeFields     false;
+        log             false;
+        writeControl    timeStep;
+        writeInterval   10;
+    }
+}
 
 // ************************************************************************* //

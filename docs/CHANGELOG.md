@@ -2,6 +2,52 @@
 
 Revision history of the sedInterFoam solver and repository.
 
+## 2026 — Lot H: absolute fluxes on a moving mesh, `fvOptions` on `U.fluid`
+
+- **Volume conservation on a moving mesh.** `phi`, `phis` and `phif` are stored
+  relative to the mesh motion. They were used as such in the divergences of a
+  velocity (`gammaEqn.H`, `DDtU.H`, `pU/UEqns.H`, granular rheology, kinetic
+  theory, `twophasekEpsilon`, `twophasekOmega`), which created or destroyed
+  water in the cells squeezed by a wave maker, and as old-time fluxes in
+  `fvc::ddtCorr`. Now:
+  - `sedInterFoam.C` makes the fluxes absolute before the time is incremented,
+    and relative again after the mesh update;
+  - `pU/pEqn.H` solves for the absolute fluxes;
+  - every divergence of a velocity is `fvc::div(fvc::absolute(phi, U))`.
+
+  `phi` is only converted with `correctPhi yes`. All the calls are no-ops on a
+  static mesh. See "Absolute and relative fluxes" in `doc/algorithm.doc`.
+- **`fvOptions` on the fluid momentum.** A source with `UNames (U.fluid);` is
+  now applied in `pU/UEqns.H` (porous beach, for instance). See
+  `doc/input.doc`.
+- **New CI tutorial `laminar/pistonPorousBeach`**: wave flume with a piston and
+  a porous beach, no sediment. Incident wave 3.98 cm (theory 3.99 cm),
+  reflection 1 %, volume of water constant to 6e-6.
+- **Validation.**
+  - `1DBedLoad`, `1DSedim`, `damBreak` and `1DSheetFlow` (static mesh) are
+    bit-for-bit unchanged.
+  - 25 s flume driven by a measured piston motion, no sediment, against
+    `interFoam` with the same mesh, schemes and time step (2 ms): RMS
+    difference on 7 gauges 0.02 cm for a 7 cm wave (0.21 cm before); volume of
+    water constant to 2e-5 (-0.86 % before).
+  - `pistonBeach`, 20 s: volume of water +0.0006 % (+0.78 % before),
+    `max(alpha.water)` 1.000 (1.097 before).
+  - `pistonBeachBreaking`, 14 s: volume of water +0.045 % (+3.6 % before),
+    `max(alpha.water)` 1.000 (1.23 before).
+- **`laminar/pistonBeach` revised.** The published incident wave (11.4 cm) was
+  amplified by the water created at the paddle. It is 7.3 cm with the fix and
+  the former `maxDeltaT 0.005`, and 8.5 cm with `maxDeltaT 0.0025`, now used
+  (theory: 10 cm). The bed change published as a wave-driven erosion is the
+  slumping of the slope: it is the same with the piston at rest.
+- **`laminar/pistonBeachRunup` now runs with `maxCo 0.25`** (0.5 before). With
+  the fix and `maxCo 0.5` it fails at 7.4 s in the emerged bed; with 0.2, 0.25
+  or 0.3 it runs to 14 s. The failure at 11.95 s at the wave maker (Lot G,
+  "known limit") is gone.
+- **Known limits.** The volume of water still rises by 1.3 % in 10 s in
+  `pistonBeachRunup` (cause not found), which also fails at 0.75 s when its mesh
+  is refined by 2. A restarted run differs slightly from a
+  continuous one; this is older than the present change.
+
 ## 2026 — Lot G: emerged dry-bed closure for `pistonBeachRunup` (bedLock + bedSupport)
 
 - **Two new closure layers, both gated by dictionary switches `off` by default**

@@ -8,7 +8,7 @@
 #     cp -f system/controlDict_CI system/controlDict
 #
 # Pass -parallel to run on the subdomains of system/decomposeParDict (the
-# 14 s of physical time take about 8 min on 4 cores instead of ~30 min in
+# 11.5 s of physical time take about 10 min on 4 cores instead of ~25 min in
 # serial).  Note the -constant flag given to
 # decomposePar: the diffusivity of the mesh motion is a field in constant/,
 # which v2506+ no longer copies into the processor directories by default.

@@ -86,12 +86,13 @@ What to check
   (`x ~ 5.5-6.5 m`, `y ~ 0.75-0.9 m`), visible in `Us`, `alpha.solid` and
   `gamma`.  Switching the closure off (remove the three entries from
   `constant/twophaseRASProperties`) keeps the run stable too (`alpha.solid`
-  and `max(pff)` tracks barely change) but measurably **reduces** the
-  airborne census: with `on`, ~13 cells of pure air are carrying sand at the
-  peak breaker (t ~ 13 s, `alpha.solid` up to 2.7e-3) and a probe at
-  (6.0, 0.8) sees sand with `alpha.solid` up to 5e-3; with `off`, 6 cells
-  and 4e-3.  Section 2.2 of `docs/solidphase_in_air.md` details the
-  measurement.
+  and `max(pff)` tracks barely change).  The plume is small: at most 3 cells
+  of pure air carry sand at the same time, with or without the closure, and
+  `alpha.solid` there reaches 3.0e-3 with `on` against 1.5e-3 with `off`.
+  Section 2.2 of `docs/solidphase_in_air.md` details the measurement, and
+  explains why the plume was larger (13 and 6 cells) before the absolute-flux
+  fix;
+- **the volume of water**: constant to 0.05 % over the 14 s.
 
 Status: **manual, deliberately not in the CI** (`build.yml` only lists
 `laminar/pistonBeach`).  This case is the experimental test bench for the

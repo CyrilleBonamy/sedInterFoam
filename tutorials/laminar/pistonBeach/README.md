@@ -12,8 +12,8 @@ Run it
 ------
 
 ```bash
-./Allclean && ./Allrun                 # serial, 20 s of physical time: 33 min
-./Allclean && ./Allrun -parallel       # 4 subdomains: about 10 min (3.2x)
+./Allclean && ./Allrun                 # serial, 20 s of physical time: about 1 h
+./Allclean && ./Allrun -parallel       # 4 subdomains: about 20 min (3.2x)
 ```
 
 Quick check, as done by the CI:

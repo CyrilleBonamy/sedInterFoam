@@ -11,7 +11,7 @@ piston wave maker
 
 \tableofcontents
 
-The <code>tutorials/laminar</code> directory contains three cases that use a
+The <code>tutorials/laminar</code> directory contains six cases that use a
 dynamic mesh:
 
 <table>
@@ -22,10 +22,15 @@ dynamic mesh:
     <code>cyclicAMI</code> (topology change)</td><td>256</td><td>yes</td></tr>
 <tr><td><code>pistonBeach</code></td><td>piston wave maker, morphing mesh
     (<code>displacementLaplacian</code>)</td><td>21 600</td><td>yes</td></tr>
+<tr><td><code>pistonPorousBeach</code></td><td>piston wave maker and porous
+    beach (<code>fvOptions</code>), no sediment</td><td>9 000</td>
+    <td>yes</td></tr>
 <tr><td><code>pistonBeachBreaking</code></td><td>breaker
     (<code>H/h > 1</code> over the beach crest at 0.68 m) projecting sand into
     the air — negative tutorial for the airborne-sediment closure (flag
     <code>on</code>)</td><td>11 520</td><td>no</td></tr>
+<tr><td><code>pistonBeachRunup</code></td><td>breaker and run-up on an emerged
+    beach, see its README</td><td>11 520</td><td>no</td></tr>
 </table>
 
 \section dynMesh Two kinds of mesh motion
@@ -37,11 +42,13 @@ distinguished, because the flux bookkeeping is not the same:
 <ul>
 <li><b>Morphing</b> (<code>dynamicMotionSolverFvMesh</code>): the mesh points
     move but the connectivity is unchanged.  The Euler <code>ddt</code> scheme
-    accounts for the volume change through the \f$V^0/V\f$ coefficients, so the
-    transport equations stay conservative without any flux correction.
-    <code>pistonBeach</code> and <code>sloshingTank</code> are in this
-    category (the <code>solidBody</code> motion of the sloshing tank is a
-    rigid translation: the volumes do not even change).
+    accounts for the volume change through the \f$V^0/V\f$ coefficients.  The
+    velocity of the moving wall changes at every time step, so the mixture
+    flux is rebuilt with <code>correctPhi yes;</code>.  The
+    <code>piston*</code> cases are in this category.  So is
+    <code>sloshingTank</code>, but its <code>solidBody</code> motion is a rigid
+    translation: the volumes do not change and <code>correctPhi no;</code> is
+    enough.
 <li><b>Topology change</b> (<code>dynamicMotionSolverFvMeshAMI</code>): the
     faces of the sliding interface are re-created at every time step.  The
     surface fluxes are not conserved by the face splitting, so the solver
@@ -65,10 +72,10 @@ In both cases:
     <code>ghf</code> are recomputed after the mesh update, and, when the
     solver is compiled with waves2Foam, relatively to the
     <code>referencePoint</code> of the wave theory;
-<li>the surface fluxes are made relative to the mesh motion at the end of the
-    pressure correction (<code>fvc::makeRelative</code>), so that the
-    transport equations of the next step are written in the ALE frame.  These
-    calls are no-ops on a static mesh.
+<li>the surface fluxes are stored relative to the mesh motion, for the
+    transport equations; the pressure&ndash;velocity coupling and every
+    divergence of a velocity use the absolute fluxes (\ref algoMeshFluxes).
+    The conversions are no-ops on a static mesh.
 </ul>
 
 The diffusivity of the <code>displacementLaplacian</code> solver is set in
@@ -161,13 +168,13 @@ stability of the case low while still exercising the AMI machinery.
     Johnson&ndash;Jackson + Coulomb, <code>Einstein</code> viscosity</td></tr>
 <tr><td>motion</td><td><code>displacementLaplacian</code>, diffusivity
     <code>file "motionDiffusivity"</code></td></tr>
-<tr><td>end time</td><td>20 s (13 periods) at \f$\Delta t=5\f$ ms,
-    ~33 min in serial; CI: 0.05 s</td></tr>
+<tr><td>end time</td><td>20 s (13 periods) at \f$\Delta t=2.5\f$ ms,
+    about 1 h in serial; CI: 0.05 s</td></tr>
 </table>
 
 This is the most complete tutorial: a piston wave maker generates a
 monochromatic wave that propagates over a 15 m rigid floor and shoals on an
-erodible 1:8 beach, where it moves the sand.  It is the only case that
+erodible 1:8 beach.  It is the only case that
 combines a <b>moving wall</b>, a <b>free surface</b> and an <b>erodible
 bed</b>.
 
@@ -264,7 +271,7 @@ the case must be decomposed with <code>decomposePar -constant</code>
 <li>The flat parts of the bed (the toe and the crest) are placed on mesh
     <b>faces</b>, never on a cell centre.
 <li>The beach is <b>submerged</b> and the wave does not break on it
-    (\f$H/h=0.45\f$ at the crest, just below the breaking limit of about
+    (\f$H/h=0.42\f$ at the crest, just below the breaking limit of about
     0.5).  A
     breaking wave throws a sand plume into the air, and the air/sediment
     interaction is not modelled.
@@ -272,10 +279,10 @@ the case must be decomposed with <code>decomposePar -constant</code>
 
 \subsection pistonBeachResults Validation
 
-The full 20 s run (13 periods, 4000 time steps at \f$\Delta t=5\f$ ms)
-takes about 33 minutes in serial.  The wave front reaches \f$x=12\f$ m at
-\f$t=5.7\f$ s, but the wave has not reached its steady amplitude on the
-beach before \f$t\approx11\f$ s, so every measurement below is made on the
+The full 20 s run (13 periods, 8000 time steps at \f$\Delta t=2.5\f$ ms)
+takes about 1 hour in serial.  The wave train reaches \f$x=12\f$ m at
+\f$t=9\f$ s and has not reached its steady amplitude on the beach before
+\f$t\approx12\f$ s, so every measurement below is made on the
 last period, 18.5 to 20 s.  The wavelength and the reflection are obtained
 by fitting the free surface at the wave frequency on that period, the
 incident and reflected waves being separated by a least squares fit of
@@ -286,17 +293,19 @@ leak.
 
 <table>
 <tr><th>Quantity</th><th>Measured</th><th>Reference</th></tr>
-<tr><td>wavelength</td><td>3.04 m</td>
+<tr><td>wavelength</td><td>2.97 m</td>
     <td>2.98 m (linear dispersion, \f$T=1.5\f$ s, \f$h=0.59\f$ m)</td></tr>
-<tr><td>incident wave height</td><td>11.4 cm</td>
+<tr><td>incident wave height</td><td>8.5 cm</td>
     <td>10 cm (linear wave-maker estimate)</td></tr>
-<tr><td>reflected wave height</td><td>1.0 cm</td><td>&mdash;</td></tr>
-<tr><td>reflection coefficient</td><td>0.09</td><td>&mdash;</td></tr>
-<tr><td>wave height at \f$x=5\f$ m</td><td>12.4 cm</td><td>&mdash;</td></tr>
-<tr><td>wave height at \f$x=12\f$ m</td><td>12.1 cm</td><td>&mdash;</td></tr>
-<tr><td>free-surface range on the crest</td><td>14.0 cm</td>
+<tr><td>reflected wave height</td><td>0.6 cm</td><td>&mdash;</td></tr>
+<tr><td>reflection coefficient</td><td>0.07</td><td>&mdash;</td></tr>
+<tr><td>wave height at \f$x=5\f$ m</td><td>9.9 cm</td><td>&mdash;</td></tr>
+<tr><td>wave height at \f$x=12\f$ m</td><td>9.9 cm</td><td>&mdash;</td></tr>
+<tr><td>free-surface range on the crest</td><td>12.3 cm</td>
     <td>&mdash; (shoaling on the 1:8 slope)</td></tr>
-<tr><td>erosion / deposition</td><td>6.1 cm / 6.4 cm</td><td>&mdash;</td></tr>
+<tr><td>bed: lowering / rise</td><td>6.1 cm / 6.4 cm</td>
+    <td>6.0 cm / 6.4 cm with the piston at rest</td></tr>
+<tr><td>volume of water</td><td>+0.0006 % in 20 s</td><td>constant</td></tr>
 <tr><td>sand mass</td><td><code>sum(alpha.solid*V) = 0.596449</code></td>
     <td>constant to \f$10^{-6}\f$</td></tr>
 <tr><td>max contact pressure</td><td>4.5 kPa</td>
@@ -304,18 +313,35 @@ leak.
     \f$a_{ref}=0.60\f$ and \f$h_s=0.46\f$ m of sand</td></tr>
 </table>
 
-@image html "pistonBeachWave.png" "Figure 3: piston displacement, imposed by oscillatingDisplacement and read back from pointDisplacement (top), and free-surface elevation at three stations (bottom).  This figure needs a finer output than the 0.5 s of the tutorial, which gives three samples per period and folds the harmonics of the wave onto the fundamental: the case was run again with writeInterval 0.1 s.  The piston follows a sin(wt) exactly; the front reaches x = 5 m at t = 2.7 s and x = 12 m at t = 5.7 s, i.e. 2.3 m/s, close to sqrt(gh) = 2.4 m/s." width=700px
+@image html "pistonBeachWave.png" "Figure 3: piston displacement, imposed by oscillatingDisplacement and read back from pointDisplacement (top), and free-surface elevation at three stations (bottom).  This figure needs a finer output than the 0.5 s of the tutorial, which gives three samples per period and folds the harmonics of the wave onto the fundamental: the case was run again with writeInterval 0.1 s.  The piston follows a sin(wt) exactly; the wave exceeds 2 cm at x = 5 m at t = 3.9 s and at x = 12 m at t = 9.0 s, i.e. 1.4 m/s, the group velocity of the linear theory (1.41 m/s)." width=700px
 
-@image html "pistonBeachProfile.png" "Figure 4: bed and free surface at t = 20 s against the initial bed, on the beach.  The bed is eroded by 6.1 cm at x = 17.4 m, where the slope meets the flat crest and the wave shoals; the sand is carried down the slope by the undertow and deposited at its foot (6.4 cm at x = 15.3 m).  The staircase is the discretisation of figure 2, and the total sand mass is conserved." width=700px
+@image html "pistonBeachProfile.png" "Figure 4: bed and free surface at t = 20 s against the initial bed, on the beach.  The bed is 6.1 cm lower at x = 17.4 m, where the slope meets the flat crest, and 6.4 cm higher at the foot of the slope (x = 15.3 m).  The same change is obtained with the piston at rest: it is the slumping of the slope, not the effect of the wave.  The staircase is the discretisation of figure 2." width=700px
 
-The wave travels at the correct speed over the whole 20 m and the reflection
-on the beach is small.  After 13 periods the bed has moved by at most 6 cm:
-the crest edge is eroded where the wave shoals and the foot of the slope is
-the only place that gains sand: the classical two-dimensional erosion
-profile.  The sand mass is constant over the whole run, to
+The wavelength and the speed of the wave train are those of the linear theory,
+and the reflection on the beach is small.  The wave height depends on the time
+step, because the time scheme is of first order:
+
+<table>
+<tr><th><code>maxDeltaT</code></th><th>Incident wave</th>
+    <th>Wave height at \f$x=5\f$ m / 12 m</th></tr>
+<tr><td>5 ms</td><td>7.3 cm</td><td>8.5 cm / 7.8 cm</td></tr>
+<tr><td>2.5 ms (tutorial)</td><td>8.5 cm</td><td>9.9 cm / 9.9 cm</td></tr>
+</table>
+
+A linear extrapolation to \f$\Delta t=0\f$ gives 9.7 cm, for 10 cm in the
+theory.  Replacing <code>linearUpwind</code> by <code>limitedLinearV</code> for
+<code>div(rhoPhi,U.fluid)</code> changes the incident wave by 0.1 cm at most.
+
+<b>The change of the bed is not a wave-driven erosion.</b>  With the piston at
+rest (<code>amplitude (0 0 0)</code>), the bed goes down by 6.0 cm and up by
+6.4 cm at the same places.  The beds with and without the wave differ by one
+cell at most (2 cm; 0.35 cm RMS), which is the resolution of the bed.  The 1:8
+slope slumps under its own weight: the Johnson&ndash;Jackson closure has no
+static friction to hold it.  This case therefore tests the wave maker, the
+moving mesh and the conservation of the sand, and must not be used to quantify
+the transport by the wave.  The sand mass is constant over the whole run, to
 \f$10^{-6}\f$ of its 0.596 m<sup>3</sup>: the mesh motion carries the sand
-without
-diffusing it, which is the property the buffer of section
+without diffusing it, which is the property the buffer of section
 \ref pistonBeachDiffusivity is designed for.
 
 The four figures of this page and the banner of the front page are produced
@@ -331,19 +357,59 @@ python3 tutorials/Py/plot_pistonBeach.py <case> <figdir> [<fine case>]
 \verbatim
 cd tutorials/laminar/pistonBeach
 ./Allclean
-./Allrun              # 33 min in serial
-./Allrun -parallel    # 4 subdomains along the flume, about 10 min
+./Allrun              # about 1 h in serial
+./Allrun -parallel    # 4 subdomains along the flume, about 20 min
 \endverbatim
 
 The parallel branch of <code>Allrun</code> runs
 <code>decomposePar -constant</code>, <code>runParallel</code> and
 <code>reconstructPar</code>; the number of subdomains is set in
 <code>system/decomposeParDict</code> (<code>simple</code>,
-<code>n (4 1 1)</code>).  Four subdomains along the flume turn the 33 min
-serial run into about 10 min: on a 2 s sample the solver time drops from 179 s
+<code>n (4 1 1)</code>).  Four subdomains along the flume turn the 1 h
+serial run into about 20 min: on a 2 s sample the solver time drops from 179 s
 to 56 s, a speed-up of 3.2.  The scaling is only modest because the case is
 small and 2D, and because one rank necessarily carries the whole paddle buffer
 where the mesh moves.
+
+\section pistonPorousBeach Piston wave maker and porous beach (pistonPorousBeach)
+
+<table>
+<tr><th>Quantity</th><th>Value</th></tr>
+<tr><td>flume</td><td>8 m &times; 0.45 m (2D), 200&times;45 cells
+    (9 000 cells)</td></tr>
+<tr><td>water</td><td>0.30 m deep, no sediment</td></tr>
+<tr><td>piston</td><td><code>oscillatingDisplacement</code>, amplitude 2.5 cm,
+    \f$T=1.5\f$ s: \f$H=4.0\f$ cm and \f$L=2.34\f$ m in the linear
+    theory</td></tr>
+<tr><td>porous beach</td><td>1:8 wedge from \f$x=4.4\f$ m to the end wall,
+    Darcy&ndash;Forchheimer drag \f$d=1.2\times10^6\f$ m<sup>-2</sup>,
+    \f$f=1.1\times10^3\f$ m<sup>-1</sup> (Ergun law, 2 cm rubble, porosity
+    0.45)</td></tr>
+<tr><td>motion</td><td><code>displacementLaplacian</code>, diffusivity
+    <code>inverseDistance (endWall)</code></td></tr>
+<tr><td>end time</td><td>20 s, about 12 min on 4 cores; CI: 0.05 s</td></tr>
+</table>
+
+The simplest wave flume: no sediment, a wave maker at one end and an absorbing
+beach at the other.  The beach is a <code>cellZone</code> built by
+<code>topoSet</code>, on which <code>system/fvOptions</code> adds a
+Darcy&ndash;Forchheimer drag to the momentum equation of <code>U.fluid</code>
+(\ref inputFvOptions).
+
+@image html "pistonPorousBeach.png" "Figure 5: free surface at x = 2.75 m (top) and wave height along the flume over the last 4 periods (bottom), with the porous beach and without it (active no).  With the beach the wave is regular and its height is uniform; without it, the wave reflected by the end wall comes back at t = 9 s and builds a standing wave." width=700px
+
+<table>
+<tr><th>Case</th><th>Incident wave</th><th>Reflected wave</th>
+    <th>Volume of water</th></tr>
+<tr><td>porous beach</td><td>3.98 cm (theory: 3.99 cm)</td>
+    <td>0.06 cm (1 %)</td><td>constant to \f$6\times10^{-6}\f$</td></tr>
+<tr><td>no beach, \f$t=11\f$ to 14 s</td><td>3.8 cm</td>
+    <td>3.8 cm (99 %)</td><td>constant to \f$6\times10^{-6}\f$</td></tr>
+</table>
+
+The table and the figure are produced by <code>plotReflection.py</code>, in the
+directory of the case.  The volume of water is the reference test of the flux
+bookkeeping on a moving mesh (\ref algoMeshFluxes).
 
 \htmlonly
 Go to the <a href="faq.html">FAQ</a> or return to the

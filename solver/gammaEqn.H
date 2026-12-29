@@ -72,7 +72,7 @@ License
                 ).fvmDiv(fvc::flux(-phir, alphas, gammarScheme), gamma)
             ==
             //-gamma*fvc::div(Uf)
-            fvm::Sp(fvc::div(phif), gamma)
+            fvm::Sp(fvc::div(fvc::absolute(phif, Uf)), gamma)
             );
 
             gammaEqn.solve();

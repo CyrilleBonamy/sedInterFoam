@@ -156,6 +156,26 @@ et la sonde haute (6.0, 0.8) enregistre 48 fois du sable (vs 30). C'est la signa
 physique attendue : les couches rendent le transport aérien **possible et
 mesurable** là où l'air ne « porte » rien.
 
+> **À relire après le correctif des flux absolus (voir `CHANGELOG.md`).** Les
+> chiffres ci-dessus ont été obtenus avec un solveur qui créait de l'eau près du
+> batteur : +3.6 % sur les 14 s, soit un niveau moyen remonté de 1.7 cm
+> pour 7 cm d'eau sur la crête. Même paire, même critère, volume d'eau constant
+> à 0.05 % près :
+>
+> | Métrique (14 s, flux absolus) | off | on |
+> |---|---|---|
+> | Cellules air pur `γ≤1e-3`, `as>1e-4` (max sur le run) | 3 | 3 |
+> | Cumul sur les 28 écritures | 16 | 14 |
+> | `as` max dans l'air pur | 1.5e-3 | **3.0e-3** |
+> | `y` max des cellules de sable dans l'air | 0.85 | 0.85 |
+> | Masse de sable à t = 14 | 2265.3 | 2265.3 |
+> | `max(pff)` / `αmax` | 6.7 kPa / 0.619 | 6.7 kPa / 0.619 |
+>
+> Le panache est plus petit, et **le flag n'augmente plus son étendue** ; seule
+> la concentration maximale double. Avec 3 cellules au plus et une écriture
+> toutes les 0.5 s, l'échantillon est trop pauvre pour conclure sur l'effet du
+> flag : il faudrait une vague plus haute ou un maillage plus fin.
+
 > La dispersion temporelle est réelle : les cellules aéroportées apparaissent
 > par salves (0, puis 2-13 par intervalle d'écriture selon le front qui
 > franchit la crête), pas en un panache continu — c'est un franchissement
@@ -342,6 +362,13 @@ même `max(γ) = 1.197` dans la même zone et complète ses 14 s) : limite du mo
 d'interface mono-front dans le déferlement, **pas de la fermeture granulaire**
 (détail §5.6). Hors périmètre du tutorial.
 
+> **Cause trouvée depuis : ce n'était pas une limite du modèle d'interface.**
+> L'équation de `γ` utilisait la divergence du flux relatif au maillage, qui
+> crée de l'eau dans les cellules comprimées par le batteur. Avec les flux
+> absolus (`CHANGELOG.md`), `max(γ)` reste à 1.000 et la FPE au générateur
+> disparaît. `pistonBeachRunup` demande en revanche `maxCo 0.25` : avec 0.5, il
+> s'arrête à 7.4 s dans le lit émergé (voir son README).
+
 ---
 
 ## 4. Compromis à connaître
@@ -349,7 +376,8 @@ d'interface mono-front dans le déferlement, **pas de la fermeture granulaire**
 - Avec des propriétés mixtes (B), le sable tombe **plus vite** dans l'air → la
   pluie compacte la surface plus vite → c'est **C** (et le limiteur) qui garantit
   la stabilité, pas B. **B rend la physique juste, C rend la simulation stable.**
-- Mesure §2.2 : `on` **augmente** le panache aéroporté (13 vs 6 cellules, sonde
+- Mesure §2.2 (avant le correctif des flux absolus, voir la note de ce
+  paragraphe) : `on` **augmente** le panache aéroporté (13 vs 6 cellules, sonde
   5e-3 vs 4e-3). L'effet est surtout dans l'air ; dans l'eau les deux runs sont
   quasi identiques.
 - Les flags restent **off par défaut** : CI et runs existants bit-à-bit inchangés.
@@ -420,5 +448,6 @@ d'interface mono-front dans le déferlement, **pas de la fermeture granulaire**
    `γ > 1` chronique pré-existante du piston (le fixture immergé rvo-off,
    switches off, montre le même `max(γ) = 1.197` et complète ses 14 s) :
    limite du modèle d'interface mono-front dans le déferlement, pas de la
-   fermeture granulaire. Les deux switches restent off par défaut → refs/CI
+   fermeture granulaire. *(Résolu depuis par les flux absolus : voir la note de
+   la couche G.)* Les deux switches restent off par défaut → refs/CI
    bit-identiques.

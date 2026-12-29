@@ -114,7 +114,7 @@ cp -f system/controlDict_CI system/controlDict
 tail -5 log.sedInterFoam        # must end with "End"
 \endverbatim
 
-The seven CI cases are listed in \ref tutorials_laminar, \ref tutorials_RAS
+The eight CI cases are listed in \ref tutorials_laminar, \ref tutorials_RAS
 and \ref tutorials_DyM; they can all be run at once with
 
 \verbatim
@@ -140,7 +140,7 @@ cd /src && source /tmp/waves2foam/bin/bashrc && ./Allwmake
 \endverbatim
 
 The CI matrix builds the solver once, uploads <code>$FOAM_USER_DIR</code> as an
-artefact, and then runs the seven CI cases in parallel jobs, each of them in a
+artefact, and then runs the eight CI cases in parallel jobs, each of them in a
 fresh container.  A style job (<code>foamStyleCheck/checkStyle</code>) and a
 <code>pep8</code> job on <code>tutorials/Py</code> complete the matrix.
 

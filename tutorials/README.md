@@ -12,7 +12,9 @@ solver crash is reported by a non-zero exit code — this is what the CI uses.
 | `laminar/sloshingTank` | 2D sloshing tank, moving-mesh (ALE) | — | **yes** | `system/controlDict_CI` |
 | `laminar/mixerAMI2D` | 2D mixing tank, rotating mesh + sliding AMI (topology change) | — | **yes** | `system/controlDict_CI` |
 | `laminar/pistonBeach` | 2D piston wave maker over an erodible, submerged beach (morphing mesh) | — | **yes** | `system/controlDict_CI` |
+| `laminar/pistonPorousBeach` | 2D piston wave maker and porous beach (`fvOptions` source on `U.fluid`), no sediment | — | **yes** | `system/controlDict_CI` |
 | `laminar/pistonBeachBreaking` | breaker (`H/h > 1` at the beach crest, crest at 0.68 m) projecting sand into the air — negative tutorial for the **airborne-sediment closure** (off by default, `on` here) | — | no | `system/controlDict_CI` |
+| `laminar/pistonBeachRunup` | breaker and run-up on an emerged sand beach (airborne-sediment and dry-bed closures `on`) | — | no | `system/controlDict_CI` |
 | `laminar/1DBedLoad` | 1D bed load, laminar | — | **yes** | `system/controlDict_CI` |
 | `laminar/1DSedim` | 1D sedimentation column | — | **yes** | `system/controlDict_CI` |
 | `RAS/1DSheetFlow` | 1D sheet flow, RANS | — | **yes** | `system/controlDict_CI` |
@@ -20,8 +22,8 @@ solver crash is reported by a non-zero exit code — this is what the CI uses.
 | `LES/Sumer2011` | 3D sheet flow, LES, waves | swak4Foam, waves2Foam | no | — |
 | `RAS/Dohmen-Janssen2002` | 2D oscillatory sheet flow, RANS | swak4Foam, waves2Foam | no | — |
 
-The seven CI cases use small meshes (100–24 000 cells) and a shortened
-`controlDict_CI` (end time of 0.05 to 1 s). The three remaining cases need
+The eight CI cases use small meshes (100–24 000 cells) and a shortened
+`controlDict_CI` (end time of 0.05 to 1 s). The three wave cases need
 `funkySetFields` (swak4Foam) and `setWaveField` (waves2Foam), use meshes of
 about 1e6 cells built with `snappyHexMesh`, and run for tens of seconds of
 physical time: they are therefore kept out of the CI matrix and must be run
@@ -46,9 +48,7 @@ break (`H/h ~ 0.35` < 0.5), so the beach is placed in the first metres, where
 the wave is still fresh.  The case switches on `airborneSediment` in
 `constant/twophaseRASProperties` (layers A + B + C, off by default in the rest
 of the repository) and is kept **out of the CI** on purpose: it is the
-experimental test bench whose measured off/on pair (`13` vs `6` pure-air cells
-carrying sand at the peak breaker, see §2.2 of the doc) demonstrates the
-effect of the closure on the airborne plume.
+experimental test bench of the closure (off/on pair, §2.2 of the doc).
 
 The flume is 20 m long and 1.2 m high:
 
@@ -97,7 +97,7 @@ Five choices keep the case within what SedFoam can model:
   `alphasMax`.
 - The beach is **submerged** and the wave does not break on it: it arrives
   at the crest with a peak-to-peak range of 14 cm in 0.30 m of water, i.e.
-  `H/h = 0.45`, just below the breaking limit of about 0.5.  A breaking wave throws a sand plume into
+  `H/h = 0.42`, just below the breaking limit of about 0.5.  A breaking wave throws a sand plume into
   the air, and SedFoam does not model the air/sediment interaction: sand in
   air falls at the air terminal velocity, compacts and makes the same `pff`
   blow-up.  For the same reason an emerged (dry) beach cannot be used.
@@ -110,9 +110,9 @@ cells; the first wave resets it to a continuous surface without moving the
 bed mass.
 
 The mesh is coarse on purpose (21 600 cells, `dx = 5 cm`, `dy = 2 cm`): the
-full 20 s run (13 wave periods, 4000 time steps at `dt = 5 ms`; the front
-needs 5.7 s to reach `x = 12 m` and the wave is settled on the beach after
-about 11 s) takes about 33 minutes in serial, while still resolving the
+full 20 s run (13 wave periods, 8000 time steps at `dt = 2.5 ms`; the wave
+train needs 9 s to reach `x = 12 m` and is settled on the beach after about
+12 s) takes about 1 hour in serial, while still resolving the
 wave, its shoaling on the beach and the bed evolution.
 
 The wave is characterised on its last period (18.5 to 20 s), when it is
@@ -124,24 +124,24 @@ range of the free surface over the period, and the incident and reflected
 waves are separated by a least-squares fit of `I exp(ikx) + R exp(-ikx)` on
 the rigid floor:
 
-- wavelength `L = 3.04 m` against `2.98 m` for the linear dispersion relation
-  of `T = 1.5 s` in `h = 0.59 m` -- the wave travels at the correct speed over
-  the whole 20 m;
-- incident wave height `H = 11.4 cm` for a 4.18 cm stroke, i.e. 14 % above
-  the linear wave-maker estimate of 10 cm (normal at `kH/2 = 0.12`), and a
-  reflected wave of 1.0 cm, i.e. a reflection coefficient of 0.09 on the
-  beach;
-- local range 12.4 cm at `x = 5 m`, 12.1 cm at `x = 12 m` and 14.0 cm over
-  the beach crest, where the depth has halved and the wave shoals.
+- wavelength `L = 2.97 m` against `2.98 m` for the linear dispersion relation
+  of `T = 1.5 s` in `h = 0.59 m`, and a wave train that travels at 1.4 m/s, the
+  group velocity;
+- incident wave height `H = 8.5 cm` for a 4.18 cm stroke, against 10 cm in the
+  linear wave-maker theory, and a reflected wave of 0.6 cm (reflection
+  coefficient 0.07).  The difference comes from the first-order time scheme:
+  `H = 7.3 cm` with `dt = 5 ms`, and 9.7 cm extrapolated to `dt = 0`;
+- local range 9.9 cm at `x = 5 m` and `x = 12 m`, and 12.3 cm over the beach
+  crest, where the depth has halved and the wave shoals.
 
-After 13 periods the beach has moved: the crest edge is eroded by 6.1 cm at
-`x = 17.4 m`, the foot of the slope has gained 6.4 cm at `x = 15.3 m`, and
-the sand eroded at the crest edge is carried down the slope by the undertow
-and deposited there -- the classical two-dimensional beach profile.  The
-sand mass is conserved to `1e-6` (`sum(alpha.solid*V) = 0.596449` from the
-first to the last time step) and the contact pressure stays at its
-hydrostatic value (`max(pff) = 4.4 kPa`, against 4.5 kPa for the initial
-column).
+After 20 s the bed is 6.1 cm lower at the crest edge (`x = 17.4 m`) and 6.4 cm
+higher at the foot of the slope (`x = 15.3 m`).  **This is not an erosion by
+the wave**: the same change is obtained with the piston at rest (6.0 and
+6.4 cm).  The 1:8 slope slumps under its own weight, because the
+Johnson-Jackson closure has no static friction to hold it; the effect of the
+wave on the bed is below the resolution of the mesh.  The volume of water is
+constant to 1e-5 and the sand mass to `1e-6` (`sum(alpha.solid*V) = 0.596449`),
+and the contact pressure stays at its hydrostatic value (`max(pff) = 4.5 kPa`).
 
 ## Running a case
 
@@ -152,8 +152,7 @@ cd tutorials/laminar/damBreak
 ./Allclean && ./Allrun
 ```
 
-Short run, as done by the CI (only for the seven cases with a
-`controlDict_CI`):
+Short run, as done by the CI (only for the cases with a `controlDict_CI`):
 
 ```bash
 cd tutorials/laminar/damBreak
@@ -172,7 +171,7 @@ cd tutorials/RAS/Sumer2011
 
 The number of subdomains is set in `system/decomposeParDict`.  For
 `pistonBeach` (21 600 cells, a 2D slice) four subdomains along the flume turn
-the 33 min serial run into about 10 min: on a 2 s sample the solver time drops
+the 1 h serial run into about 20 min: on a 2 s sample the solver time drops
 from 179 s to 56 s, a speed-up of 3.2.  The scaling is only modest because the
 case is small and 2D, and because one rank necessarily carries the whole
 paddle buffer where the mesh moves.
@@ -192,8 +191,8 @@ decomposePar -constant       # otherwise: cannot find file
 mesh, and the ranks read a properly decomposed field instead of each
 recompiling it.
 
-The seven CI cases have no `system/decomposeParDict`; `pistonBeach` is in the
-CI but the CI runs it in serial.
+Of the CI cases, only `pistonBeach` and `pistonPorousBeach` have a
+`system/decomposeParDict`; the CI runs them in serial.
 
 The solver output is written by `runApplication` to `log.sedInterFoam`
 (`log.blockMesh`, `log.setFields`, ... for the other steps).
@@ -218,7 +217,7 @@ grep -q '^End$' log.sedInterFoam                        # normal termination
 - waves2Foam: **optional** at build time. When its `bin/bashrc` is sourced the
   solver is compiled with `-DWITH_WAVES2FOAM` and the wave generation /
   relaxation zone features are available; otherwise it builds and runs without
-  them. The seven CI cases do not generate waves: their
+  them. The CI cases do not use the waves2Foam wave generation: their
   `constant/waveProperties` declares no relaxation zone (the file must still be
   present because the waves-enabled solver reads it unconditionally). The
   three wave cases (`RAS/Sumer2011`, `LES/Sumer2011`,

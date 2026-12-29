@@ -482,9 +482,11 @@ OpenFOAM keys plus a few sedInterFoam ones:
     default</td><td>1</td></tr>
 <tr><td><code>icAlpha</code></td><td>optional isotropic compression
     coefficient</td><td>0</td></tr>
-<tr><td><code>correctPhi</code></td><td>flux correction after a topology
-    change (AMI); must be <code>yes</code> for
-    <code>dynamicMotionSolverFvMeshAMI</code></td><td>no</td></tr>
+<tr><td><code>correctPhi</code></td><td>rebuilds a divergence-free mixture
+    flux after each mesh update; must be <code>yes</code> for a topology change
+    (AMI), recommended for a morphing mesh (piston), useless for a rigid motion
+    of the whole domain</td><td><code>yes</code> if the mesh
+    moves</td></tr>
 <tr><td><code>moveMeshOuterCorrectors</code></td><td>moves the mesh at every
     outer corrector instead of the first one</td><td>no</td></tr>
 <tr><td><code>pRefCell</code>, <code>pRefValue</code></td><td>reference cell
@@ -495,8 +497,51 @@ The solver entries are those of the two momentum equations
 (<code>U.solid</code>, <code>U.fluid</code>), of the pressure
 (<code>p_rgh</code> and <code>p_rghFinal</code>) and of the transport
 equations (<code>alpha.solid</code>, <code>gamma</code>).  On a moving mesh
-the mesh-flux correction of <code>correctPhi</code> uses the
-<code>Phi</code> solver entry.
+the flux correction of <code>correctPhi</code> uses the
+<code>"pcorr.*"</code> solver entry.
+
+\section inputFvOptions File system/fvOptions
+
+The optional file <code>system/fvOptions</code> adds sources to the momentum
+equation of the fluid phase.  <b>The target field is <code>U.fluid</code></b>,
+the velocity solved by sedInterFoam, and not <code>U</code> as in interFoam.
+A porous beach, for instance, is
+
+\verbatim
+porousBeach
+{
+    type            explicitPorositySource;
+    active          yes;
+    explicitPorositySourceCoeffs
+    {
+        selectionMode   cellZone;
+        cellZone        porousBeach;       // built by topoSet
+        UNames          (U.fluid);
+        type            DarcyForchheimer;
+        DarcyForchheimerCoeffs
+        {
+            d   (1.2e6 1.2e6 1.2e6);       // Darcy, 1/m2
+            f   (1.1e3 1.1e3 1.1e3);       // Forchheimer, 1/m
+            coordinateSystem { ... }
+        }
+    }
+}
+\endverbatim
+
+which adds \f$-(\mu_f\,d+\tfrac12\rho_f|\mathbf{U}_f|f)\,\mathbf{U}_f\f$ per
+unit volume of fluid, with the local properties of the air&ndash;water mixture.
+The coefficients have the same meaning as in interFoam.
+
+A source on any other field is ignored.  OpenFOAM only prints a warning, which
+is worth looking for in the log:
+
+\verbatim
+Source porousBeach defined for field U but never used
+\endverbatim
+
+No source is applied to the solid phase.  Without <code>fvOptions</code> on
+<code>U.fluid</code> the equations are unchanged.  See the
+<code>pistonPorousBeach</code> tutorial (\ref pistonPorousBeach).
 
 \section inputControl controlDict keys
 
