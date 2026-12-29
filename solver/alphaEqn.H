@@ -58,6 +58,10 @@ License
 
         alphasEqn.relax();
         alphasEqn.solve();
+        if (gammaConservative)
+        {
+            phiAlphas = alphasEqn.flux();
+        }
 
         if (bedLock)
         {

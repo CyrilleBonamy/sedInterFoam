@@ -87,6 +87,33 @@ fvVectorMatrix UsEqn
   - alphaf*(liftCoeff - Cvm*rhof*DDtUf)  // lift and added mass forces
   //+ fvOptions(rhos*alphas, Us)
 );
+// Convection weighted by the sand fraction.  UsEqn is written per unit of alphas:
+// the exact term is [div(alphas*phis*Us) - Us*div(alphas*phis)]/alphas.  The
+// form used above drops alphas, so that a cell without sediment brings the
+// momentum of its (meaningless) velocity into the surface cells of the bed.
+if (alphaConvection)
+{
+    const volScalarField addedMass(scalar(1.0) + Cvm*rhof*alphaf/rhos);
+    const surfaceScalarField phisRho(rhos*phis);
+    const surfaceScalarField alphaPhisRho
+    (
+        "alphaPhisRho",
+        phisRho*upwind<scalar>(mesh, phis).interpolate(alphas)
+    );
+    const word schemeName("div((rho*phi.solid),U.solid)");
+    UsEqn -=
+        addedMass
+       *(
+            fvm::div(phisRho, Us, schemeName)
+          - fvm::Sp(fvc::div(phisRho), Us)
+        );
+    UsEqn +=
+        addedMass/(alphas + alphasSmall)
+       *(
+            fvm::div(alphaPhisRho, Us, schemeName)
+          - fvm::Sp(fvc::div(alphaPhisRho), Us)
+        );
+}
 UsEqn.relax();
 UsEqn += fvm::Sp(alphaf*K, Us);
 fvOptions.constrain(UsEqn);

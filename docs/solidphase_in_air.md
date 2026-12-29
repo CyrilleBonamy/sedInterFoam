@@ -17,6 +17,11 @@
   terme manquant dans l'équation du solide à l'interface eau/air. Une fois le
   terme ajouté, `pistonBeachBreaking` n'envoie plus de sable dans l'air (§2.2) :
   les couches A, B et C ne sont donc plus mises à l'épreuve par ce cas.
+- **Mise à jour (Lot J du `CHANGELOG.md`)** : la plage émergée se perdait sous la
+  houle à cause des mailles sans sable, dont la vitesse solide, sans
+  signification, était convectée dans la surface du lit. Avec `alphaConvection`
+  et `alphasEmpty`, `pistonBeachRunup` tient 10 s de houle sans les couches D, E
+  et F. `alphaConvection` est incompatible avec la couche E (`bedLock`).
 
 ---
 

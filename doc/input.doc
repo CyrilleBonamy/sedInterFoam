@@ -378,6 +378,18 @@ from the time directory when the corresponding model is active.
     \f$T_p\f$</td><td>1e-6 s</td></tr>
 <tr><td><code>Usmall</code></td><td>lower bound of the velocity scale used in
     the two-phase turbulence source terms</td><td>1e-6 m/s</td></tr>
+<tr><td><code>gammaConservative</code></td><td>conservative transport of the
+    water, <code>gammaEqnConservative.H</code> (\ref algoGamma)</td>
+    <td>false</td></tr>
+<tr><td><code>alphaConvection</code></td><td>convection of
+    <code>U.solid</code> weighted by the sediment fraction
+    (\ref algoUEqn); to be used with <code>alphasEmpty</code>, cannot be used
+    with <code>bedLock</code></td><td>false</td></tr>
+<tr><td><code>alphasEmpty</code></td><td>sediment fraction below which
+    <code>U.solid</code> is tied to <code>U.fluid</code>; 1e-4 is a tested
+    value, 0 switches it off</td><td>0</td></tr>
+<tr><td><code>tauEmpty</code></td><td>relaxation time of
+    <code>alphasEmpty</code></td><td>1e-4 s</td></tr>
 </table>
 
 \section inputFilter File filterProperties

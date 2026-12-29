@@ -126,6 +126,63 @@ dimensionedScalar pffDryMin
     )
 );
 
+// Conservative transport of the water, alphaf*gamma (gammaEqnConservative.H).
+// Off by default: gammaEqn.H is used.
+Switch gammaConservative
+(
+    twophaseRASProperties.getOrDefault<Switch>("gammaConservative", false)
+);
+if (gammaConservative)
+{
+    // gammaEqnConservative.H needs the flux of alphaEqn.H
+    mesh.setFluxRequired(alphas.name());
+}
+
+// Flux of sand of the last solution of alphaEqn.H (gammaConservative)
+surfaceScalarField phiAlphas
+(
+    IOobject
+    (
+        "phiAlphas",
+        runTime.timeName(),
+        mesh,
+        IOobject::NO_READ,
+        IOobject::NO_WRITE
+    ),
+    fvc::interpolate(alphas)*phis
+);
+alphaf.oldTime();
+
+// Convection of Us weighted by the sand fraction (pU/UEqns.H), off by default
+Switch alphaConvection
+(
+    twophaseRASProperties.getOrDefault<Switch>("alphaConvection", false)
+);
+
+// Drag of the cells without sediment (liftDragCoeffs.H): where alphas is below
+// alphasEmpty, Us relaxes to Uf within tauEmpty.  Off by default (0).
+dimensionedScalar alphasEmpty
+(
+    dimensionedScalar::getOrDefault
+    (
+        "alphasEmpty",
+        twophaseRASProperties,
+        dimless,
+        0.0
+    )
+);
+
+dimensionedScalar tauEmpty
+(
+    dimensionedScalar::getOrDefault
+    (
+        "tauEmpty",
+        twophaseRASProperties,
+        dimTime,
+        1.0e-4
+    )
+);
+
 // Layer E (L3): static-friction branch of the emerged dry bed.
 //
 // The J-J closure is purely local (pff is the overburden of the column,

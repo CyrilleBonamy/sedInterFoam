@@ -31,7 +31,9 @@ includes a set of headers:
         <code>setDeltaT.H</code></td>
     <td>Courant numbers and adaptive time step</td></tr>
 <tr><td><code>gammaEqn.H</code></td><td>transport of the air&ndash;water
-        indicator function (VOF + MULES)</td></tr>
+        indicator function (VOF + MULES);
+        <code>gammaEqnConservative.H</code> with
+        <code>gammaConservative</code></td></tr>
 <tr><td><code>alphaEqn.H</code></td><td>transport of the sediment volume
         fraction, packing limiter, clipping</td></tr>
 <tr><td><code>updateMixtureProperties.H</code></td><td>the single place where
@@ -151,6 +153,21 @@ Only the cells with \f$0<\gamma<1\f$ are compressed: the compression term
 vanishes for \f$\gamma=0\f$ and \f$\gamma=1\f$, so it does not perturb the
 bulk of the two fluids.
 
+<b>Conservative form.</b>  The equation above conserves the volume of water
+\f$\int\alpha_f\gamma\,dV\f$ only where \f$\alpha_f\f$ is uniform, not at the
+surface of a bed.  With <code>gammaConservative on;</code> in
+<code>twophaseRASProperties</code>, <code>alphaEqn.H</code> is solved first and
+<code>gammaEqnConservative.H</code> then solves
+
+\f[
+\frac{\partial \alpha_f\gamma}{\partial t}
++ \nabla\cdot\big((\Phi-\Phi_{\alpha})\,\gamma\big)=0
+\f]
+
+where \f$\Phi\f$ is the flux of the mixture and \f$\Phi_{\alpha}\f$ the flux of
+sediment of <code>alphaEqn.H</code>.  The schemes and the MULES corrections are
+the same.  The option has no effect with <code>nGammaCorr 0</code>.
+
 \section algoAlpha The transport of the sediment
 
 <code>alphaEqn.H</code> solves
@@ -190,6 +207,11 @@ preferred: it keeps \f$\phi\in[0,1]\f$ and conserves
 <ul>
 <li>the added-mass factor \f$(1+C_{vm}\rho_f\alpha_f/\rho_s)\f$ on the solid
     side and \f$(1+C_{vm}\rho_s\alpha_s/\rho_f)\f$ on the fluid side;
+<li>with <code>alphaConvection on;</code>, the convection of
+    \f$\mathbf{U}_s\f$ weighted by \f$\alpha_s\f$,
+    \f$[\nabla\cdot(\alpha_s\Phi_s\mathbf{U}_s)
+    -\mathbf{U}_s\nabla\cdot(\alpha_s\Phi_s)]/\alpha_s\f$, so that the cells
+    without sediment do not act on the surface of the bed;
 <li>the effective stress split into an implicit Laplacian and an explicit
     remainder \f$R_c\f$ (to avoid a wide stencil);
 <li>the concentration-gradient stress \f$\phi^R\f$ which makes the

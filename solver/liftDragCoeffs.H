@@ -38,6 +38,16 @@ else if (dragPhase == "blended")
     K = (alphaf*Ks + alphas*Kf);
 }
 
+// Cells without sediment: the solid velocity has no physical meaning there, but
+// its equation (per unit of alphas) still makes it fall, up to the terminal
+// velocity of a grain in the air (11 m/s for 3 mm).  The convection term then
+// brings this velocity into the surface cells of the bed.  Tie it to the
+// velocity of the fluid with an implicit drag (alphasEmpty 0: off).
+if (alphasEmpty.value() > 0)
+{
+    K += pos(alphasEmpty - alphas)*rhos/tauEmpty;
+}
+
 volVectorField liftCoeff
 (
     Cl*(alphaf*rhof + alphas*rhos)*((-Us + Uf) ^ fvc::curl(U))

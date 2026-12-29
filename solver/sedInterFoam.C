@@ -71,6 +71,7 @@ Date
 #include "fvOptions.H"
 #include "fixedValueFvsPatchFields.H"
 #include "CorrectPhi.H"
+#include "upwind.H"
 //#include "IOMRFZoneList.H"
 //#include "IOMRFZoneList.H"
 
@@ -126,6 +127,21 @@ int main(int argc, char *argv[])
         FatalErrorInFunction
             << "packingLimiterDelta must be strictly positive, got "
             << packingLimiterDelta.value() << exit(FatalError);
+    }
+
+    if (tauEmpty.value() <= 0)
+    {
+        FatalErrorInFunction
+            << "tauEmpty must be strictly positive, got "
+            << tauEmpty.value() << exit(FatalError);
+    }
+
+    if (alphaConvection && bedLock)
+    {
+        FatalErrorInFunction
+            << "alphaConvection and bedLock cannot be used together:"
+            << " the volume of sediment is not conserved"
+            << exit(FatalError);
     }
 
     if (Cvm.value() < 0)
@@ -267,9 +283,21 @@ int main(int argc, char *argv[])
             }
 
 //          Solve for mass conservation equations
-            #include "gammaEqn.H"
+            // nGammaCorr 0: no free surface, gamma is not transported
+            if (gammaConservative && nGammaCorr > 0)
+            {
+                // The water uses the porosity and the flux of the new sand field
+                #include "alphaEqn.H"
+                #include "gammaEqnConservative.H"
+                #include "updateMixtureProperties.H"
+                voidFrac = 1.0 - gamma;
+            }
+            else
+            {
+                #include "gammaEqn.H"
 
-            #include "alphaEqn.H"
+                #include "alphaEqn.H"
+            }
 
 #ifdef WITH_WAVES2FOAM
             if (waves)

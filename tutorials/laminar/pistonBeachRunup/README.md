@@ -126,6 +126,10 @@ also holds at rest, but with the wave the dry sand near the right wall packs up
 to `alphasMax` and the solution is lost after 1.5 s.  Layer D alone does not
 prevent it.
 
+The options `alphaConvection on` and `alphasEmpty 1e-4` (`docs/CHANGELOG.md`,
+Lot J) replace these layers: with the three layers off, the run reaches 10 s.
+They cannot be combined with layer E (`bedLock`).
+
 Run it
 ------
 
@@ -148,9 +152,10 @@ at 0.75 s on the refined mesh.  Some runs reached `endTime` after losing 90 % of
 the water: check the volumes of water and sand (`postProcessing/volumes`), and
 not only the end of the run.
 
-Known limit: the volume of water still rises by 0.4 % in 14 s.  Most of it comes
-in the first 5 s, and the rise is the same with the piston at rest (0.3 %).  The
-other piston tutorials do not show this drift; its cause has not been found.
+Known limit: the volume of water rises by 0.4 % in 14 s, because the transport of
+the water is not conservative at the surface of the bed.  With
+`gammaConservative on;` in `constant/twophaseRASProperties` it is constant to
+0.001 % (10 s).
 
 Short smoke test (like the CI one of `pistonBeach`):
 

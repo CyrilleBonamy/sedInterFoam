@@ -2,6 +2,43 @@
 
 Revision history of the sedInterFoam solver and repository.
 
+## 2026 — Lot J: conservation of the water in the bed, cells without sand
+
+Three options of `constant/twophaseRASProperties`, all off by default. Without
+them the ten CI cases are bit-for-bit those of Lot I.
+
+- **`gammaConservative on`: the volume of water is conserved.** `gammaEqn.H`
+  conserves the water only where the porosity is uniform. At the surface of the
+  bed, `alphaf` jumps from 1 to 0.4 and water was created there. The new
+  `gammaEqnConservative.H` solves for `alphaf*gamma`, with the flux of fluid
+  given by `alphaEqn.H`, which is then solved first. Without sediment the two
+  forms give the same result (1e-6 on `gamma` in `damBreak` and
+  `sloshingTank`). This explains the drift left open in Lots H and I.
+
+  | change of the volume of water | off | on |
+  |---|---|---|
+  | `pistonBeachRunup`, 10 s | +0.39 % | -0.001 % |
+  | `pistonBeachBreaking`, 14 s | +0.018 % | -0.0002 % |
+  | 1:6 beach of light grains (3 mm, 1380 kg/m3), 25 s | +1.8 % | < 0.01 % |
+
+- **`alphaConvection on` and `alphasEmpty 1e-4`: the cells without sand no longer
+  disturb the bed.** The momentum equation of the sand is written per unit of
+  `alphas`. In a cell without sand, its velocity has no meaning, but the solver
+  still lets it fall (7.8 m/s after 1 s for grains of 3 mm in the air), and the
+  convection term brought this velocity into the surface of the bed.
+  `alphaConvection` weights the convection by `alphas`; `alphasEmpty` ties the
+  velocity of the sand to that of the fluid where `alphas < alphasEmpty`, within
+  `tauEmpty` (1e-4 s). They must be used together: with `alphaConvection` alone
+  the 1:6 beach diverges at 0.4 s. They were tested with
+  `div((rho*phi.solid),U.solid) Gauss limitedLinearV 1;`.
+- **`pistonBeachRunup` runs 10 s with the wave without the layers D, E and F**
+  with these options (it failed after 1.5 s). The dry sand then creeps at
+  2 mm/s, against 1.3 mm/s at most with the layers. The tutorial is unchanged.
+- **`alphaConvection` and `bedLock` (layer E) exclude each other**: together they
+  create sand (+2.3 % in 5 s). The solver stops with an error.
+- **Known limit.** A beach at rest still changes at the water line: a step of
+  -2.6/+2.9 cm in 10 s on the 1:6 beach.
+
 ## 2026 — Lot I: a sand beach that holds
 
 - **Missing term in the momentum equation of the sand.** With
@@ -25,7 +62,7 @@ Revision history of the sedInterFoam solver and repository.
 
   `pistonBeachRunup` now also runs with `maxCo 0.5` (failed at 7.4 s) and on a
   mesh refined by 2 (failed at 0.75 s); its volume of water rises by 0.4 %
-  instead of 1.3 % (cause still not found).
+  instead of 1.3 % (cause found in Lot J).
 - **`pistonBeachBreaking` no longer throws sand into the air**, with the
   airborne-sediment closure on or off: the plume came from the missing term. The
   comparisons of the closure on and off published for this case are void. See
@@ -78,7 +115,7 @@ Revision history of the sedInterFoam solver and repository.
   or 0.3 it runs to 14 s. The failure at 11.95 s at the wave maker (Lot G,
   "known limit") is gone.
 - **Known limits** (much reduced by Lot I). The volume of water still rises by 1.3 % in 10 s in
-  `pistonBeachRunup` (cause not found), which also fails at 0.75 s when its mesh
+  `pistonBeachRunup` (cause found in Lot J), which also fails at 0.75 s when its mesh
   is refined by 2. A restarted run differs slightly from a
   continuous one; this is older than the present change.
 
