@@ -43,14 +43,14 @@ EXE_INC += \
 endif
 
 EXE_LIBS = \
-    -L$(FOAM_USER_LIBBIN)\
+    -L$(FOAM_MODULE_LIBBIN)\
     -lEulerianInterfacialSedInterModels \
     -lEulerianPpSedInterModels \
     -lfiniteVolume \
     -lmeshTools \
     -lfvOptions \
     -lsampling \
-    -ltwoPhaseModel \
+    -ltwoPhaseSedInterModel \
     -lkineticTheorySedInterModel\
     -lgranularRheologySedInterModel\
     -lincompressibleTransportModels \
